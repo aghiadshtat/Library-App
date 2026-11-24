@@ -1,6 +1,7 @@
 <?php
 
 namespace Database\Seeders;
+use App\Enums\UserRole;
 
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -18,8 +19,12 @@ class DatabaseSeeder extends Seeder
         // User::factory(10)->create();
 
         User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+            'name'=>'Aghiad Shtat',
+            'username' => 'aghiadshtat',
+            'phone' => '0998564347',
+            'role' => UserRole::Admin,
+            'phone_verified_at' => now(),
+            'password' => "123456789"
         ]);
     }
 }

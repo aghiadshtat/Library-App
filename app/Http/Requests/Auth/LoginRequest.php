@@ -14,7 +14,7 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'phone' => ['required', 'string', 'digits:10'],
+            'login' => ['required', 'string'],
 
             'password' => ['required', 'string'],
         ];
@@ -22,8 +22,7 @@ class LoginRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'phone.required' => 'رقم الهاتف مطلوب.',
-            'phone.digits' => 'رقم الهاتف يجب أن يتكون من 10 أرقام.',
+            'login.required' => 'رقم الهاتف او اسم المستخدم مطلوب.',
 
             'password.required' => 'كلمة المرور مطلوبة.',
         ];

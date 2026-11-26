@@ -16,8 +16,10 @@ class AuthService
             'username' => $data['username'],
             'phone' => $data['phone'],
             'password' => Hash::make($data['password']),
-            'role' => UserRole::Borrower,
+            'role' => UserRole::User,
         ]);
+
+        
 
         $token = $user->createToken('library-app')->plainTextToken;
 
@@ -29,13 +31,14 @@ class AuthService
 
     public function login(array $data): array
     {
-        $user = User::where('phone', $data['phone'])->first();
+        $user = User::where('phone', $data['login'])->orwhere('username',$data['login'])->first();
 
         if (!$user || !Hash::check($data['password'], $user->password)) {
             throw ValidationException::withMessages([
                 'phone' => ['رقم الهاتف أو كلمة المرور غير صحيحة.'],
             ]);
         }
+
 
         $token = $user->createToken('library-app')->plainTextToken;
 

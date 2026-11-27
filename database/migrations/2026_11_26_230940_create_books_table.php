@@ -17,8 +17,9 @@ return new class extends Migration
             $table->string('author');
             $table->text('description');
             $table->string('image')->nullable();
-            $table->unsignedInteger('total_copies');
-            $table->unsignedInteger('available_copies');
+            $table->unsignedInteger('total_copies')->default(1);
+            $table->unsignedInteger('available_copies')->default(1);
+            $table->decimal('borrow_price',10,2)->default(0);
             $table->timestamps();
         });
     }

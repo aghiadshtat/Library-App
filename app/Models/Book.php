@@ -13,6 +13,7 @@ class Book extends Model
         'title',
         'author',
         'description',
+        'borrow_price',
         'image',
         'total_copies',
         'available_copies'

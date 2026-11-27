@@ -14,10 +14,10 @@ class StoreBookRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title' => ['required', 'string', 'max:255'],
+            'title' => ['required', 'string', 'max:255','unique:books,title'],
             'author' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
-
+            'description' => ['required', 'string'],
+            'borrow_price' => ['required', 'numeric', 'min:0'],
             'image' => [
                 'nullable',
                 'image',

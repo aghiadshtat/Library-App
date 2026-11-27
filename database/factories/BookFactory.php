@@ -17,7 +17,7 @@ class BookFactory extends Factory
             'title' => fake()->sentence(3),
             'author' => fake()->name(),
             'description' => fake()->paragraph(),
-
+            'borrow_price' => fake()->randomFloat(2, 0, 100),
             'image' => null,
 
             'total_copies' => $totalCopies,

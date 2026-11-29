@@ -19,7 +19,7 @@ class AuthService
             'role' => UserRole::User,
         ]);
 
-        
+
 
         $token = $user->createToken('library-app')->plainTextToken;
 
@@ -39,7 +39,7 @@ class AuthService
             ]);
         }
 
-
+        $user->tokens()->delete();
         $token = $user->createToken('library-app')->plainTextToken;
 
         return [

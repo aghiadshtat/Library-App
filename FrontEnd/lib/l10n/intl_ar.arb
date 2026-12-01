@@ -1,0 +1,71 @@
+{
+  "@@locale": "ar",
+  "appTitle": "مكتبة الكتب",
+  "searchBooks": "ابحث عن الكتب",
+  "notifications": "الإشعارات",
+  "all": "الكل",
+  "walletBalance": "رصيد المحفظة",
+  "viewAll": "عرض الكل",
+  "noBooksMatchSearch": "لا توجد كتب تطابق بحثك.",
+  "bookUnavailable": "غير متوفر",
+  "addToFavorites": "أضف إلى المفضلة",
+  "removeFromFavorites": "إزالة من المفضلة",
+  "addToCart": "أضف إلى السلة",
+  "openCart": "فتح السلة",
+  "home": "الرئيسية",
+  "orders": "الطلبات",
+  "favorites": "المفضلة",
+  "profile": "الملف الشخصي",
+  "pageAddedLater": "ستتم إضافة هذه الصفحة في خطوة لاحقة.",
+  "notificationsAddedLater": "ستتم إضافة الإشعارات لاحقاً.",
+  "categoryBooksAddedLater": "ستظهر جميع كتب {category} لاحقاً.",
+  "@categoryBooksAddedLater": {
+    "placeholders": {
+      "category": {}
+    }
+  },
+  "noMoreCopiesAvailable": "لا توجد نسخ إضافية متاحة من هذا الكتاب.",
+  "bookAddedToCart": "تمت إضافة \"{bookTitle}\" إلى سلتك.",
+  "@bookAddedToCart": {
+    "placeholders": {
+      "bookTitle": {}
+    }
+  },
+  "bookAuthor": "المؤلف: {author}",
+  "@bookAuthor": {
+    "placeholders": {
+      "author": {}
+    }
+  },
+  "bookCategory": "التصنيف: {category}",
+  "@bookCategory": {
+    "placeholders": {
+      "category": {}
+    }
+  },
+  "bookRentalFee": "أجرة الاستعارة: {fee}",
+  "@bookRentalFee": {
+    "placeholders": {
+      "fee": {}
+    }
+  },
+  "availableCopies": "النسخ المتوفرة: {count}",
+  "@availableCopies": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "cart": "السلة",
+  "cartEmpty": "سلتك فارغة.",
+  "removeFromCart": "إزالة من السلة",
+  "estimatedTotal": "الإجمالي التقديري: {total}",
+  "@estimatedTotal": {
+    "placeholders": {
+      "total": {}
+    }
+  },
+  "categoryFiction": "روايات",
+  "categoryScience": "علوم",
+  "categoryHistory": "تاريخ",
+  "categoryLiterature": "أدب"
+}

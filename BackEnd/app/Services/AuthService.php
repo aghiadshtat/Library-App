@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\UserRole;
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
+
+class AuthService
+{
+    public function register(array $data): array
+    {
+        $user = User::create([
+            'name'=> $data['name'],
+            'username' => $data['username'],
+            'phone' => $data['phone'],
+            'password' => Hash::make($data['password']),
+            'role' => UserRole::User,
+        ]);
+
+
+
+        $token = $user->createToken('library-app')->plainTextToken;
+
+        return [
+            'user' => $user,
+            'token' => $token,
+        ];
+    }
+
+    public function login(array $data): array
+    {
+        $user = User::where('phone', $data['login'])->orwhere('username',$data['login'])->first();
+
+        if (!$user || !Hash::check($data['password'], $user->password)) {
+            throw ValidationException::withMessages([
+                'phone' => ['رقم الهاتف أو كلمة المرور غير صحيحة.'],
+            ]);
+        }
+
+        $user->tokens()->delete();
+        $token = $user->createToken('library-app')->plainTextToken;
+
+        return [
+            'user' => $user,
+            'token' => $token,
+        ];
+    }
+
+    public function logout(User $user): void
+    {
+        $user->currentAccessToken()->delete();
+    }
+}

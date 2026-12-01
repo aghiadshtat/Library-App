@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreBookRequest;
+use App\Http\Resources\BookCollectionResource;
+use App\Http\Resources\BookResource;
 use App\Models\Book;
 use App\Services\BookService;
 use Illuminate\Http\JsonResponse;
@@ -13,16 +15,16 @@ class BookController extends Controller
         private BookService $bookService
     ) {}
 
-    public function index(): JsonResponse
+    public function index()
     {
         $books = $this->bookService->getBooks();
 
-        return response()->json($books);
+        return  BookCollectionResource::collection($books);
     }
 
     public function show(Book $book): JsonResponse
     {
-        return response()->json($book);
+        return response()->json(new BookResource($book));
     }
 
     public function store(StoreBookRequest $request): JsonResponse
@@ -33,7 +35,7 @@ class BookController extends Controller
 
         return response()->json([
             'message' => 'Book created successfully.',
-            'book' => $book,
+            'book' => new BookResource($book),
         ], 201);
     }
 }

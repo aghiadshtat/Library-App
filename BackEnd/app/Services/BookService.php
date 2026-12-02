@@ -17,7 +17,9 @@ class BookService
     public function createBook(array $data): Book
     {
         $data['available_copies'] = $data['total_copies'];
-
+        if (isset($data['image'])) {
+            $data['image'] = $data['image']->store('books', 'public');
+        }
         return Book::create($data);
     }
 

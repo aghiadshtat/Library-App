@@ -319,6 +319,286 @@ class S {
       args: [],
     );
   }
+
+  /// `Retry`
+  String get retry {
+    return Intl.message('Retry', name: 'retry', desc: '', args: []);
+  }
+
+  /// `Welcome back`
+  String get loginTitle {
+    return Intl.message('Welcome back', name: 'loginTitle', desc: '', args: []);
+  }
+
+  /// `Log in to continue to the library.`
+  String get loginSubtitle {
+    return Intl.message(
+      'Log in to continue to the library.',
+      name: 'loginSubtitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Phone number or username`
+  String get loginIdentifier {
+    return Intl.message(
+      'Phone number or username',
+      name: 'loginIdentifier',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Password`
+  String get password {
+    return Intl.message('Password', name: 'password', desc: '', args: []);
+  }
+
+  /// `Show password`
+  String get showPassword {
+    return Intl.message(
+      'Show password',
+      name: 'showPassword',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Hide password`
+  String get hidePassword {
+    return Intl.message(
+      'Hide password',
+      name: 'hidePassword',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Log in`
+  String get loginButton {
+    return Intl.message('Log in', name: 'loginButton', desc: '', args: []);
+  }
+
+  /// `Don't have an account?`
+  String get noAccount {
+    return Intl.message(
+      'Don\'t have an account?',
+      name: 'noAccount',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Create account`
+  String get createAccount {
+    return Intl.message(
+      'Create account',
+      name: 'createAccount',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Create your account`
+  String get registerTitle {
+    return Intl.message(
+      'Create your account',
+      name: 'registerTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter your details to join the library.`
+  String get registerSubtitle {
+    return Intl.message(
+      'Enter your details to join the library.',
+      name: 'registerSubtitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Full name`
+  String get fullName {
+    return Intl.message('Full name', name: 'fullName', desc: '', args: []);
+  }
+
+  /// `Username`
+  String get username {
+    return Intl.message('Username', name: 'username', desc: '', args: []);
+  }
+
+  /// `A unique sign-in name: 3–30 lowercase English letters, numbers, or underscores.`
+  String get usernameHelp {
+    return Intl.message(
+      'A unique sign-in name: 3–30 lowercase English letters, numbers, or underscores.',
+      name: 'usernameHelp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Phone number`
+  String get phoneNumber {
+    return Intl.message(
+      'Phone number',
+      name: 'phoneNumber',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Confirm password`
+  String get confirmPassword {
+    return Intl.message(
+      'Confirm password',
+      name: 'confirmPassword',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Already have an account?`
+  String get alreadyHaveAccount {
+    return Intl.message(
+      'Already have an account?',
+      name: 'alreadyHaveAccount',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Create account`
+  String get registerButton {
+    return Intl.message(
+      'Create account',
+      name: 'registerButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This field is required.`
+  String get requiredField {
+    return Intl.message(
+      'This field is required.',
+      name: 'requiredField',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Use 3–30 lowercase English letters, numbers, or underscores.`
+  String get usernameInvalid {
+    return Intl.message(
+      'Use 3–30 lowercase English letters, numbers, or underscores.',
+      name: 'usernameInvalid',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter exactly 10 digits.`
+  String get phoneInvalid {
+    return Intl.message(
+      'Enter exactly 10 digits.',
+      name: 'phoneInvalid',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Password must be at least 8 characters.`
+  String get passwordTooShort {
+    return Intl.message(
+      'Password must be at least 8 characters.',
+      name: 'passwordTooShort',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Passwords do not match.`
+  String get passwordsDoNotMatch {
+    return Intl.message(
+      'Passwords do not match.',
+      name: 'passwordsDoNotMatch',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The phone number/username or password is incorrect.`
+  String get invalidCredentials {
+    return Intl.message(
+      'The phone number/username or password is incorrect.',
+      name: 'invalidCredentials',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not log in. Please try again.`
+  String get loginFailed {
+    return Intl.message(
+      'Could not log in. Please try again.',
+      name: 'loginFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not create your account. Check your details and try again.`
+  String get registrationFailed {
+    return Intl.message(
+      'Could not create your account. Check your details and try again.',
+      name: 'registrationFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not connect. Check your connection and server address.`
+  String get networkError {
+    return Intl.message(
+      'Could not connect. Check your connection and server address.',
+      name: 'networkError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The request timed out. Please try again.`
+  String get timeoutError {
+    return Intl.message(
+      'The request timed out. Please try again.',
+      name: 'timeoutError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The server is temporarily unavailable. Please try again.`
+  String get serverError {
+    return Intl.message(
+      'The server is temporarily unavailable. Please try again.',
+      name: 'serverError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Something went wrong. Please try again.`
+  String get unexpectedError {
+    return Intl.message(
+      'Something went wrong. Please try again.',
+      name: 'unexpectedError',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

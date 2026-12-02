@@ -3,6 +3,19 @@ allprojects {
         google()
         mavenCentral()
     }
+
+    configurations.configureEach {
+        resolutionStrategy.eachDependency {
+            if (
+                requested.group == "androidx.annotation" &&
+                    requested.name == "annotation-jvm" &&
+                    requested.version == "1.8.2"
+            ) {
+                useVersion("1.8.1")
+                because("Tink 1.23.0 requests an annotation-jvm version unavailable from Google Maven.")
+            }
+        }
+    }
 }
 
 val newBuildDir: Directory =

@@ -39,6 +39,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "addToCart": MessageLookupByLibrary.simpleMessage("أضف إلى السلة"),
     "addToFavorites": MessageLookupByLibrary.simpleMessage("أضف إلى المفضلة"),
     "all": MessageLookupByLibrary.simpleMessage("الكل"),
+    "alreadyHaveAccount": MessageLookupByLibrary.simpleMessage(
+      "لديك حساب بالفعل؟",
+    ),
     "appTitle": MessageLookupByLibrary.simpleMessage("مكتبة الكتب"),
     "availableCopies": m0,
     "bookAddedToCart": m1,
@@ -53,9 +56,33 @@ class MessageLookup extends MessageLookupByLibrary {
     "categoryHistory": MessageLookupByLibrary.simpleMessage("تاريخ"),
     "categoryLiterature": MessageLookupByLibrary.simpleMessage("أدب"),
     "categoryScience": MessageLookupByLibrary.simpleMessage("علوم"),
+    "confirmPassword": MessageLookupByLibrary.simpleMessage(
+      "تأكيد كلمة المرور",
+    ),
+    "createAccount": MessageLookupByLibrary.simpleMessage("إنشاء حساب"),
     "estimatedTotal": m6,
     "favorites": MessageLookupByLibrary.simpleMessage("المفضلة"),
+    "fullName": MessageLookupByLibrary.simpleMessage("الاسم الكامل"),
+    "hidePassword": MessageLookupByLibrary.simpleMessage("إخفاء كلمة المرور"),
     "home": MessageLookupByLibrary.simpleMessage("الرئيسية"),
+    "invalidCredentials": MessageLookupByLibrary.simpleMessage(
+      "رقم الهاتف أو اسم المستخدم أو كلمة المرور غير صحيحة.",
+    ),
+    "loginButton": MessageLookupByLibrary.simpleMessage("تسجيل الدخول"),
+    "loginFailed": MessageLookupByLibrary.simpleMessage(
+      "تعذّر تسجيل الدخول. حاول مرة أخرى.",
+    ),
+    "loginIdentifier": MessageLookupByLibrary.simpleMessage(
+      "رقم الهاتف أو اسم المستخدم",
+    ),
+    "loginSubtitle": MessageLookupByLibrary.simpleMessage(
+      "سجّل الدخول للمتابعة إلى المكتبة.",
+    ),
+    "loginTitle": MessageLookupByLibrary.simpleMessage("مرحباً بعودتك"),
+    "networkError": MessageLookupByLibrary.simpleMessage(
+      "تعذّر الاتصال. تحقق من الاتصال وعنوان الخادم.",
+    ),
+    "noAccount": MessageLookupByLibrary.simpleMessage("ليس لديك حساب؟"),
     "noBooksMatchSearch": MessageLookupByLibrary.simpleMessage(
       "لا توجد كتب تطابق بحثك.",
     ),
@@ -71,12 +98,50 @@ class MessageLookup extends MessageLookupByLibrary {
     "pageAddedLater": MessageLookupByLibrary.simpleMessage(
       "ستتم إضافة هذه الصفحة في خطوة لاحقة.",
     ),
+    "password": MessageLookupByLibrary.simpleMessage("كلمة المرور"),
+    "passwordTooShort": MessageLookupByLibrary.simpleMessage(
+      "يجب ألا تقل كلمة المرور عن 8 أحرف.",
+    ),
+    "passwordsDoNotMatch": MessageLookupByLibrary.simpleMessage(
+      "كلمتا المرور غير متطابقتين.",
+    ),
+    "phoneInvalid": MessageLookupByLibrary.simpleMessage(
+      "أدخل 10 أرقام بالضبط.",
+    ),
+    "phoneNumber": MessageLookupByLibrary.simpleMessage("رقم الهاتف"),
     "profile": MessageLookupByLibrary.simpleMessage("الملف الشخصي"),
+    "registerButton": MessageLookupByLibrary.simpleMessage("إنشاء حساب"),
+    "registerSubtitle": MessageLookupByLibrary.simpleMessage(
+      "أدخل بياناتك للانضمام إلى المكتبة.",
+    ),
+    "registerTitle": MessageLookupByLibrary.simpleMessage("أنشئ حسابك"),
+    "registrationFailed": MessageLookupByLibrary.simpleMessage(
+      "تعذّر إنشاء الحساب. تحقق من بياناتك وحاول مرة أخرى.",
+    ),
     "removeFromCart": MessageLookupByLibrary.simpleMessage("إزالة من السلة"),
     "removeFromFavorites": MessageLookupByLibrary.simpleMessage(
       "إزالة من المفضلة",
     ),
+    "requiredField": MessageLookupByLibrary.simpleMessage("هذا الحقل مطلوب."),
+    "retry": MessageLookupByLibrary.simpleMessage("إعادة المحاولة"),
     "searchBooks": MessageLookupByLibrary.simpleMessage("ابحث عن الكتب"),
+    "serverError": MessageLookupByLibrary.simpleMessage(
+      "الخادم غير متاح مؤقتاً. حاول مرة أخرى.",
+    ),
+    "showPassword": MessageLookupByLibrary.simpleMessage("إظهار كلمة المرور"),
+    "timeoutError": MessageLookupByLibrary.simpleMessage(
+      "انتهت مهلة الطلب. حاول مرة أخرى.",
+    ),
+    "unexpectedError": MessageLookupByLibrary.simpleMessage(
+      "حدث خطأ. حاول مرة أخرى.",
+    ),
+    "username": MessageLookupByLibrary.simpleMessage("اسم المستخدم"),
+    "usernameHelp": MessageLookupByLibrary.simpleMessage(
+      "اسم فريد لتسجيل الدخول: من 3 إلى 30 حرفاً إنجليزياً صغيراً أو رقماً أو شرطة سفلية.",
+    ),
+    "usernameInvalid": MessageLookupByLibrary.simpleMessage(
+      "استخدم من 3 إلى 30 حرفاً إنجليزياً صغيراً أو رقماً أو شرطة سفلية.",
+    ),
     "viewAll": MessageLookupByLibrary.simpleMessage("عرض الكل"),
     "walletBalance": MessageLookupByLibrary.simpleMessage("رصيد المحفظة"),
   };

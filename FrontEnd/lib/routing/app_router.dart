@@ -1,0 +1,52 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../providers/auth_provider.dart';
+import '../screens/auth/login_screen.dart';
+import '../screens/auth/register_screen.dart';
+import '../screens/home/home_screen.dart';
+import '../screens/splash_screen.dart';
+import 'routes.dart';
+
+GoRouter createAppRouter(AuthProvider authProvider) {
+  return GoRouter(
+    initialLocation: AppRoutes.splash,
+    refreshListenable: authProvider,
+    redirect: (context, state) {
+      final location = state.matchedLocation;
+      final isAuthPage =
+          location == AppRoutes.login || location == AppRoutes.register;
+
+      if (!authProvider.isInitialized) {
+        return location == AppRoutes.splash ? null : AppRoutes.splash;
+      }
+      if (authProvider.isAuthenticated) {
+        return isAuthPage || location == AppRoutes.splash
+            ? AppRoutes.home
+            : null;
+      }
+      if (isAuthPage) {
+        return null;
+      }
+      return AppRoutes.login;
+    },
+    routes: [
+      GoRoute(
+        path: AppRoutes.splash,
+        builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.login,
+        builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.home,
+        builder: (context, state) => const HomeScreen(),
+      ),
+    ],
+  );
+}

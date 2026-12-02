@@ -39,6 +39,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "addToCart": MessageLookupByLibrary.simpleMessage("Add to cart"),
     "addToFavorites": MessageLookupByLibrary.simpleMessage("Add to favorites"),
     "all": MessageLookupByLibrary.simpleMessage("All"),
+    "alreadyHaveAccount": MessageLookupByLibrary.simpleMessage(
+      "Already have an account?",
+    ),
     "appTitle": MessageLookupByLibrary.simpleMessage("Book Library"),
     "availableCopies": m0,
     "bookAddedToCart": m1,
@@ -53,9 +56,33 @@ class MessageLookup extends MessageLookupByLibrary {
     "categoryHistory": MessageLookupByLibrary.simpleMessage("History"),
     "categoryLiterature": MessageLookupByLibrary.simpleMessage("Literature"),
     "categoryScience": MessageLookupByLibrary.simpleMessage("Science"),
+    "confirmPassword": MessageLookupByLibrary.simpleMessage("Confirm password"),
+    "createAccount": MessageLookupByLibrary.simpleMessage("Create account"),
     "estimatedTotal": m6,
     "favorites": MessageLookupByLibrary.simpleMessage("Favorites"),
+    "fullName": MessageLookupByLibrary.simpleMessage("Full name"),
+    "hidePassword": MessageLookupByLibrary.simpleMessage("Hide password"),
     "home": MessageLookupByLibrary.simpleMessage("Home"),
+    "invalidCredentials": MessageLookupByLibrary.simpleMessage(
+      "The phone number/username or password is incorrect.",
+    ),
+    "loginButton": MessageLookupByLibrary.simpleMessage("Log in"),
+    "loginFailed": MessageLookupByLibrary.simpleMessage(
+      "Could not log in. Please try again.",
+    ),
+    "loginIdentifier": MessageLookupByLibrary.simpleMessage(
+      "Phone number or username",
+    ),
+    "loginSubtitle": MessageLookupByLibrary.simpleMessage(
+      "Log in to continue to the library.",
+    ),
+    "loginTitle": MessageLookupByLibrary.simpleMessage("Welcome back"),
+    "networkError": MessageLookupByLibrary.simpleMessage(
+      "Could not connect. Check your connection and server address.",
+    ),
+    "noAccount": MessageLookupByLibrary.simpleMessage(
+      "Don\'t have an account?",
+    ),
     "noBooksMatchSearch": MessageLookupByLibrary.simpleMessage(
       "No books match your search.",
     ),
@@ -71,12 +98,54 @@ class MessageLookup extends MessageLookupByLibrary {
     "pageAddedLater": MessageLookupByLibrary.simpleMessage(
       "This page will be added in a later step.",
     ),
+    "password": MessageLookupByLibrary.simpleMessage("Password"),
+    "passwordTooShort": MessageLookupByLibrary.simpleMessage(
+      "Password must be at least 8 characters.",
+    ),
+    "passwordsDoNotMatch": MessageLookupByLibrary.simpleMessage(
+      "Passwords do not match.",
+    ),
+    "phoneInvalid": MessageLookupByLibrary.simpleMessage(
+      "Enter exactly 10 digits.",
+    ),
+    "phoneNumber": MessageLookupByLibrary.simpleMessage("Phone number"),
     "profile": MessageLookupByLibrary.simpleMessage("Profile"),
+    "registerButton": MessageLookupByLibrary.simpleMessage("Create account"),
+    "registerSubtitle": MessageLookupByLibrary.simpleMessage(
+      "Enter your details to join the library.",
+    ),
+    "registerTitle": MessageLookupByLibrary.simpleMessage(
+      "Create your account",
+    ),
+    "registrationFailed": MessageLookupByLibrary.simpleMessage(
+      "Could not create your account. Check your details and try again.",
+    ),
     "removeFromCart": MessageLookupByLibrary.simpleMessage("Remove from cart"),
     "removeFromFavorites": MessageLookupByLibrary.simpleMessage(
       "Remove from favorites",
     ),
+    "requiredField": MessageLookupByLibrary.simpleMessage(
+      "This field is required.",
+    ),
+    "retry": MessageLookupByLibrary.simpleMessage("Retry"),
     "searchBooks": MessageLookupByLibrary.simpleMessage("Search books"),
+    "serverError": MessageLookupByLibrary.simpleMessage(
+      "The server is temporarily unavailable. Please try again.",
+    ),
+    "showPassword": MessageLookupByLibrary.simpleMessage("Show password"),
+    "timeoutError": MessageLookupByLibrary.simpleMessage(
+      "The request timed out. Please try again.",
+    ),
+    "unexpectedError": MessageLookupByLibrary.simpleMessage(
+      "Something went wrong. Please try again.",
+    ),
+    "username": MessageLookupByLibrary.simpleMessage("Username"),
+    "usernameHelp": MessageLookupByLibrary.simpleMessage(
+      "A unique sign-in name: 3–30 lowercase English letters, numbers, or underscores.",
+    ),
+    "usernameInvalid": MessageLookupByLibrary.simpleMessage(
+      "Use 3–30 lowercase English letters, numbers, or underscores.",
+    ),
     "viewAll": MessageLookupByLibrary.simpleMessage("View all"),
     "walletBalance": MessageLookupByLibrary.simpleMessage("Wallet balance"),
   };

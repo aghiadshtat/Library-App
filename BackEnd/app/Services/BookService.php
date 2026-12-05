@@ -46,6 +46,7 @@ class BookService
 
     public function deleteBook(Book $book): Book
     {
+        //no deletion
         if ($book->available_copies < $book->total_copies) {
             throw new ConflictHttpException('Cannot delete a book that is currently borrowed.');
         }

@@ -11,9 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        //order_items
         Schema::create('borrowing_items', function (Blueprint $table) {
             $table->id();
-
+            // order_id
             $table->foreignId('borrowing_order_id')
                 ->constrained()
                 ->cascadeOnDelete();
@@ -23,7 +24,7 @@ return new class extends Migration
                 ->restrictOnDelete();
 
             $table->unsignedInteger('quantity')->default(1);
-
+            // item_price
             $table->decimal('borrow_price', 10, 2);
 
             $table->timestamps();

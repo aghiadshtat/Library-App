@@ -12,6 +12,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        //order
         Schema::create('borrowing_orders', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();

@@ -13,11 +13,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
+            //yy-mm-dd
             $table->id();
             $table->string('name');
             $table->string('username')->unique();
             $table->string('phone',10)->unique();
             $table->enum('role',[UserRole::Admin,UserRole::User])->default(UserRole::User);
+            //address,language:enum ar en
             $table->timestamp('phone_verified_at')->nullable();
             $table->string('password');
             $table->timestamps();

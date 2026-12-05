@@ -38,4 +38,53 @@ class BookController extends Controller
             'book' => new BookResource($book),
         ], 201);
     }
+
+    public function update(Book $book, StoreBookRequest $request): JsonResponse
+    {
+        $book = $this->bookService->editBook(
+            $book,
+            $request->validated()
+        );
+
+        return response()->json([
+            'message' => 'Book edited successfully.',
+            'book' => new BookResource($book),
+        ], 200);
+    }
+
+    public function destroy(Book $book): JsonResponse
+    {
+        $book = $this->bookService->deleteBook(
+            $book
+        );
+
+        return response()->json([
+            'message' => 'Book deleted successfully.',
+        ], 204);
+    }
+
+    public function addTotalCopies(Book $book, int $additionalCopies): JsonResponse
+    {
+        $book = $this->bookService->addCopies(
+            $book,
+            $additionalCopies
+        );
+
+        return response()->json([
+            'message' => 'Total copies updated successfully.',
+            'book' => new BookResource($book),
+        ], 200);
+    }
+    public function reduceTotalCopies(Book $book, int $reducedCopies): JsonResponse
+    {
+        $book = $this->bookService->reduceCopies(
+            $book,
+            $reducedCopies
+        );
+
+        return response()->json([
+            'message' => 'Total copies updated successfully.',
+            'book' => new BookResource($book),
+        ], 200);
+    }
 }

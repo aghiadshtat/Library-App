@@ -92,9 +92,7 @@ class AuthProvider extends ChangeNotifier {
     );
   }
 
-  Future<bool> _authenticate(
-    Future<AuthSession> Function() authenticate,
-  ) async {
+  Future<bool> _authenticate(Future<AuthSession> Function() authenticate) async {
     _status = AuthStatus.loading;
     _error = null;
     notifyListeners();

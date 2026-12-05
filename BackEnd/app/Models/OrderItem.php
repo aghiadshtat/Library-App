@@ -5,15 +5,15 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class BorrowingItem extends Model
+class OrderItem extends Model
 {
     protected $fillable = [
         'quantity',
         'borrow_price',
     ];
-    public function borrowingOrder():BelongsTo
+    public function order():BelongsTo
     {
-        return $this->belongsTo(BorrowingOrder::class);
+        return $this->belongsTo(Order::class);
     }
 
     public function book():BelongsTo

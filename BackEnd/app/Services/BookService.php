@@ -20,63 +20,53 @@ class BookService
     {
         $data['available_copies'] = $data['total_copies'];
         if (isset($data['image'])) {
-            $data['image'] = $data['image']->store('books', 'public');
+            $data['image_url'] = $data['image']->store('books', 'public');
         }
         return Book::create($data);
     }
     public function editBook(Book $book, array $data): Book
     {
-        if ($book->available_copies > $data['total_copies']) {
-            throw new ConflictHttpException('Available copies cannot be greater than total copies.');
-        }
-        if (isset($data['total_copies'])) {
-            $difference = $data['total_copies'] - $book->total_copies;
-            $data['available_copies'] += $difference;
-        }
-        //checking that the title is unique if it is being changed
-        if ($book->title !== $data['title'] && Book::where('title', $data['title'])->exists()) {
-            throw new ConflictHttpException('The title has already been taken.');
-        }
+        $this->addCopies($book, $data['copies_change']);
+        unset($data['copies_change']);
+        
         if (isset($data['image'])) {
-            $data['image'] = $data['image']->store('books', 'public');
+            $oldImage = $book->image_url;
+            $data['image_url'] = $data['image']->store('books', 'public');
+            unset($data['image']);
+            if ($oldImage) {
+                Storage::disk('public')->delete($oldImage);
+            }
         }
+
         $book->update($data);
-        return $book;
+        return $book->refresh();
     }
 
     public function deleteBook(Book $book): Book
     {
-        //no deletion
         if ($book->available_copies < $book->total_copies) {
-            throw new ConflictHttpException('Cannot delete a book that is currently borrowed.');
-        }
-        if ($book->image) {
-            Storage::disk('public')->delete($book->image);
-        }
-        $book->delete();
-        return $book;
-    }
-
-    public function addCopies(Book $book, int $additionalCopies){
-        if ($additionalCopies<=0){
-            throw new ConflictHttpException('the additional copies should be a positive integer.');
-        }
-        $book->total_copies += $additionalCopies;
-        $book->available_copies += $additionalCopies;
-        $book->save();
-        return $book;
-    }
-    public function reduceCopies(Book $book, int $reducedCopies){
-        if ($reducedCopies<=0){
-            throw new ConflictHttpException('the reduced copies should be a positive integer.');
-        }
-        if ($book->available_copies < $reducedCopies) {
-            throw new ConflictHttpException('Cannot reduce copies below the number of currently borrowed copies.');
+            throw new ConflictHttpException(
+                'Cannot delete a book that is currently borrowed.'
+            );
         }
 
-        $book->total_copies -= $reducedCopies;
-        $book->available_copies -= $reducedCopies;
-        $book->save();
-        return $book;
+        $this->addCopies($book, -$book->total_copies);
+
+        return $book->refresh();
     }
+
+public function addCopies(Book $book, int $Copies)
+{
+    if ($Copies < 0) {
+        if ($book->available_copies + $Copies < 0) {
+            throw new ConflictHttpException(
+                'Cannot reduce copies below the number of currently borrowed copies.'
+            );
+        }
+    }
+    $book->total_copies += $Copies;
+    $book->available_copies += $Copies;
+    $book->save();
+    return $book;
+}
 }

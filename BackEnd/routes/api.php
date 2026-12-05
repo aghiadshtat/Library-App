@@ -1,7 +1,7 @@
 <?php
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookController;
-use App\Http\Controllers\BorrowingOrderController;
+use App\Http\Controllers\OrderController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\EnsureUserIsBorrower;
 use Illuminate\Support\Facades\Route;
@@ -29,27 +29,27 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/books/{book}', [BookController::class, 'destroy']);
 
         // Admin: Get all borrowing orders
-        Route::get('/borrowing-orders', [BorrowingOrderController::class, 'index']);
+        Route::get('/orders', [OrderController::class, 'index']);
 
         // User and Admin: Get borrowing orders of a specific user
-        Route::get('/users/{user}/borrowing-orders', [BorrowingOrderController::class, 'getUserOrders'])->can('viewUserOrders','user');
+        Route::get('/users/{user}/orders', [OrderController::class, 'getUserOrders'])->can('viewUserOrders','user');
 
         // User and Admin: Get one borrowing order
-        Route::get('/borrowing-orders/{borrowingOrder}', [BorrowingOrderController::class, 'show'])->can('view','borrowingOrder');
+        Route::get('/orders/{order}', [OrderController::class, 'show'])->can('view','order');
 
     });
 
     //User
     Route::middleware(EnsureUserIsBorrower::class)->group(function () {
-    Route::get('/my-borrowing-orders', [BorrowingOrderController::class,'getMyOrders']);
-        Route::post('/borrowing-orders', [BorrowingOrderController::class, 'store']);
+    Route::get('/my-orders', [OrderController::class,'getMyOrders']);
+        Route::post('/orders', [OrderController::class, 'store']);
 
         // User and Admin: Get borrowing orders of a specific user
-        Route::get('/users/{user}/borrowing-orders', [BorrowingOrderController::class, 'getUserOrders'])->can('viewUserOrders','user');
+        Route::get('/users/{user}/orders', [OrderController::class, 'getUserOrders'])->can('viewUserOrders','user');
 
 
         // User and Admin: Get one borrowing order
-        Route::get('/borrowing-orders/{borrowingOrder}', [BorrowingOrderController::class, 'show'])->can('view','borrowingOrder');
+        Route::get('/orders/{order}', [OrderController::class, 'show'])->can('view','order');
     });
 
 

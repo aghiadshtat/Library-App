@@ -13,7 +13,7 @@ return new class extends Migration
     public function up(): void
     {
         //order
-        Schema::create('borrowing_orders', function (Blueprint $table) {
+        Schema::create('orders', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->enum('status',[OrderStatus::Canceled,OrderStatus::Preparing,OrderStatus::Sent,OrderStatus::Recieved,OrderStatus::Returned])->default(OrderStatus::Preparing);
@@ -31,6 +31,7 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::dropIfExists('orders');
         Schema::dropIfExists('borrowing_orders');
     }
 };

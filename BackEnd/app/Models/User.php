@@ -54,8 +54,8 @@ class User extends Authenticatable
         return $this->hasone(Wallet::class);
     }
 
-    public function borrowingOrders():HasMany
+    public function orders():HasMany
     {
-        return $this->hasMany(BorrowingOrder::class);
+        return $this->hasMany(Order::class);
     }
 }

@@ -2,27 +2,27 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Book extends Model
 {
-    /** @use HasFactory<\Database\Factories\BookFactory> */
-    use HasFactory;
+
     protected $fillable = [
-        'title',
+        'title_ar',
+        'title_en',
         'author',
-        'description',
-        'borrow_price',
-        'image',
+        'description_ar',
+        'description_en',
+        'rent_price',
+        'image_url',
         'total_copies',
         'available_copies'
     ];
 
 
-    public function borrowingOrders():HasMany
+    public function orders():HasMany
     {
-        return $this->hasMany(BorrowingOrder::class);
+        return $this->hasMany(Order::class);
     }
 }

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class BorrowingOrder extends Model
+class Order extends Model
 {
     protected $fillable = [
         'user_id',
@@ -22,8 +22,8 @@ class BorrowingOrder extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function borrowingItems():HasMany
+    public function orderItems():HasMany
     {
-        return $this->hasMany(BorrowingItem::class);
+        return $this->hasMany(OrderItem::class);
     }
 }

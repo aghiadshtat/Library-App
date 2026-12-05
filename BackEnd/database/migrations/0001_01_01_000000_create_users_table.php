@@ -19,7 +19,8 @@ return new class extends Migration
             $table->string('username')->unique();
             $table->string('phone',10)->unique();
             $table->enum('role',[UserRole::Admin,UserRole::User])->default(UserRole::User);
-            //address,language:enum ar en
+            $table->string('address')->nullable();
+            $table->enum('language', ['ar', 'en'])->default('en');
             $table->timestamp('phone_verified_at')->nullable();
             $table->string('password');
             $table->timestamps();

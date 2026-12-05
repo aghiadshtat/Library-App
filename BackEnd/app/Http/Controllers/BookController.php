@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreBookRequest;
+use App\Http\Requests\UpdateBookRequest;
 use App\Http\Resources\BookCollectionResource;
 use App\Http\Resources\BookResource;
 use App\Models\Book;
@@ -39,7 +40,7 @@ class BookController extends Controller
         ], 201);
     }
 
-    public function update(Book $book, StoreBookRequest $request): JsonResponse
+    public function update(Book $book, UpdateBookRequest $request): JsonResponse
     {
         $book = $this->bookService->editBook(
             $book,
@@ -61,30 +62,5 @@ class BookController extends Controller
         return response()->json([
             'message' => 'Book deleted successfully.',
         ], 204);
-    }
-
-    public function addTotalCopies(Book $book, int $additionalCopies): JsonResponse
-    {
-        $book = $this->bookService->addCopies(
-            $book,
-            $additionalCopies
-        );
-
-        return response()->json([
-            'message' => 'Total copies updated successfully.',
-            'book' => new BookResource($book),
-        ], 200);
-    }
-    public function reduceTotalCopies(Book $book, int $reducedCopies): JsonResponse
-    {
-        $book = $this->bookService->reduceCopies(
-            $book,
-            $reducedCopies
-        );
-
-        return response()->json([
-            'message' => 'Total copies updated successfully.',
-            'book' => new BookResource($book),
-        ], 200);
     }
 }

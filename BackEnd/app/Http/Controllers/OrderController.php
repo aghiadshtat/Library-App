@@ -2,47 +2,47 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\BorrowingOrder;
+use App\Models\Order;
 use App\Models\User;
-use App\Http\Requests\StoreBorrowingOrderRequest;
+use App\Http\Requests\StoreOrderRequest;
 use Illuminate\Http\Request;
-use App\Services\BorrowingOrderService;
-use App\Http\Resources\BorrowingOrderResource;
+use App\Services\OrderService;
+use App\Http\Resources\OrderResource;
 
-class BorrowingOrderController extends Controller
+class OrderController extends Controller
 {
     public function __construct(
-        private BorrowingOrderService $borrowingOrderService,
+        private OrderService $OrderService,
     ) {}
 
     // Get all borrowing orders (Admin only)
     public function index()
     {
-        return BorrowingOrder::with([
+        return Order::with([
             'user',
-            'borrowingItems.book',
+            'orderItems.book',
         ])
             ->latest()
             ->paginate(10);
     }
 
     // Create a borrowing order (We will implement this later)
-    public function store(StoreBorrowingOrderRequest $request)
+    public function store(StoreOrderRequest $request)
     {
-        $order = $this->borrowingOrderService->createOrder(
+        $order = $this->OrderService->createOrder(
             $request->user(),
             $request->validated()
         );
 
-        return new BorrowingOrderResource($order);
+        return new OrderResource($order);
     }
 
     public function getMyOrders(Request $request)
     {
         $user = $request->user();
 
-        return $user->borrowingOrders()
-            ->with('borrowingItems.book')
+        return $user->orders()
+            ->with('orderItems.book')
             ->latest()
             ->paginate(10);
     }
@@ -50,8 +50,8 @@ class BorrowingOrderController extends Controller
     // Get borrowing orders for a specific user
     public function getUserOrders(User $user)
     {
-        return $user->borrowingOrders()
-            ->with('borrowingItems.book')
+        return $user->orders()
+            ->with('orderItems.book')
             ->latest()
             ->paginate(10);
     }
@@ -60,11 +60,11 @@ class BorrowingOrderController extends Controller
 
 
     // Get one borrowing order
-    public function show(BorrowingOrder $borrowingOrder)
+    public function show(Order $order)
     {
-        return $borrowingOrder->load([
+        return $order->load([
             'user',
-            'borrowingItems.book',
+            'orderItems.book',
         ]);
     }
 }

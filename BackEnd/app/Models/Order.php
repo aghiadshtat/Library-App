@@ -2,28 +2,37 @@
 
 namespace App\Models;
 
+use App\Enums\OrderStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class BorrowingOrder extends Model
+class Order extends Model
 {
     protected $fillable = [
         'user_id',
         'total_price',
         'due_date',
+        'delivery_address',
+        'borrow_days',
         'approved_at',
         'returned_at',
         'status',
     ];
+    protected function casts(): array
+    {
+        return [
+            'status' => OrderStatus::class,
+        ];
+    }
 
     public function user():BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    public function borrowingItems():HasMany
+    public function orderItems():HasMany
     {
-        return $this->hasMany(BorrowingItem::class);
+        return $this->hasMany(OrderItem::class);
     }
 }

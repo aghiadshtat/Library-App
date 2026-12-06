@@ -2,7 +2,11 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\ArabicText;
+use App\Rules\EnglishText;
+use App\Rules\TextInLanguage;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreBookRequest extends FormRequest
 {
@@ -14,10 +18,40 @@ class StoreBookRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title' => ['required', 'string', 'max:255','unique:books,title'],
-            'author' => ['required', 'string', 'max:255'],
-            'description' => ['required', 'string'],
-            'borrow_price' => ['required', 'numeric', 'min:0'],
+            'title_en' => [
+            'required',
+            'string',
+            'max:255',
+            new EnglishText(),
+            'unique:books,title_en',
+        ],
+
+        'title_ar' => [
+            'required',
+            'string',
+            'max:255',
+            new ArabicText(),
+            'unique:books,title_ar',
+        ],
+
+        'description_en' => [
+            'required',
+            'string',
+            new EnglishText(),
+        ],
+
+        'description_ar' => [
+            'required',
+            'string',
+            new ArabicText(),
+        ],
+
+            'author' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+
             'image' => [
                 'nullable',
                 'image',
@@ -25,7 +59,17 @@ class StoreBookRequest extends FormRequest
                 'max:2048',
             ],
 
-            'total_copies' => ['required', 'integer', 'min:1'],
+            'total_copies' => [
+                'required',
+                'integer',
+                'min:1',
+            ],
+
+            'rent_price' => [
+                'required',
+                'numeric',
+                'min:0',
+            ],
         ];
     }
 }

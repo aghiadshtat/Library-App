@@ -41,6 +41,20 @@ class AuthController extends Controller
         ]);
     }
 
+    public function loginAdmin(LoginRequest $request)
+    {
+        $result = $this->authService->loginAdmin(
+            $request->validated()
+        );
+
+        return response()->json([
+            'message' => 'تم تسجيل الدخول بنجاح.',
+            'user' => $result['user'],
+            'token' => $result['token'],
+            'token_type' => 'Bearer',
+        ]);
+    }
+
     public function logout(Request $request)
     {
         $this->authService->logout($request->user());

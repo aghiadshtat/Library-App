@@ -6,7 +6,7 @@ enum OrderStatus: string
 {
     case Preparing = 'preparing';
     case Sent = 'sent';
-    case Recieved='received';
+    case Received = 'received';
     case Returned='returned';
     case Canceled='canceled';
 }

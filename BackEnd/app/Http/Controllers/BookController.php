@@ -9,6 +9,7 @@ use App\Http\Resources\BookResource;
 use App\Models\Book;
 use App\Services\BookService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class BookController extends Controller
 {
@@ -16,17 +17,35 @@ class BookController extends Controller
         private BookService $bookService
     ) {}
 
-    public function index()
-    {
-        $books = $this->bookService->getBooks();
+    // public function index()
+    // {
+    //     $books = $this->bookService->getBooks();
 
-        return  BookCollectionResource::collection($books);
-    }
+    //     return  BookCollectionResource::collection($books);
+    // }
+
+    public function index(Request $request)
+{
+    $categoryId = $request->query('category_id');
+
+    $books = $this->bookService->getBooks(
+        $categoryId ? (int) $categoryId : null
+    );
+
+    return BookCollectionResource::collection($books);
+}
+
+    // public function show(Book $book): JsonResponse
+    // {
+    //     return response()->json(new BookResource($book));
+    // }
 
     public function show(Book $book): JsonResponse
-    {
-        return response()->json(new BookResource($book));
-    }
+{
+    $book->load('categories');
+
+    return response()->json(new BookResource($book));
+}
 
     public function store(StoreBookRequest $request): JsonResponse
     {

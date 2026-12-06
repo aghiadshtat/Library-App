@@ -32,5 +32,9 @@ class DatabaseSeeder extends Seeder
             'phone_verified_at' => now(),
             'password' => "123456789"
         ]);
+        #Added by Rabie
+        $this->call([
+    CategorySeeder::class,
+        ]);
     }
 }

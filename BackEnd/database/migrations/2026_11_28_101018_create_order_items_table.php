@@ -25,7 +25,7 @@ return new class extends Migration
 
             $table->unsignedInteger('quantity')->default(1);
             // item_price
-            $table->decimal('borrow_price', 10, 2);
+            $table->decimal('item_price', 10, 2);
 
             $table->timestamps();
         });

@@ -8,8 +8,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class OrderItem extends Model
 {
     protected $fillable = [
+        'order_id',
+        'book_id',
         'quantity',
-        'borrow_price',
+        'item_price',
     ];
     public function order():BelongsTo
     {

@@ -16,12 +16,13 @@ return new class extends Migration
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->enum('status',[OrderStatus::Canceled,OrderStatus::Preparing,OrderStatus::Sent,OrderStatus::Recieved,OrderStatus::Returned])->default(OrderStatus::Preparing);
+            $table->enum('status',[OrderStatus::Canceled,OrderStatus::Preparing,OrderStatus::Sent,OrderStatus::Received,OrderStatus::Returned])->default(OrderStatus::Preparing);
             $table->decimal('total_price',10,2)->default(0);
-            $table->date('due_date');
+            $table->date('due_date')->nullable();
+            $table->unsignedInteger('borrow_days');
             $table->timestamp('approved_at')->nullable();
             $table->timestamp('returned_at')->nullable();
-
+            $table->string("delivery_address");
             $table->timestamps();
         });
     }

@@ -2,39 +2,68 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreOrderRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
         return [
-            'items' => ['required', 'array', 'min:1'],
+            // Order items
+            'items' => [
+                'required',
+                'array',
+                'min:1',
+            ],
+
+            'items.*' => [
+                'required',
+                'array:book_id,quantity',
+            ],
 
             'items.*.book_id' => [
                 'required',
                 'integer',
                 'exists:books,id',
+                'distinct',
             ],
 
             'items.*.quantity' => [
                 'required',
                 'integer',
                 'min:1',
+            ],
+
+            // Borrow duration
+            'borrow_days' => [
+                'required',
+                'integer',
+                'min:1',
+                'max:30',
+            ],
+
+            // Delivery address
+            'address_type' => [
+                'required',
+                Rule::in(['saved', 'custom']),
+            ],
+
+            'delivery_address' => [
+                'required_if:address_type,custom',
+                'nullable',
+                'string',
+                'max:255',
+            ],
+
+            'save_address' => [
+                'required_if:address_type,custom',
+                'boolean',
             ],
         ];
     }

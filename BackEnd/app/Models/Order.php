@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\OrderStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,10 +13,18 @@ class Order extends Model
         'user_id',
         'total_price',
         'due_date',
+        'delivery_address',
+        'borrow_days',
         'approved_at',
         'returned_at',
         'status',
     ];
+    protected function casts(): array
+    {
+        return [
+            'status' => OrderStatus::class,
+        ];
+    }
 
     public function user():BelongsTo
     {

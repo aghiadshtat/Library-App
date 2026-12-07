@@ -12,14 +12,16 @@ class BookResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'title' => $this->title,
+            'title_en' => $this->title_en,
+            'title_ar' => $this->title_ar,
             'author' => $this->author,
-            'description' => $this->description,
-            'borrow_price' => $this->borrow_price,
+            'description_en' => $this->description_en,
+            'description_ar' => $this->description_ar,
             'total_copies' => $this->total_copies,
+            'rent_price' => $this->rent_price,
 
-            'image_url' => $this->image
-                ? Storage::disk('public')->url($this->image)
+            'image_url' => $this->image_url
+                ? Storage::disk('public')->url($this->image_url)
                 : null,
             'available_copies' => $this->available_copies,
 

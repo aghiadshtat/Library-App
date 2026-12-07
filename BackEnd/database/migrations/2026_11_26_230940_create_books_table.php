@@ -13,13 +13,17 @@ return new class extends Migration
     {
         Schema::create('books', function (Blueprint $table) {
             $table->id();
-            $table->string('title');
+            $table->string('title_en')->unique();
+            $table->string('title_ar')->unique();
+            //cateogory_ids
+
             $table->string('author');
-            $table->text('description');
-            $table->string('image')->nullable();
+            $table->text('description_en');
+            $table->text('description_ar');
+            $table->string('image_url')->nullable();
             $table->unsignedInteger('total_copies')->default(1);
             $table->unsignedInteger('available_copies')->default(1);
-            $table->decimal('borrow_price',10,2)->default(0);
+            $table->decimal('rent_price',10,2)->default(0);
             $table->timestamps();
         });
     }

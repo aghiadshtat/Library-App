@@ -55,9 +55,29 @@ class OrderController extends Controller
             ->latest()
             ->paginate(10);
     }
+
     public function send(Order $order)
     {
         $order = $this->orderService->sendOrder($order);
+        return new OrderResource($order);
+    }
+
+    public function receive(Order $order)
+    {
+        $order = $this->orderService->receiveOrder($order);
+
+        return new OrderResource($order);
+    }
+    public function returnOrder(Order $order)
+    {
+        $order = $this->orderService->returnOrder($order);
+
+        return new OrderResource($order);
+    }
+    public function cancel(Order $order)
+    {
+        $order = $this->orderService->cancelOrder($order);
+
         return new OrderResource($order);
     }
 

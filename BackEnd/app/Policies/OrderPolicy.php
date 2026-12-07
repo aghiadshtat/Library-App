@@ -14,4 +14,9 @@ class OrderPolicy
         return $user->role === UserRole::Admin
             || $user->id === $order->user_id;
     }
+    public function cancel(User $user, Order $order): bool
+    {
+        return $user->role === UserRole::Admin
+            || $order->user_id === $user->id;
+    }
 }

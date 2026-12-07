@@ -31,28 +31,29 @@ Route::middleware('auth:sanctum')->group(function () {
         // Admin: Get all borrowing orders
         Route::get('/orders', [OrderController::class, 'index']);
         Route::patch('/orders/{order}/send', [OrderController::class, 'send']);
-        // User and Admin: Get borrowing orders of a specific user
-        Route::get('/users/{user}/orders', [OrderController::class, 'getUserOrders'])->can('viewUserOrders','user');
-
-        // User and Admin: Get one borrowing order
-        Route::get('/orders/{order}', [OrderController::class, 'show'])->can('view','order');
-
+        Route::patch('/orders/{order}/receive',[OrderController::class, 'receive']);
+        Route::patch('/orders/{order}/return',[OrderController::class, 'returnOrder']);
     });
 
     //User
     Route::middleware(EnsureUserIsBorrower::class)->group(function () {
-    Route::get('/my-orders', [OrderController::class,'getMyOrders']);
+        Route::get('/my-orders', [OrderController::class,'getMyOrders']);
         Route::post('/orders', [OrderController::class, 'store']);
-
-        // User and Admin: Get borrowing orders of a specific user
-        Route::get('/users/{user}/orders', [OrderController::class, 'getUserOrders'])->can('viewUserOrders','user');
-
-
-        // User and Admin: Get one borrowing order
-        Route::get('/orders/{order}', [OrderController::class, 'show'])->can('view','order');
     });
 
+Route::middleware('auth:sanctum')->group(function () {
 
+    // Shared: Admin and User
+    Route::patch('/orders/{order}/cancel', [OrderController::class, 'cancel'])
+        ->can('cancel', 'order');
+
+    Route::get('/users/{user}/orders', [OrderController::class, 'getUserOrders'])
+        ->can('viewUserOrders', 'user');
+
+    Route::get('/orders/{order}', [OrderController::class, 'show'])
+        ->can('view', 'order');
+
+});
 
 
 });

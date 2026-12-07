@@ -1,5 +1,4 @@
 import '../models/book.dart';
-import '../models/book_category.dart';
 
 const demoWalletBalance = 120.00;
 

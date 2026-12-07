@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../generated/l10n.dart';
 import '../../theme/app_colors.dart';
 
 class WalletCard extends StatelessWidget {
@@ -28,7 +27,7 @@ class WalletCard extends StatelessWidget {
           const SizedBox(width: 14),
           Expanded(
             child: Text(
-              S.of(context).walletBalance,
+              'Wallet balance',
               style: TextStyle(
                 color: AppColors.textPrimary,
                 fontSize: 16,

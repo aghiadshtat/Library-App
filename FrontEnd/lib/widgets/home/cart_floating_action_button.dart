@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../generated/l10n.dart';
 import '../../theme/app_colors.dart';
 
 class CartFloatingActionButton extends StatelessWidget {
@@ -16,7 +15,7 @@ class CartFloatingActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FloatingActionButton(
-      tooltip: S.of(context).openCart,
+      tooltip: 'Open cart',
       onPressed: onPressed,
       backgroundColor: AppColors.primary,
       foregroundColor: AppColors.surface,

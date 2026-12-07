@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../generated/l10n.dart';
 import '../../models/book.dart';
 import '../../theme/app_colors.dart';
 
@@ -58,7 +57,7 @@ class BookCard extends StatelessWidget {
                 ),
                 Text(
                   isUnavailable
-                      ? S.of(context).bookUnavailable
+                      ? 'Unavailable'
                       : book.rentalFee.toStringAsFixed(2),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -82,8 +81,8 @@ class BookCard extends StatelessWidget {
                         minHeight: 32,
                       ),
                       tooltip: isFavorite
-                          ? S.of(context).removeFromFavorites
-                          : S.of(context).addToFavorites,
+                          ? 'Remove from favorites'
+                          : 'Add to favorites',
                       onPressed: onFavoritePressed,
                       icon: Icon(
                         isFavorite ? Icons.favorite : Icons.favorite_border,
@@ -100,7 +99,7 @@ class BookCard extends StatelessWidget {
                         minWidth: 32,
                         minHeight: 32,
                       ),
-                      tooltip: S.of(context).addToCart,
+                      tooltip: 'Add to cart',
                       onPressed: cannotAdd ? null : onAddToCart,
                       icon: Icon(
                         Icons.add_circle,

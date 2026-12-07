@@ -1,30 +1,30 @@
 import 'package:flutter/foundation.dart';
+import 'package:dio/dio.dart';
 
-import '../models/app_exception.dart';
 import '../models/auth_user.dart';
-import '../services/auth_service.dart';
+import '../services/api_service.dart';
 import '../services/secure_storage_service.dart';
 
 enum AuthStatus { initializing, idle, loading, authenticated, error }
 
 class AuthProvider extends ChangeNotifier {
   AuthProvider({
-    required AuthService authService,
-    required SecureStorageService secureStorage,
-  }) : _authService = authService,
+    required ApiService apiService,
+    required SecureStorageService secureStorage, // this is initilize list 
+  }) : _apiService = apiService,
        _secureStorage = secureStorage;
 
-  final AuthService _authService;
+  final ApiService _apiService;
   final SecureStorageService _secureStorage;
 
   AuthStatus _status = AuthStatus.initializing;
   AuthUser? _user;
-  AppException? _error;
+  String? _error;
   bool _isInitialized = false;
 
   AuthStatus get status => _status;
   AuthUser? get user => _user;
-  AppException? get error => _error;
+  String? get error => _error;
   bool get isAuthenticated => _user != null;
   bool get isInitialized => _isInitialized;
   bool get isLoading => _status == AuthStatus.loading;
@@ -43,25 +43,22 @@ class AuthProvider extends ChangeNotifier {
         return;
       }
 
-      _user = await _authService.me();
+      _user = await _apiService.getCurrentUser();
       _status = AuthStatus.authenticated;
       _isInitialized = true;
-    } on AppException catch (error) {
-      if (error.type == AppExceptionType.unauthorized) {
+    } on DioException catch (error) {
+      if (error.response?.statusCode == 401) {
         await _secureStorage.clearToken();
         _user = null;
         _error = null;
         _status = AuthStatus.idle;
         _isInitialized = true;
       } else {
-        _error = error;
+        _error = _errorMessage(error);
         _status = AuthStatus.error;
       }
     } catch (error) {
-      _error = AppException(
-        type: AppExceptionType.unknown,
-        message: error.toString(),
-      );
+      _error = error.toString();
       _status = AuthStatus.error;
     }
 
@@ -70,7 +67,7 @@ class AuthProvider extends ChangeNotifier {
 
   Future<bool> login({required String login, required String password}) {
     return _authenticate(
-      () => _authService.login(login: login, password: password),
+      () => _apiService.login(login: login, password: password),
     );
   }
 
@@ -82,7 +79,7 @@ class AuthProvider extends ChangeNotifier {
     required String passwordConfirmation,
   }) {
     return _authenticate(
-      () => _authService.register(
+      () => _apiService.register(
         name: name,
         username: username,
         phone: phone,
@@ -92,7 +89,9 @@ class AuthProvider extends ChangeNotifier {
     );
   }
 
-  Future<bool> _authenticate(Future<AuthSession> Function() authenticate) async {
+  Future<bool> _authenticate(
+    Future<AuthSession> Function() authenticate,
+  ) async {
     _status = AuthStatus.loading;
     _error = null;
     notifyListeners();
@@ -105,14 +104,8 @@ class AuthProvider extends ChangeNotifier {
       _isInitialized = true;
       notifyListeners();
       return true;
-    } on AppException catch (error) {
-      _error = error;
-      _status = AuthStatus.error;
     } catch (error) {
-      _error = AppException(
-        type: AppExceptionType.unknown,
-        message: error.toString(),
-      );
+      _error = _errorMessage(error);
       _status = AuthStatus.error;
     }
 
@@ -122,7 +115,7 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> logout() async {
     try {
-      await _authService.logout();
+      await _apiService.logout();
     } finally {
       await _secureStorage.clearToken();
       _user = null;
@@ -131,6 +124,17 @@ class AuthProvider extends ChangeNotifier {
       _isInitialized = true;
       notifyListeners();
     }
+  }
+
+  String _errorMessage(Object error) {
+    if (error is DioException) {
+      final response = error.response?.data;
+      if (response is Map && response['message'] != null) {
+        return response['message'].toString();
+      }
+      return error.message ?? 'Could not connect to the server.';
+    }
+    return error.toString();
   }
 
   void clearError() {

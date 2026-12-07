@@ -17,3 +17,10 @@ class Book {
   final double rentalFee;
   final int availableCopies;
 }
+
+class BookCategory {
+  const BookCategory({required this.id, required this.name});
+
+  final String id;
+  final String name;
+}

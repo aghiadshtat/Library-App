@@ -3,20 +3,29 @@ import 'package:provider/provider.dart';
 
 import 'app.dart';
 import 'providers/auth_provider.dart';
-import 'services/api_client.dart';
-import 'services/auth_service.dart';
+import 'providers/orders_provider.dart';
+import 'services/api_service.dart';
 import 'services/secure_storage_service.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final secureStorage = SecureStorageService();
+  final apiService = ApiService(secureStorage: secureStorage);
   final authProvider = AuthProvider(
-    authService: AuthService(ApiClient(secureStorage: secureStorage)),
+    apiService: apiService,
     secureStorage: secureStorage,
   );
 
+  final ordersProvider = OrdersProvider(apiService: apiService);
+
   runApp(
-    ChangeNotifierProvider.value(value: authProvider, child: const MyApp()),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: authProvider),
+        ChangeNotifierProvider.value(value: ordersProvider),
+      ],
+      child: const MyApp(),
+    ),
   );
   authProvider.restoreSession();
 }

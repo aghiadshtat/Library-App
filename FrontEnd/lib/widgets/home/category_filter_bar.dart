@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../generated/l10n.dart';
-import '../../models/book_category.dart';
+import '../../models/book.dart';
 import '../../theme/app_colors.dart';
 
 class CategoryFilterBar extends StatelessWidget {
@@ -27,7 +26,7 @@ class CategoryFilterBar extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         children: [
           _buildChip(
-            label: S.of(context).all,
+            label: 'All',
             selected: selectedCategoryIds.isEmpty,
             onTap: onClear,
           ),

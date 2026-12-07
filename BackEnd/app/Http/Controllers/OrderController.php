@@ -12,7 +12,7 @@ use App\Http\Resources\OrderResource;
 class OrderController extends Controller
 {
     public function __construct(
-        private OrderService $OrderService,
+        private OrderService $orderService,
     ) {}
 
     // Get all borrowing orders (Admin only)
@@ -29,7 +29,7 @@ class OrderController extends Controller
     // Create a borrowing order (We will implement this later)
     public function store(StoreOrderRequest $request)
     {
-        $order = $this->OrderService->createOrder(
+        $order = $this->orderService->createOrder(
             $request->user(),
             $request->validated()
         );
@@ -54,6 +54,11 @@ class OrderController extends Controller
             ->with('orderItems.book')
             ->latest()
             ->paginate(10);
+    }
+    public function send(Order $order)
+    {
+        $order = $this->orderService->sendOrder($order);
+        return new OrderResource($order);
     }
 
 

@@ -30,7 +30,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
         // Admin: Get all borrowing orders
         Route::get('/orders', [OrderController::class, 'index']);
-
+        Route::patch('/orders/{order}/send', [OrderController::class, 'send']);
         // User and Admin: Get borrowing orders of a specific user
         Route::get('/users/{user}/orders', [OrderController::class, 'getUserOrders'])->can('viewUserOrders','user');
 

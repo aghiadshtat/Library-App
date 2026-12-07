@@ -69,4 +69,79 @@ class OrderService
             return $order->load('orderItems.book');
         });
     }
+
+    public function sendOrder(Order $order): Order
+    {
+        return DB::transaction(function () use ($order) {
+
+            $order = Order::whereKey($order->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($order->status !== OrderStatus::Preparing) {
+                throw ValidationException::withMessages([
+                    'status' => 'Only preparing orders can be sent.',
+                ]);
+            }
+
+            $user = $order->user;
+
+            $wallet = $user->wallet()
+                ->lockForUpdate()
+                ->first();
+
+            if (!$wallet) {
+                throw ValidationException::withMessages([
+                    'wallet' => 'User wallet not found.',
+                ]);
+            }
+
+            $orderItems = $order->orderItems()
+                ->orderBy('book_id')
+                ->get();
+
+            $books = [];
+
+            foreach ($orderItems as $item) {
+                $book = Book::whereKey($item->book_id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                if ($book->available_copies < $item->quantity) {
+                    throw ValidationException::withMessages([
+                        'items' => "Not enough available copies for book: {$book->title_en}",
+                    ]);
+                }
+
+                $books[] = [
+                    'book' => $book,
+                    'quantity' => $item->quantity,
+                ];
+            }
+
+            if ($wallet->balance < $order->total_price) {
+                throw ValidationException::withMessages([
+                    'wallet' => 'Insufficient wallet balance.',
+                ]);
+            }
+
+            $wallet->decrement('balance', $order->total_price);
+
+            foreach ($books as $entry) {
+                $entry['book']->decrement(
+                    'available_copies',
+                    $entry['quantity']
+                );
+            }
+
+            $order->update([
+                'status' => OrderStatus::Sent,
+                'approved_at' => now(),
+                'due_date' => now()->addDays($order->borrow_days),
+            ]);
+
+            return $order->refresh()->load('orderItems.book');
+        });
+    }
+
 }

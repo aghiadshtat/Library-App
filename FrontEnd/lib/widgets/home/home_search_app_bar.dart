@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../generated/l10n.dart';
 import '../../theme/app_colors.dart';
 
 class HomeSearchAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -28,7 +27,7 @@ class HomeSearchAppBar extends StatelessWidget implements PreferredSizeWidget {
         onChanged: onSearchChanged,
         textInputAction: TextInputAction.search,
         decoration: InputDecoration(
-          hintText: S.of(context).searchBooks,
+          hintText: 'Search books',
           prefixIcon: const Icon(Icons.search),
           filled: true,
           fillColor: AppColors.surface,
@@ -41,7 +40,7 @@ class HomeSearchAppBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       actions: [
         IconButton(
-          tooltip: S.of(context).notifications,
+          tooltip: 'Notifications',
           onPressed: onNotificationsPressed,
           icon: const Icon(Icons.notifications_none_rounded),
         ),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../generated/l10n.dart';
 import '../../models/book.dart';
 import '../../theme/app_colors.dart';
 
@@ -25,7 +24,6 @@ class _CartBottomSheetState extends State<CartBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = S.of(context);
     final cartBooks = widget.books
         .where(
           (book) =>
@@ -46,7 +44,7 @@ class _CartBottomSheetState extends State<CartBottomSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              l10n.cart,
+              'Cart',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 color: AppColors.textPrimary,
                 fontWeight: FontWeight.w700,
@@ -56,7 +54,7 @@ class _CartBottomSheetState extends State<CartBottomSheet> {
             if (cartBooks.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 24),
-                child: Center(child: Text(l10n.cartEmpty)),
+                child: const Center(child: Text('Your cart is empty.')),
               )
             else ...[
               Flexible(
@@ -74,7 +72,7 @@ class _CartBottomSheetState extends State<CartBottomSheet> {
                         '${widget.quantities[book.id]} × ${book.rentalFee.toStringAsFixed(2)}',
                       ),
                       trailing: IconButton(
-                        tooltip: l10n.removeFromCart,
+                        tooltip: 'Remove from cart',
                         onPressed: () {
                           widget.onBookRemoved(book.id);
                           setState(() => _removedBookIds.add(book.id));
@@ -92,7 +90,7 @@ class _CartBottomSheetState extends State<CartBottomSheet> {
               Align(
                 alignment: Alignment.centerRight,
                 child: Text(
-                  l10n.estimatedTotal(total.toStringAsFixed(2)),
+                  'Estimated total: ${total.toStringAsFixed(2)}',
                   style: const TextStyle(
                     color: AppColors.textPrimary,
                     fontWeight: FontWeight.w700,

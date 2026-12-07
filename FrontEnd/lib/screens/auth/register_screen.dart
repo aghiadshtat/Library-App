@@ -3,8 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../../generated/l10n.dart';
-import '../../models/app_exception.dart';
 import '../../providers/auth_provider.dart';
 import '../../routing/routes.dart';
 import '../../theme/app_colors.dart';
@@ -54,12 +52,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = S.of(context);
     final auth = context.watch<AuthProvider>();
     final error = auth.error;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.createAccount)),
+      appBar: AppBar(title: const Text('Create account')),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -72,39 +69,42 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      l10n.registerTitle,
+                      'Create your account',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.headlineSmall,
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      l10n.registerSubtitle,
+                      'Enter your details to join the library.',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyLarge,
                     ),
                     const SizedBox(height: 28),
                     AuthTextField(
                       controller: _nameController,
-                      label: l10n.fullName,
+                      label: 'Full name',
                       icon: Icons.badge_outlined,
                       textCapitalization: TextCapitalization.words,
                       autofillHints: const [AutofillHints.name],
                       onChanged: (_) => auth.clearError(),
-                      validator: _requiredValidator(l10n),
+                      validator: (value) =>
+                          value == null || value.trim().isEmpty
+                          ? 'This field is required.'
+                          : null,
                     ),
                     const SizedBox(height: 16),
                     AuthTextField(
                       controller: _usernameController,
-                      label: l10n.username,
+                      label: 'Username',
                       icon: Icons.alternate_email,
-                      helperText: l10n.usernameHelp,
+                      helperText:
+                          'Use 3–30 lowercase English letters, numbers, or underscores.',
                       onChanged: (_) => auth.clearError(),
-                      serverError: _serverFieldError(error, 'username'),
                       validator: (value) {
                         final username = value?.trim() ?? '';
-                        if (username.isEmpty) return l10n.requiredField;
+                        if (username.isEmpty) return 'This field is required.';
                         if (!RegExp(r'^[a-z0-9_]{3,30}$').hasMatch(username)) {
-                          return l10n.usernameInvalid;
+                          return 'Use 3–30 lowercase English letters, numbers, or underscores.';
                         }
                         return null;
                       },
@@ -112,7 +112,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     const SizedBox(height: 16),
                     AuthTextField(
                       controller: _phoneController,
-                      label: l10n.phoneNumber,
+                      label: 'Phone number',
                       icon: Icons.phone_outlined,
                       keyboardType: TextInputType.phone,
                       autofillHints: const [AutofillHints.telephoneNumber],
@@ -121,12 +121,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         LengthLimitingTextInputFormatter(10),
                       ],
                       onChanged: (_) => auth.clearError(),
-                      serverError: _serverFieldError(error, 'phone'),
                       validator: (value) {
                         final phone = value?.trim() ?? '';
-                        if (phone.isEmpty) return l10n.requiredField;
+                        if (phone.isEmpty) return 'This field is required.';
                         if (!RegExp(r'^\d{10}$').hasMatch(phone)) {
-                          return l10n.phoneInvalid;
+                          return 'Enter exactly 10 digits.';
                         }
                         return null;
                       },
@@ -134,22 +133,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     const SizedBox(height: 16),
                     AuthTextField(
                       controller: _passwordController,
-                      label: l10n.password,
+                      label: 'Password',
                       icon: Icons.lock_outline,
                       obscureText: !_passwordVisible,
                       autofillHints: const [AutofillHints.newPassword],
                       onChanged: (_) => auth.clearError(),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return l10n.requiredField;
+                          return 'This field is required.';
                         }
-                        if (value.length < 8) return l10n.passwordTooShort;
+                        if (value.length < 8) {
+                          return 'Password must be at least 8 characters.';
+                        }
                         return null;
                       },
                       suffixIcon: IconButton(
                         tooltip: _passwordVisible
-                            ? l10n.hidePassword
-                            : l10n.showPassword,
+                            ? 'Hide password'
+                            : 'Show password',
                         onPressed: () => setState(
                           () => _passwordVisible = !_passwordVisible,
                         ),
@@ -163,24 +164,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     const SizedBox(height: 16),
                     AuthTextField(
                       controller: _confirmationController,
-                      label: l10n.confirmPassword,
+                      label: 'Confirm password',
                       icon: Icons.lock_reset_outlined,
                       obscureText: !_confirmationVisible,
                       autofillHints: const [AutofillHints.newPassword],
                       onChanged: (_) => auth.clearError(),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return l10n.requiredField;
+                          return 'This field is required.';
                         }
                         if (value != _passwordController.text) {
-                          return l10n.passwordsDoNotMatch;
+                          return 'Passwords do not match.';
                         }
                         return null;
                       },
                       suffixIcon: IconButton(
                         tooltip: _confirmationVisible
-                            ? l10n.hidePassword
-                            : l10n.showPassword,
+                            ? 'Hide password'
+                            : 'Show password',
                         onPressed: () => setState(
                           () => _confirmationVisible = !_confirmationVisible,
                         ),
@@ -193,11 +194,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     if (error != null) ...[
                       const SizedBox(height: 16),
-                      _RegistrationError(
-                        message: _localizedError(context, error),
-                        retryable: error.isRetryable,
-                        onRetry: _submit,
-                      ),
+                      _RegistrationError(message: error, onRetry: _submit),
                     ],
                     const SizedBox(height: 24),
                     FilledButton(
@@ -213,7 +210,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   color: AppColors.surface,
                                 ),
                               )
-                            : Text(l10n.registerButton),
+                            : const Text('Create account'),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -221,12 +218,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       alignment: WrapAlignment.center,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Text(l10n.alreadyHaveAccount),
+                        const Text('Already have an account?'),
                         TextButton(
                           onPressed: auth.isLoading
                               ? null
                               : () => context.go(AppRoutes.login),
-                          child: Text(l10n.loginButton),
+                          child: const Text('Log in'),
                         ),
                       ],
                     ),
@@ -239,39 +236,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
       ),
     );
   }
-
-  FormFieldValidator<String> _requiredValidator(S l10n) {
-    return (value) =>
-        value == null || value.trim().isEmpty ? l10n.requiredField : null;
-  }
-
-  String? _serverFieldError(AppException? error, String field) {
-    final messages = error?.fieldErrors[field];
-    return messages == null || messages.isEmpty ? null : messages.first;
-  }
-
-  String _localizedError(BuildContext context, AppException error) {
-    final l10n = S.of(context);
-    return switch (error.type) {
-      AppExceptionType.validation => l10n.registrationFailed,
-      AppExceptionType.unauthorized => l10n.registrationFailed,
-      AppExceptionType.network => l10n.networkError,
-      AppExceptionType.timeout => l10n.timeoutError,
-      AppExceptionType.server => l10n.serverError,
-      AppExceptionType.unknown => l10n.unexpectedError,
-    };
-  }
 }
 
 class _RegistrationError extends StatelessWidget {
-  const _RegistrationError({
-    required this.message,
-    required this.retryable,
-    required this.onRetry,
-  });
+  const _RegistrationError({required this.message, required this.onRetry});
 
   final String message;
-  final bool retryable;
   final VoidCallback onRetry;
 
   @override
@@ -290,8 +260,7 @@ class _RegistrationError extends StatelessWidget {
               style: const TextStyle(color: AppColors.error),
             ),
           ),
-          if (retryable)
-            TextButton(onPressed: onRetry, child: Text(S.of(context).retry)),
+          TextButton(onPressed: onRetry, child: const Text('Retry')),
         ],
       ),
     );

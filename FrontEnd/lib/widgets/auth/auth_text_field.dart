@@ -13,7 +13,6 @@ class AuthTextField extends StatelessWidget {
     this.textCapitalization = TextCapitalization.none,
     this.obscureText = false,
     this.helperText,
-    this.serverError,
     this.suffixIcon,
     this.inputFormatters,
     this.autofillHints,
@@ -29,7 +28,6 @@ class AuthTextField extends StatelessWidget {
   final TextCapitalization textCapitalization;
   final bool obscureText;
   final String? helperText;
-  final String? serverError;
   final Widget? suffixIcon;
   final List<TextInputFormatter>? inputFormatters;
   final Iterable<String>? autofillHints;
@@ -49,7 +47,6 @@ class AuthTextField extends StatelessWidget {
       decoration: InputDecoration(
         labelText: label,
         helperText: helperText,
-        errorText: serverError,
         prefixIcon: Icon(icon, color: AppColors.secondary),
         suffixIcon: suffixIcon,
         filled: true,

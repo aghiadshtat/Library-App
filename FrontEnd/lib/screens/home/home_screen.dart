@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../data/demo_home_data.dart';
-import '../../generated/l10n.dart';
 import '../../models/book.dart';
-import '../../models/book_category.dart';
+import '../../routing/routes.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/home/cart_bottom_sheet.dart';
 import '../../widgets/home/cart_floating_action_button.dart';
@@ -53,15 +53,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = S.of(context);
-    final categories = _localizedCategories(l10n);
+    final categories = demoHomeCategories;
 
     return Scaffold(
       appBar: HomeSearchAppBar(
         controller: _searchController,
         onSearchChanged: (_) => setState(() {}),
         onNotificationsPressed: () =>
-            _showMessage(l10n.notificationsAddedLater),
+            _showMessage('Notifications will be added later.'),
       ),
       body: SafeArea(
         top: false,
@@ -83,7 +82,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       padding: const EdgeInsets.fromLTRB(24, 48, 24, 0),
                       child: Center(
                         child: Text(
-                          l10n.noBooksMatchSearch,
+                          'No books match your search.',
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             color: AppColors.textSecondary,
@@ -100,9 +99,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           favoriteBookIds: _favoriteBookIds,
                           cartQuantities: _cart,
                           onViewAll: () => _showMessage(
-                            l10n.categoryBooksAddedLater(
-                              category.name.toLowerCase(),
-                            ),
+                            'All ${category.name.toLowerCase()} books will be shown later.',
                           ),
                           onBookPressed: _showBookDetails,
                           onFavoritePressed: _toggleFavorite,
@@ -117,8 +114,10 @@ class _HomeScreenState extends State<HomeScreen> {
       bottomNavigationBar: MainBottomNavigationBar(
         selectedIndex: 0,
         onDestinationSelected: (index) {
-          if (index != 0) {
-            _showMessage(l10n.pageAddedLater);
+          if (index == 1) {
+            context.go(AppRoutes.orders);
+          } else if (index != 0) {
+            _showMessage('This page will be added in a later step.');
           }
         },
       ),
@@ -128,19 +127,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
     );
-  }
-
-  List<BookCategory> _localizedCategories(S l10n) {
-    return demoHomeCategories.map((category) {
-      final name = switch (category.id) {
-        'fiction' => l10n.categoryFiction,
-        'science' => l10n.categoryScience,
-        'history' => l10n.categoryHistory,
-        'literature' => l10n.categoryLiterature,
-        _ => category.name,
-      };
-      return BookCategory(id: category.id, name: name);
-    }).toList();
   }
 
   void _toggleCategory(BookCategory category) {
@@ -162,19 +148,18 @@ class _HomeScreenState extends State<HomeScreen> {
   void _addToCart(Book book) {
     final currentQuantity = _cart[book.id] ?? 0;
     if (currentQuantity >= book.availableCopies) {
-      _showMessage(S.of(context).noMoreCopiesAvailable);
+      _showMessage('No more copies of this book are available.');
       return;
     }
 
     setState(() => _cart[book.id] = currentQuantity + 1);
-    _showMessage(S.of(context).bookAddedToCart(book.title));
+    _showMessage('Added "${book.title}" to your cart.');
   }
 
   void _showBookDetails(Book book) {
-    final l10n = S.of(context);
-    final category = _localizedCategories(
-      l10n,
-    ).firstWhere((category) => category.id == book.categoryId);
+    final category = demoHomeCategories.firstWhere(
+      (category) => category.id == book.categoryId,
+    );
 
     showModalBottomSheet<void>(
       context: context,
@@ -193,10 +178,10 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const SizedBox(height: 8),
-            Text(l10n.bookAuthor(book.author)),
-            Text(l10n.bookCategory(category.name)),
-            Text(l10n.bookRentalFee(book.rentalFee.toStringAsFixed(2))),
-            Text(l10n.availableCopies('${book.availableCopies}')),
+            Text('Author: ${book.author}'),
+            Text('Category: ${category.name}'),
+            Text('Rental fee: ${book.rentalFee.toStringAsFixed(2)}'),
+            Text('Available copies: ${book.availableCopies}'),
             const SizedBox(height: 12),
             Text(book.description),
           ],

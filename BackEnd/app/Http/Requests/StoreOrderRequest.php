@@ -34,6 +34,7 @@ class StoreOrderRequest extends FormRequest
                 'distinct',
             ],
 
+
             'items.*.quantity' => [
                 'required',
                 'integer',

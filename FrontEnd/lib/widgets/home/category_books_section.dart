@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../generated/l10n.dart';
 import '../../models/book.dart';
-import '../../models/book_category.dart';
+import '../../models/book.dart';
 import '../../theme/app_colors.dart';
 import 'book_card.dart';
 
@@ -52,10 +51,7 @@ class CategoryBooksSection extends StatelessWidget {
                     ),
                   ),
                 ),
-                TextButton(
-                  onPressed: onViewAll,
-                  child: Text(S.of(context).viewAll),
-                ),
+                TextButton(onPressed: onViewAll, child: const Text('View all')),
               ],
             ),
           ),

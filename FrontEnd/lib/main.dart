@@ -23,6 +23,7 @@ void main() {
       providers: [
         ChangeNotifierProvider.value(value: authProvider),
         ChangeNotifierProvider.value(value: ordersProvider),
+        Provider<ApiService>.value(value: apiService),
       ],
       child: const MyApp(),
     ),

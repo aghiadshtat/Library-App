@@ -1,21 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../routing/routes.dart';
 
 class MainBottomNavigationBar extends StatelessWidget {
   const MainBottomNavigationBar({
     required this.selectedIndex,
-    required this.onDestinationSelected,
     super.key,
   });
 
   final int selectedIndex;
-  final ValueChanged<int> onDestinationSelected;
 
   @override
   Widget build(BuildContext context) {
     return NavigationBar(
       selectedIndex: selectedIndex,
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-      onDestinationSelected: onDestinationSelected,
+      onDestinationSelected: (index) {
+        if (index == 0) {
+          context.go(AppRoutes.home);
+        } else if (index == 1) {
+          context.go(AppRoutes.orders);
+        } else if (index == 2) {
+          _showMessage(context, 'Favorites will be added in a later step.');
+        } else if (index == 3) {
+          context.go(AppRoutes.profile);
+        }
+      },
       destinations: [
         NavigationDestination(
           icon: const Icon(Icons.home_outlined),
@@ -39,5 +50,11 @@ class MainBottomNavigationBar extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  void _showMessage(BuildContext context, String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 }

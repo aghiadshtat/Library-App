@@ -79,7 +79,32 @@ class ApiService {
   }
 
   Future<BorrowingOrdersPage> getMyOrders({required int page}) async {
-    final response = await _dio.get('/my-orders', queryParameters: {'page': page});
+    final response = await _dio.get(
+      '/my-orders',
+      queryParameters: {'page': page},
+    );
     return BorrowingOrdersPage.fromJson(response.data, page: page);
+  }
+
+  Future<Map<String, dynamic>> createOrder({
+    required List<Map<String, dynamic>> items,
+    required int borrowDays,
+    required String addressType,
+    String? deliveryAddress,
+  }) async {
+    final data = <String, dynamic>{
+      'items': items,
+      'borrow_days': borrowDays,
+      'address_type': addressType,
+    };
+
+    // Send the address only when the user chooses a custom address.
+    if (addressType == 'custom') {
+      data['delivery_address'] = deliveryAddress?.trim();
+    }
+
+    final response = await _dio.post('/orders', data: data);
+
+    return Map<String, dynamic>.from(response.data as Map);
   }
 }

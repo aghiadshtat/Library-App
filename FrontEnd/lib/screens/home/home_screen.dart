@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../data/demo_home_data.dart';
 import '../../models/book.dart';
-import '../../routing/routes.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/home/cart_bottom_sheet.dart';
 import '../../widgets/home/cart_floating_action_button.dart';
@@ -12,6 +10,7 @@ import '../../widgets/home/category_filter_bar.dart';
 import '../../widgets/home/home_search_app_bar.dart';
 import '../../widgets/home/wallet_card.dart';
 import '../../widgets/main/bottom_navigation_bar.dart';
+import '../checkout/checkout_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -22,23 +21,21 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final _searchController = TextEditingController();
-  final Set<String> _selectedCategories = {};
+  final Set<int> _selectedCategories = {};
   final Set<int> _favoriteBookIds = {};
   final Map<int, int> _cart = {};
+  double _walletBalance = 100.0;
 
   int get _cartItemCount =>
       _cart.values.fold(0, (total, quantity) => total + quantity);
 
   List<Book> _booksFor(BookCategory category) {
-    final query = _searchController.text.trim().toLowerCase();
     return demoHomeBooks.where((book) {
       final matchesCategory =
           _selectedCategories.isEmpty ||
           _selectedCategories.contains(category.id);
-      final matchesBookCategory = book.categoryId == category.id;
-      final matchesSearch =
-          query.isEmpty || book.title.toLowerCase().contains(query);
-      return matchesCategory && matchesBookCategory && matchesSearch;
+
+      return matchesCategory && book.categoryId == category.id;
     }).toList();
   }
 
@@ -58,7 +55,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: HomeSearchAppBar(
         controller: _searchController,
-        onSearchChanged: (_) => setState(() {}),
+        onSearchChanged: (_) => {},
         onNotificationsPressed: () =>
             _showMessage('Notifications will be added later.'),
       ),
@@ -76,7 +73,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: ListView(
                 padding: const EdgeInsets.only(bottom: 24),
                 children: [
-                  WalletCard(balance: demoWalletBalance),
+                  WalletCard(balance: _walletBalance),
                   if (!_hasVisibleBooks)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(24, 48, 24, 0),
@@ -111,16 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: MainBottomNavigationBar(
-        selectedIndex: 0,
-        onDestinationSelected: (index) {
-          if (index == 1) {
-            context.go(AppRoutes.orders);
-          } else if (index != 0) {
-            _showMessage('This page will be added in a later step.');
-          }
-        },
-      ),
+      bottomNavigationBar: const MainBottomNavigationBar(selectedIndex: 0),
       floatingActionButton: CartFloatingActionButton(
         itemCount: _cartItemCount,
         onPressed: _showCart,
@@ -189,19 +177,52 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+void _showCart() {
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (sheetContext) => CartBottomSheet(
+      books: demoHomeBooks,
+      quantities: Map<int, int>.of(_cart),
 
-  void _showCart() {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (context) => CartBottomSheet(
-        books: demoHomeBooks,
-        quantities: Map<int, int>.of(_cart),
-        onBookRemoved: (bookId) => setState(() => _cart.remove(bookId)),
-      ),
-    );
-  }
+      onQuantityChanged: (bookId, quantity) {
+        setState(() {
+          if (quantity <= 0) {
+            _cart.remove(bookId);
+          } else {
+            _cart[bookId] = quantity;
+          }
+        });
+      },
+      onClearCart: () {
+        setState(() {
+          _cart.clear();
+        });
+      },
+
+      onCheckout: () {
+        final selectedBooks = demoHomeBooks
+            .where((book) => _cart.containsKey(book.id))
+            .toList();
+
+        final selectedQuantities = Map<int, int>.of(_cart);
+
+        Navigator.pop(sheetContext);
+
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => CheckoutScreen(
+              books: selectedBooks,
+              quantities: selectedQuantities,
+            ),
+          ),
+        );
+      },
+    ),
+  );
+}
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)

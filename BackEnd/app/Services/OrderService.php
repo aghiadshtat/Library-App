@@ -143,5 +143,91 @@ class OrderService
             return $order->refresh()->load('orderItems.book');
         });
     }
+    public function receiveOrder(Order $order): Order
+    {
+        return DB::transaction(function () use ($order) {
+
+            $order = Order::whereKey($order->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($order->status !== OrderStatus::Sent) {
+                throw ValidationException::withMessages([
+                    'status' => 'Only sent orders can be marked as received.',
+                ]);
+            }
+
+            $order->update([
+                'status' => OrderStatus::Received,
+            ]);
+
+            return $order->refresh()->load('orderItems.book');
+        });
+    }
+    public function returnOrder(Order $order): Order
+    {
+        return DB::transaction(function () use ($order) {
+
+            $order = Order::whereKey($order->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($order->status !== OrderStatus::Received) {
+                throw ValidationException::withMessages([
+                    'status' => 'Only received orders can be returned.',
+                ]);
+            }
+
+            $orderItems = $order->orderItems()
+                ->orderBy('book_id')
+                ->get();
+
+            if ($orderItems->isEmpty()) {
+                throw ValidationException::withMessages([
+                    'items' => 'This order has no items to return.',
+                ]);
+            }
+
+            foreach ($orderItems as $item) {
+
+                $book = Book::whereKey($item->book_id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                $book->increment(
+                    'available_copies',
+                    $item->quantity
+                );
+            }
+
+            $order->update([
+                'status' => OrderStatus::Returned,
+                'returned_at' => now(),
+            ]);
+
+            return $order->refresh()->load('orderItems.book');
+        });
+    }
+    public function cancelOrder(Order $order): Order
+    {
+        return DB::transaction(function () use ($order) {
+
+            $order = Order::whereKey($order->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($order->status !== OrderStatus::Preparing) {
+                throw ValidationException::withMessages([
+                    'status' => 'Only preparing orders can be canceled.',
+                ]);
+            }
+
+            $order->update([
+                'status' => OrderStatus::Canceled,
+            ]);
+
+            return $order->refresh()->load('orderItems.book');
+        });
+    }
 
 }

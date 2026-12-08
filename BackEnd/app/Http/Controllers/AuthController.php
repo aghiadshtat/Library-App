@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Http\Resources\UserResource;
 use App\Services\AuthService;
 use Illuminate\Http\Request;
 
@@ -66,8 +67,10 @@ class AuthController extends Controller
 
     public function me(Request $request)
     {
+        $user = $this->authService->me($request->user());
+
         return response()->json([
-            'user' => $request->user(),
+            'user' => new UserResource($user),
         ]);
     }
 }

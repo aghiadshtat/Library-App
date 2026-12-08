@@ -1,107 +1,159 @@
 # Library App API Documentation
 
-This document describes the Laravel API currently registered by `BackEnd/routes/api.php`. The API prefix is `/api`; replace the example origin `http://localhost` with the origin where the backend is deployed.
+**Base URL:** `/api`
+
+Example origin: `http://localhost`
+
+This document describes every route currently registered in `BackEnd/routes/api.php`.
 
 ## Table of Contents
 
-- [API conventions](#api-conventions)
+- [Global API Rules](#global-api-rules)
 - [Authentication](#authentication)
-  - [Register](#1-register)
-  - [User login](#2-user-login)
-  - [Admin login](#3-admin-login)
-  - [Logout](#4-logout)
-  - [Current user](#5-current-user)
+  - [Register](#register)
+  - [Login as a User](#login-as-a-user)
+  - [Login as an Admin](#login-as-an-admin)
+  - [Logout](#logout)
+  - [Get the Current User](#get-the-current-user)
 - [Books](#books)
-  - [List books](#1-list-books)
-  - [Get a book](#2-get-a-book)
-  - [Create a book](#3-create-a-book-admin)
-  - [Update a book](#4-update-a-book-admin)
-  - [Delete a book](#5-delete-a-book-admin)
-- [Borrowing orders](#borrowing-orders)
-  - [Create an order](#1-create-an-order)
-  - [List my orders](#2-list-my-orders)
-  - [List orders for a user](#3-list-orders-for-a-user)
-  - [Get an order](#4-get-an-order)
-  - [List all orders](#5-list-all-orders-admin)
-  - [List a user's orders](#6-list-a-users-orders-admin)
-  - [Get any order](#7-get-any-order-admin)
-- [Shared response and error formats](#shared-response-and-error-formats)
+  - [List Books](#list-books)
+  - [Get a Book](#get-a-book)
+  - [Create a Book](#create-a-book)
+  - [Update a Book](#update-a-book)
+  - [Delete a Book](#delete-a-book)
+- [Orders](#orders)
+  - [Create an Order](#create-an-order)
+  - [List My Orders](#list-my-orders)
+  - [List a User's Orders](#list-a-users-orders)
+  - [Get an Order](#get-an-order)
+  - [Cancel an Order](#cancel-an-order)
+  - [List All Orders](#list-all-orders)
+  - [Send an Order](#send-an-order)
+  - [Mark an Order as Received](#mark-an-order-as-received)
+  - [Return an Order](#return-an-order)
+- [Users and Wallets](#users-and-wallets)
+  - [List Users](#list-users)
+  - [Get a User](#get-a-user)
+  - [Add Funds to a User Wallet](#add-funds-to-a-user-wallet)
+- [Shared Response Formats](#shared-response-formats)
 - [Implementation Issues](#implementation-issues)
 
-## API conventions
+## Global API Rules
 
-| Item | Behavior |
+- The complete path prefix is `/api`.
+- Protected routes require `Authorization: Bearer <token>`.
+- Recommended request headers:
+  - `Accept: application/json`
+  - `Content-Type: application/json` for JSON requests.
+- File uploads use `multipart/form-data`; let the HTTP client generate the multipart boundary.
+- Sanctum user tokens are issued with the name `library-app`.
+- Login and admin-login delete all existing tokens for the account before creating a new token.
+- Logout deletes only the token used for the current request.
+- Request validation failures return HTTP `422` with a Laravel `message` and `errors` object.
+- Missing route models generally return HTTP `404`.
+- Admin middleware returns HTTP `403` with `{"message":"Unauthorized. Admin access required."}`.
+- Borrower middleware returns HTTP `403` with `{"message":"Unauthorized. Borrower access required."}`.
+- Policy authorization failures normally return HTTP `403` with `{"message":"This action is unauthorized."}`.
+- Missing or invalid tokens return HTTP `401` with `{"message":"Unauthenticated."}`.
+
+### Roles
+
+| Role | Stored value |
 |---|---|
-| Base path | `/api` |
-| JSON request header | `Accept: application/json` is recommended. For JSON bodies, send `Content-Type: application/json`. API routes are configured to render exceptions as JSON even without an `Accept` header. |
-| Authentication | Protected routes use Laravel Sanctum. Send `Authorization: Bearer <token>` using the token returned by login or registration. |
-| Token behavior | Login deletes all of that user's existing personal access tokens before issuing a new `library-app` token. Logout deletes only the token used for the current request. Sanctum token expiration is not configured in the application config. |
-| Roles | The persisted role values are `user` and `admin`. Public registration always creates a `user`. |
-| File storage | Book images are stored on the `public` disk. Resource responses generate their URL using the configured public-disk URL. |
-| Route parameters | `{book}`, `{order}`, and `{user}` are resolved by Laravel model route binding. A missing model results in a 404 response. |
-| JSON errors | The application configures `/api/*` requests to render exceptions as JSON. Validation, authentication, authorization, and HTTP-conflict errors are described below. |
+| Guest | No authentication |
+| User | `user` |
+| Admin | `admin` |
 
-Authentication endpoints and the public book endpoints do not require a token. User and admin routes require a valid Bearer token as specified per endpoint. There is no API endpoint for wallet funding, book/order status transitions, or address management independent of order creation.
+### Order Statuses
 
-### Input validation conventions
+| Status | Meaning |
+|---|---|
+| `preparing` | Order was created and is waiting to be sent. |
+| `sent` | Admin sent the order; wallet and available-copy deductions have occurred. |
+| `received` | User confirmed receipt. |
+| `returned` | User returned the order; available copies have been restored. |
+| `canceled` | Order was canceled while still `preparing`. |
 
-- Form Request validation failures return HTTP `422` with Laravel's JSON validation structure: `message` and an `errors` object whose keys are field paths and whose values are arrays of messages.
-- Several validation and authentication messages are defined in Arabic. The prose and examples in this document are English; message text is not a stable English API contract.
-- `EnglishText` requires at least one English letter and permits English letters, digits, whitespace, and the punctuation encoded in its validation expression. `ArabicText` requires at least one Arabic letter and permits Arabic letters/marks, digits, whitespace, and the encoded punctuation.
-- Fields described as nullable may be omitted where their other rules permit it, or sent as `null`. This is distinct from a required field.
-- Unless a request table says otherwise, no application-level default is applied to an omitted request field.
+### Validation Conventions
 
-### Serialized User object
+- `EnglishText` requires at least one English letter and allows English letters, digits, whitespace, and punctuation accepted by its regular expression.
+- `ArabicText` requires at least one Arabic letter and allows Arabic letters/marks, digits, whitespace, and punctuation accepted by its regular expression.
+- `Nullable` means `null` is accepted and, where rules allow, the field may be omitted.
+- `Optional` means omission is accepted unless a conditional rule makes the field required.
+- No field should be invented or added beyond the request rules shown in this document.
 
-The raw User model appears in registration/login/current-user responses and in the admin order responses that load `user`. It excludes `password` and `remember_token`.
+---
 
-| Field | JSON type | Nullable | Notes |
-|---|---|---:|---|
-| `id` | integer | No | User ID. |
-| `name`, `username`, `phone` | string | No | User profile identifiers. |
-| `role` | string | No | `user` or `admin`. |
-| `address` | string | Yes | Saved delivery address. |
-| `language` | string | No | Database values are `ar` or `en`; default is `en`. |
-| `phone_verified_at` | date-time string | Yes | Phone verification timestamp. |
-| `created_at`, `updated_at` | date-time string | Yes at schema level | Normally set by Eloquent on create/update. |
+# Authentication
 
-## Authentication
+## Register
 
-All success examples show the current response shape. Auth controller success-message values are Arabic in the running implementation; the English text in those examples is a description, not a literal API message.
+### Endpoint Overview
 
-### 1. Register
+- **Method:** `POST`
+- **Full path:** `/api/register`
+- **Purpose:** Create a regular user account and issue a Sanctum token.
+- **Success status:** `201 Created`
 
-**Endpoint Overview**
+### Access Permissions
 
-| Method | Path | Purpose | Success |
-|---|---|---|---|
-| `POST` | `/api/register` | Create a borrower account and issue a Sanctum token. | `201 Created` |
+- **Role:** Guest/Public
+- **Authentication:** Not required
+- **Middleware:** API middleware
+- **Ownership:** Not applicable
 
-**Access Permissions**
+### Request Headers
 
-- Access: Public / guest; no role or existing token is required.
-- Middleware / policy: API middleware only. The registration request authorizes itself.
-- Ownership: Not applicable.
+- `Content-Type: application/json`
+- `Accept: application/json` — Recommended
+- `Authorization` — Not required
 
-**Request Headers**
-
-`Content-Type: application/json`; `Accept: application/json` is recommended. No authorization header.
-
-**URL / Query Parameters**
+### URL Parameters
 
 None.
 
-**Request Body**
+### Query Parameters
 
-| Field | Type | Required | Validation and purpose |
-|---|---|---:|---|
-| `name` | string | Yes | Maximum 255 characters; must satisfy `EnglishText`. Display name. |
-| `username` | string | Yes | 3–30 characters; lowercase letters, digits, and `_` only; must be unique in `users`. |
-| `phone` | string | Yes | Exactly 10 digits; must be unique in `users`. |
-| `password` | string | Yes | At least 8 characters and must match `password_confirmation`. No additional password complexity rule is implemented. |
-| `password_confirmation` | string | Yes in practice | Required for the `confirmed` rule to pass and must exactly match `password`. There is no separate explicit rule for this field. |
+None.
 
-**JSON Request Example**
+### Request Body
+
+**`name`**
+
+- Type: `string`
+- Required: Yes
+- Rules: `required`, `string`, `max:255`, `EnglishText`
+- Purpose: Display name.
+
+**`username`**
+
+- Type: `string`
+- Required: Yes
+- Rules: `required`, `string`, `min:3`, `max:30`, lowercase English letters/digits/underscore only, unique in `users.username`
+- Purpose: Login name.
+
+**`phone`**
+
+- Type: `string`
+- Required: Yes
+- Rules: `required`, `string`, exactly 10 digits, unique in `users.phone`
+- Purpose: Login and contact phone number.
+
+**`password`**
+
+- Type: `string`
+- Required: Yes
+- Rules: `required`, `string`, `min:8`, must be confirmed
+- Purpose: Account password.
+
+**`password_confirmation`**
+
+- Type: `string`
+- Required: Yes in practice
+- Rules: Must exactly equal `password`
+- Purpose: Confirm the password; Laravel's `confirmed` rule requires this field.
+
+### JSON Request Example
 
 ```json
 {
@@ -113,74 +165,113 @@ None.
 }
 ```
 
-**Successful Response**
+### Successful Response
 
-HTTP `201`. `user` is the serialized User model, excluding `password` and `remember_token`. Registration assigns role `user`, creates a wallet with balance `0`, and leaves address and phone verification unset unless database behavior changes.
+- **Status:** `201 Created`
+
+The `user` value is a raw serialized User model. It excludes `password` and `remember_token`.
 
 ```json
 {
-  "message": "Account created successfully.",
+  "message": "تم إنشاء الحساب بنجاح.",
   "user": {
     "id": 7,
     "name": "Jane Smith",
     "username": "jane_smith",
     "phone": "0991234567",
-    "role": "user",
     "address": null,
+    "role": "user",
     "language": "en",
     "phone_verified_at": null,
     "created_at": "2026-12-06T00:00:00.000000Z",
     "updated_at": "2026-12-06T00:00:00.000000Z"
   },
-  "token": "7|replace-with-issued-token",
+  "token": "7|issued-token",
   "token_type": "Bearer"
 }
 ```
 
-`message`, token, ID, and timestamps are dynamic. The actual success message is Arabic.
+Response fields:
 
-**Error Responses**
+- `message`: `string`
+- `user`: object
+- `user.id`: `integer`
+- `user.name`: `string`
+- `user.username`: `string`
+- `user.phone`: `string`
+- `user.address`: `string|null`
+- `user.role`: `string`, always `user`
+- `user.language`: `string`
+- `user.phone_verified_at`: date-time string or `null`
+- `user.created_at`: date-time string
+- `user.updated_at`: date-time string
+- `token`: `string`
+- `token_type`: `string`, always `Bearer`
 
-| Status | When |
-|---|---|
-| `422` | Missing/invalid fields, duplicate username or phone, or password confirmation mismatch. Standard validation JSON; field messages may be Arabic. |
+### Error Responses
 
-**Business Logic / Notes**
+- `422 Unprocessable Content`
+  - Missing or invalid field.
+  - Duplicate username or phone.
+  - Password confirmation mismatch.
+- `500 Internal Server Error`
+  - Unexpected database or server failure.
 
-- The password is hashed before persistence; it is never included in the serialized user.
-- The new account is always a regular `user`; this endpoint cannot register an administrator.
-- A new non-admin user gets a wallet with a zero balance, which is not included in this response.
+### Business Logic / Notes
 
-### 2. User login
+- Public registration always creates a `user`, never an admin.
+- The password is hashed.
+- A non-admin user automatically gets a wallet with balance `0` from the User model's `created` event.
+- The wallet is not included in this registration response.
 
-**Endpoint Overview**
+## Login as a User
 
-| Method | Path | Purpose | Success |
-|---|---|---|---|
-| `POST` | `/api/login` | Authenticate a non-admin account by username or phone and issue a token. | `200 OK` |
+### Endpoint Overview
 
-**Access Permissions**
+- **Method:** `POST`
+- **Full path:** `/api/login`
+- **Purpose:** Authenticate a regular user using username or phone.
+- **Success status:** `200 OK`
 
-- Access: Public / guest; no existing token is required.
-- Middleware / policy: API middleware only; the login Form Request authorizes the request.
-- Ownership: Not applicable.
+### Access Permissions
 
-**Request Headers**
+- **Role:** Guest/Public
+- **Authentication:** Not required
+- **Middleware:** API middleware
+- **Ownership:** Not applicable
 
-`Content-Type: application/json`; `Accept: application/json` is recommended. No authorization header.
+### Request Headers
 
-**URL / Query Parameters**
+- `Content-Type: application/json`
+- `Accept: application/json` — Recommended
+- `Authorization` — Not required
+
+### URL Parameters
 
 None.
 
-**Request Body**
+### Query Parameters
 
-| Field | Type | Required | Validation and purpose |
-|---|---|---:|---|
-| `login` | string | Yes | Username or phone value. No format or length rule is applied. |
-| `password` | string | Yes | Password to verify. |
+None.
 
-**JSON Request Example**
+### Request Body
+
+**`login`**
+
+- Type: `string`
+- Required: Yes
+- Rules: `required`, `string`
+- Allowed values: An existing user's username or phone
+- Purpose: Identifies the account.
+
+**`password`**
+
+- Type: `string`
+- Required: Yes
+- Rules: `required`, `string`
+- Purpose: Account password.
+
+### JSON Request Example
 
 ```json
 {
@@ -189,72 +280,99 @@ None.
 }
 ```
 
-Use the phone instead of the username in `login` when appropriate.
+Alternatively, `"login": "0991234567"`.
 
-**Successful Response**
+### Successful Response
 
-HTTP `200`. The `user` object has the same serialized fields as in [Register](#1-register); its `role` is `user`.
+- **Status:** `200 OK`
 
 ```json
 {
-  "message": "Login successful.",
+  "message": "تم تسجيل الدخول بنجاح.",
   "user": {
     "id": 7,
     "name": "Jane Smith",
     "username": "jane_smith",
     "phone": "0991234567",
-    "role": "user",
     "address": null,
+    "role": "user",
     "language": "en",
     "phone_verified_at": null,
     "created_at": "2026-12-06T00:00:00.000000Z",
     "updated_at": "2026-12-06T00:00:00.000000Z"
   },
-  "token": "7|replace-with-issued-token",
+  "token": "7|issued-token",
   "token_type": "Bearer"
 }
 ```
 
-The actual success message is Arabic.
+Response fields are the same as Register:
 
-**Error Responses**
+- `message`: `string`
+- `user`: serialized User object
+- `token`: `string`
+- `token_type`: `string`, always `Bearer`
 
-| Status | When |
-|---|---|
-| `422` | Missing required input or credentials do not match a non-admin user. Invalid credentials are reported under the `phone` error key, even though the submitted field is `login`. |
+### Error Responses
 
-**Business Logic / Notes**
+- `422 Unprocessable Content`
+  - Missing `login` or `password`.
+  - Unknown account, wrong password, or account is an admin.
+  - Invalid credentials are returned under the `phone` error key.
 
-- A matching admin account is deliberately rejected by this route; use [Admin login](#3-admin-login).
-- Before issuing a new token, the service deletes all existing tokens for the account. Previously issued tokens therefore stop working.
+### Business Logic / Notes
 
-### 3. Admin login
+- Admin accounts are rejected by this endpoint.
+- All existing personal access tokens for the user are deleted before a new token is issued.
+- The login lookup checks phone first in an OR query followed by username.
 
-**Endpoint Overview**
+## Login as an Admin
 
-| Method | Path | Purpose | Success |
-|---|---|---|---|
-| `POST` | `/api/admin` | Authenticate an admin account by username or phone and issue a token. | `200 OK` |
+### Endpoint Overview
 
-**Access Permissions**
+- **Method:** `POST`
+- **Full path:** `/api/admin`
+- **Purpose:** Authenticate an admin using username or phone.
+- **Success status:** `200 OK`
 
-- Access: Public / guest; no existing token is required.
-- Middleware / policy: API middleware only; the login Form Request authorizes the request. The service requires the account role to be `admin`.
-- Ownership: Not applicable.
+### Access Permissions
 
-**Request Headers**
+- **Role:** Guest/Public
+- **Authentication:** Not required
+- **Middleware:** API middleware
+- **Ownership:** Not applicable
 
-`Content-Type: application/json`; `Accept: application/json` is recommended. No authorization header.
+### Request Headers
 
-**URL / Query Parameters**
+- `Content-Type: application/json`
+- `Accept: application/json` — Recommended
+- `Authorization` — Not required
+
+### URL Parameters
 
 None.
 
-**Request Body**
+### Query Parameters
 
-The fields and validation are identical to [User login](#2-user-login).
+None.
 
-**JSON Request Example**
+### Request Body
+
+**`login`**
+
+- Type: `string`
+- Required: Yes
+- Rules: `required`, `string`
+- Purpose: Existing admin username or phone.
+
+**`password`**
+
+- Type: `string`
+- Required: Yes
+- Rules: `required`, `string`
+- Purpose: Admin password.
+
+### JSON Request Example
 
 ```json
 {
@@ -263,119 +381,135 @@ The fields and validation are identical to [User login](#2-user-login).
 }
 ```
 
-**Successful Response**
+### Successful Response
 
-HTTP `200`. The `user` object has the User fields described for [Register](#1-register), with `role` equal to `admin`; the response also includes the issued token and `token_type: "Bearer"`.
+- **Status:** `200 OK`
 
 ```json
 {
-  "message": "Login successful.",
+  "message": "تم تسجيل الدخول بنجاح.",
   "user": {
     "id": 2,
     "name": "Library Admin",
     "username": "library_admin",
     "phone": "0997654321",
-    "role": "admin",
     "address": null,
+    "role": "admin",
     "language": "en",
     "phone_verified_at": "2026-12-06T00:00:00.000000Z",
     "created_at": "2026-12-06T00:00:00.000000Z",
     "updated_at": "2026-12-06T00:00:00.000000Z"
   },
-  "token": "2|replace-with-issued-token",
+  "token": "2|issued-token",
   "token_type": "Bearer"
 }
 ```
 
-The actual success message is Arabic.
+### Error Responses
 
-**Error Responses**
+- `422 Unprocessable Content`
+  - Missing required field.
+  - Unknown account.
+  - Wrong password.
+  - Account exists but is not an admin.
+  - Invalid credentials are returned under the `login` error key.
 
-| Status | When |
-|---|---|
-| `422` | Missing required input, invalid credentials, or the account is not an admin. Invalid credentials are reported under the `login` error key. |
+### Business Logic / Notes
 
-**Business Logic / Notes**
+- The account role must be exactly `admin`.
+- All existing personal access tokens are deleted before issuing the new token.
 
-As with user login, all existing personal access tokens for the account are deleted before the new token is created.
+## Logout
 
-### 4. Logout
+### Endpoint Overview
 
-**Endpoint Overview**
+- **Method:** `POST`
+- **Full path:** `/api/logout`
+- **Purpose:** Revoke the current Bearer token.
+- **Success status:** `200 OK`
 
-| Method | Path | Purpose | Success |
-|---|---|---|---|
-| `POST` | `/api/logout` | Revoke the personal access token used for this request. | `200 OK` |
+### Access Permissions
 
-**Access Permissions**
+- **Role:** User or Admin
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`
+- **Ownership:** Deletes only the current token
 
-- Access: Authenticated user or admin.
-- Middleware / policy: `auth:sanctum`.
-- Ownership: The current token is revoked; no resource ownership check.
+### Request Headers
 
-**Request Headers**
+- `Authorization: Bearer <token>`
+- `Accept: application/json`
+- `Content-Type` — Not required
 
-`Accept: application/json` and `Authorization: Bearer <token>`. No request body or `Content-Type` is required.
-
-**URL / Query Parameters**
+### URL Parameters
 
 None.
 
-**Request Body**
+### Query Parameters
 
 None.
 
-**Successful Response**
+### Request Body
 
-HTTP `200`.
+None.
+
+### Successful Response
+
+- **Status:** `200 OK`
 
 ```json
 {
-  "message": "Logged out successfully."
+  "message": "تم تسجيل الخروج بنجاح."
 }
 ```
 
-The actual message is Arabic.
+### Error Responses
 
-**Error Responses**
+- `401 Unauthenticated`
+  - Missing, invalid, or revoked token.
 
-| Status | When |
-|---|---|
-| `401` | Missing, invalid, or revoked token. |
+### Business Logic / Notes
 
-**Business Logic / Notes**
+- Other tokens for the same user remain active unless another login or logout process removes them.
 
-Only the current access token is deleted. Other tokens are not revoked by logout (although a later login deletes all tokens).
+## Get the Current User
 
-### 5. Current user
+### Endpoint Overview
 
-**Endpoint Overview**
+- **Method:** `GET`
+- **Full path:** `/api/me`
+- **Purpose:** Return the authenticated user and their wallet balance.
+- **Success status:** `200 OK`
 
-| Method | Path | Purpose | Success |
-|---|---|---|---|
-| `GET` | `/api/me` | Return the authenticated User model. | `200 OK` |
+### Access Permissions
 
-**Access Permissions**
+- **Role:** User or Admin
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`
+- **Ownership:** Returns only the authenticated account
 
-- Access: Authenticated user or admin.
-- Middleware / policy: `auth:sanctum`.
-- Ownership: Returns only the authenticated principal.
+### Request Headers
 
-**Request Headers**
+- `Authorization: Bearer <token>`
+- `Accept: application/json`
 
-`Accept: application/json` and `Authorization: Bearer <token>`.
-
-**URL / Query Parameters**
-
-None.
-
-**Request Body**
+### URL Parameters
 
 None.
 
-**Successful Response**
+### Query Parameters
 
-HTTP `200`. The user fields and nullability match the `user` object in [Register](#1-register). The model hides `password` and `remember_token`.
+None.
+
+### Request Body
+
+None.
+
+### Successful Response
+
+- **Status:** `200 OK`
+
+The response uses `UserResource` as a nested resource.
 
 ```json
 {
@@ -384,70 +518,84 @@ HTTP `200`. The user fields and nullability match the `user` object in [Register
     "name": "Jane Smith",
     "username": "jane_smith",
     "phone": "0991234567",
-    "role": "user",
-    "address": null,
-    "language": "en",
-    "phone_verified_at": null,
-    "created_at": "2026-12-06T00:00:00.000000Z",
-    "updated_at": "2026-12-06T00:00:00.000000Z"
+    "address": "Damascus, Syria",
+    "balance": "125.50"
   }
 }
 ```
 
-**Error Responses**
+Response fields:
 
-| Status | When |
-|---|---|
-| `401` | Missing, invalid, or revoked token. |
+- `user.id`: `integer`
+- `user.name`: `string`
+- `user.username`: `string`
+- `user.phone`: `string`
+- `user.address`: `string|null`
+- `user.balance`: wallet decimal value or `null`
 
-**Business Logic / Notes**
+`balance` may be serialized as a decimal string or number depending on the database/Eloquent serialization.
 
-This is the raw serialized User model under a `user` key. The wallet and orders are not loaded or returned.
+### Error Responses
 
-## Books
+- `401 Unauthenticated`
+  - Missing, invalid, or revoked token.
 
-### 1. List books
+### Business Logic / Notes
 
-**Endpoint Overview**
+- The service loads the `wallet` relationship.
+- Admin accounts do not receive a wallet in the model's `created` event, so `balance` may be `null` for an admin.
+- The response does not include role, language, verification timestamp, password, or timestamps.
 
-| Method | Path | Purpose | Success |
-|---|---|---|---|
-| `GET` | `/api/books` | Return a page of books using the compact book collection resource. | `200 OK` |
+---
 
-**Access Permissions**
+# Books
 
-- Access: Public.
-- Middleware / policy: No authentication middleware or policy.
-- Ownership: Not applicable.
+## List Books
 
-**Request Headers**
+### Endpoint Overview
 
-`Accept: application/json`. No token.
+- **Method:** `GET`
+- **Full path:** `/api/books`
+- **Purpose:** List books in pages of 10.
+- **Success status:** `200 OK`
 
-**URL / Query Parameters**
+### Access Permissions
 
-| Parameter | Type | Required | Behavior |
-|---|---|---:|---|
-| `page` | integer-like query value | No | Laravel paginator page number. Page size is fixed at 10; there are no implemented search, sort, filter, or `per_page` parameters. No explicit Form Request validation is applied. |
+- **Role:** Public/Guest
+- **Authentication:** Not required
+- **Middleware:** None
+- **Ownership:** Not applicable
 
-**Request Body**
+### Request Headers
+
+- `Accept: application/json`
+- `Authorization` — Not required
+
+### URL Parameters
 
 None.
 
-**Successful Response**
+### Query Parameters
 
-HTTP `200`. This is a paginated Resource Collection: the top-level keys are `data`, `links`, and `meta`. Each `data` item contains only the fields listed below; it does not include descriptions, copy counts, or timestamps.
+**`page`**
 
-| Field | Type | Nullable | Meaning |
-|---|---|---:|---|
-| `id` | integer | No | Book ID. |
-| `title_ar` | string | No | Arabic title. |
-| `title_en` | string | No | English title. |
-| `author` | string | No | Author. |
-| `rent_price` | decimal value | No | Per-item rent price. Database decimal serialization is not explicitly cast and can vary by database driver. |
-| `image_url` | string | Yes | Public-disk URL generated from the stored image path; `null` when the book has no image. |
+- Type: `integer`
+- Required: No
+- Default: `1`
+- Purpose: Selects the paginator page.
+- Validation: No explicit Form Request validation.
 
-Pagination includes `links.first`, `links.last`, `links.prev`, `links.next`, and `meta` with `current_page`, `from`, `last_page`, `links`, `path`, `per_page`, `to`, and `total`.
+No search, category, sorting, or `per_page` parameter is implemented.
+
+### Request Body
+
+None.
+
+### Successful Response
+
+- **Status:** `200 OK`
+
+The response is a paginated `BookCollectionResource`.
 
 ```json
 {
@@ -457,7 +605,7 @@ Pagination includes `links.first`, `links.last`, `links.prev`, `links.next`, and
       "title_ar": "كتاب تجريبي",
       "title_en": "A Sample Book",
       "author": "Alex Author",
-      "rent_price": 12.5,
+      "rent_price": "12.50",
       "image_url": "http://localhost/storage/books/sample.jpg"
     }
   ],
@@ -471,26 +619,7 @@ Pagination includes `links.first`, `links.last`, `links.prev`, `links.next`, and
     "current_page": 1,
     "from": 1,
     "last_page": 1,
-    "links": [
-      {
-        "url": null,
-        "label": "&laquo; Previous",
-        "page": null,
-        "active": false
-      },
-      {
-        "url": "http://localhost/api/books?page=1",
-        "label": "1",
-        "page": 1,
-        "active": true
-      },
-      {
-        "url": null,
-        "label": "Next &raquo;",
-        "page": null,
-        "active": false
-      }
-    ],
+    "links": [],
     "path": "http://localhost/api/books",
     "per_page": 10,
     "to": 1,
@@ -499,58 +628,80 @@ Pagination includes `links.first`, `links.last`, `links.prev`, `links.next`, and
 }
 ```
 
-URLs, counts, and values depend on the request and database.
+Each item field:
 
-**Error Responses**
+- `id`: `integer`
+- `title_ar`: `string`
+- `title_en`: `string`
+- `author`: `string`
+- `rent_price`: decimal value
+- `image_url`: public URL string or `null`
 
-No endpoint-specific validation or authorization error is implemented. An unexpected server error may return `500`.
+Pagination fields:
 
-**Business Logic / Notes**
+- `links.first`, `links.last`: URL string or `null`
+- `links.prev`, `links.next`: URL string or `null`
+- `meta.current_page`: `integer`
+- `meta.from`: `integer|null`
+- `meta.last_page`: `integer`
+- `meta.links`: array
+- `meta.path`: `string`
+- `meta.per_page`: `integer`
+- `meta.to`: `integer|null`
+- `meta.total`: `integer`
 
-The service calls `Book::paginate(10)` without applying filters or ordering. This response uses `BookCollectionResource`, not the more detailed `BookResource`.
+### Error Responses
 
-### 2. Get a book
+- `500 Internal Server Error`
+  - Unexpected database or server failure.
 
-**Endpoint Overview**
+### Business Logic / Notes
 
-| Method | Path | Purpose | Success |
-|---|---|---|---|
-| `GET` | `/api/books/{book}` | Return one book using the detailed book resource. | `200 OK` |
+- The query is `Book::paginate(10)`.
+- There is no explicit ordering or filtering.
+- The response does not contain descriptions or copy counts.
 
-**Access Permissions**
+## Get a Book
 
-- Access: Public.
-- Middleware / policy: No authentication middleware or policy.
-- Ownership: Not applicable.
+### Endpoint Overview
 
-**Request Headers**
+- **Method:** `GET`
+- **Full path:** `/api/books/{book}`
+- **Purpose:** Return the detailed information for one book.
+- **Success status:** `200 OK`
 
-`Accept: application/json`. No token.
+### Access Permissions
 
-**URL / Query Parameters**
+- **Role:** Public/Guest
+- **Authentication:** Not required
+- **Middleware:** None
+- **Ownership:** Not applicable
 
-| Parameter | Type | Required | Behavior |
-|---|---|---:|---|
-| `book` | route model identifier | Yes | Resolves a `Book` by route-model binding. A missing book returns `404`. |
+### Request Headers
 
-**Request Body**
+- `Accept: application/json`
+- `Authorization` — Not required
+
+### URL Parameters
+
+**`book`**
+
+- Type: `integer`
+- Required: Yes
+- Source: Route model binding
+- Purpose: Existing book ID.
+
+### Query Parameters
 
 None.
 
-**Successful Response**
+### Request Body
 
-HTTP `200`. The resource is returned without a `data` wrapper.
+None.
 
-| Field | Type | Nullable | Meaning |
-|---|---|---:|---|
-| `id` | integer | No | Book ID. |
-| `title_en`, `title_ar` | string | No | English and Arabic titles. |
-| `author` | string | No | Author. |
-| `description_en`, `description_ar` | string | No | English and Arabic descriptions. |
-| `total_copies`, `available_copies` | integer | No | Recorded total and currently available copies. |
-| `rent_price` | decimal value | No | Rent price. Database decimal serialization is not explicitly cast. |
-| `image_url` | string | Yes | Public-disk URL, or `null` if no image is stored. |
-| `created_at`, `updated_at` | date-time string | Nullable at schema level | Model timestamps; normally set by Eloquent. |
+### Successful Response
+
+- **Status:** `200 OK`
 
 ```json
 {
@@ -561,7 +712,7 @@ HTTP `200`. The resource is returned without a `data` wrapper.
   "description_en": "A sample English description.",
   "description_ar": "هذا وصف تجريبي باللغة العربية.",
   "total_copies": 5,
-  "rent_price": 12.5,
+  "rent_price": "12.50",
   "image_url": "http://localhost/storage/books/sample.jpg",
   "available_copies": 4,
   "created_at": "2026-12-06T00:00:00.000000Z",
@@ -569,56 +720,129 @@ HTTP `200`. The resource is returned without a `data` wrapper.
 }
 ```
 
-**Error Responses**
+Response fields:
 
-| Status | When |
-|---|---|
-| `404` | No book matches `{book}`. |
+- `id`: `integer`
+- `title_en`: `string`
+- `title_ar`: `string`
+- `author`: `string`
+- `description_en`: `string`
+- `description_ar`: `string`
+- `total_copies`: `integer`
+- `rent_price`: decimal value
+- `image_url`: public URL string or `null`
+- `available_copies`: `integer`
+- `created_at`: date-time string
+- `updated_at`: date-time string
 
-**Business Logic / Notes**
+### Error Responses
 
-`image_url` is transformed by the resource; unlike order responses, it is not the raw stored path.
+- `404 Not Found`
+  - No book matches `{book}`.
 
-### 3. Create a book (admin)
+### Business Logic / Notes
 
-**Endpoint Overview**
+- `image_url` is converted from the stored disk path to a public URL.
+- The resource does not expose categories because no category implementation exists.
 
-| Method | Path | Purpose | Success |
-|---|---|---|---|
-| `POST` | `/api/admin/books` | Create a book. | `201 Created` |
+## Create a Book
 
-**Access Permissions**
+### Endpoint Overview
 
-- Access: Admin only.
-- Middleware / policy: `auth:sanctum`, then `EnsureUserIsAdmin`. No book policy.
-- Ownership: Not applicable.
+- **Method:** `POST`
+- **Full path:** `/api/admin/books`
+- **Purpose:** Create a book.
+- **Success status:** `201 Created`
 
-**Request Headers**
+### Access Permissions
 
-For JSON without an image: `Content-Type: application/json`, `Authorization: Bearer <admin-token>`, and (recommended) `Accept: application/json`.
+- **Role:** Admin
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`, `EnsureUserIsAdmin`
+- **Ownership:** Not applicable
 
-For an image: use `multipart/form-data` with the same `Accept` and authorization headers. Let the client set the multipart `Content-Type` boundary.
+### Request Headers
 
-**URL / Query Parameters**
+For JSON:
+
+- `Authorization: Bearer <admin-token>`
+- `Accept: application/json`
+- `Content-Type: application/json`
+
+For file upload:
+
+- `Authorization: Bearer <admin-token>`
+- `Accept: application/json`
+- `Content-Type: multipart/form-data`
+- Let the client insert the multipart boundary.
+
+### URL Parameters
 
 None.
 
-**Request Body**
+### Query Parameters
 
-| Field | Type | Required | Validation and purpose |
-|---|---|---:|---|
-| `title_en` | string | Yes | Maximum 255; `EnglishText`; unique among books. |
-| `title_ar` | string | Yes | Maximum 255; `ArabicText`; unique among books. |
-| `description_en` | string | Yes | Must satisfy `EnglishText`; no maximum length rule. |
-| `description_ar` | string | Yes | Must satisfy `ArabicText`; no maximum length rule. |
-| `author` | string | Yes | Maximum 255 characters. |
-| `total_copies` | integer | Yes | Minimum 1. Initial available count is set to this value. |
-| `rent_price` | number | Yes | Numeric and at least 0. |
-| `image` | file | No; nullable | Must be an image with extension `jpeg`, `png`, `jpg`, or `webp`; maximum 2048 KB (2 MB). Stored on the public disk. |
+None.
 
-**JSON Request Example**
+### Request Body
 
-Use this JSON form when no image is being uploaded:
+**`title_en`**
+
+- Type: `string`
+- Required: Yes
+- Rules: `required`, `string`, `max:255`, `EnglishText`, unique in `books.title_en`
+
+**`title_ar`**
+
+- Type: `string`
+- Required: Yes
+- Rules: `required`, `string`, `max:255`, `ArabicText`, unique in `books.title_ar`
+
+**`description_en`**
+
+- Type: `string`
+- Required: Yes
+- Rules: `required`, `string`, `EnglishText`
+- Maximum length: No explicit limit
+
+**`description_ar`**
+
+- Type: `string`
+- Required: Yes
+- Rules: `required`, `string`, `ArabicText`
+- Maximum length: No explicit limit
+
+**`author`**
+
+- Type: `string`
+- Required: Yes
+- Rules: `required`, `string`, `max:255`
+
+**`image`**
+
+- Type: `file`
+- Required: No
+- Nullable: Yes
+- Rules: Valid image, MIME types associated with `jpeg/png/jpg/webp`, maximum 2048 KB
+- Purpose: Uploaded cover image.
+
+**`total_copies`**
+
+- Type: `integer`
+- Required: Yes
+- Rules: `required`, `integer`, `min:1`
+- Purpose: Initial total and available copy count.
+
+**`rent_price`**
+
+- Type: `number`
+- Required: Yes
+- Rules: `required`, `numeric`, `min:0`
+- Purpose: Price per borrowed quantity.
+
+### JSON Request Example
+
+Use this form when not uploading an image.
 
 ```json
 {
@@ -632,11 +856,24 @@ Use this JSON form when no image is being uploaded:
 }
 ```
 
-For an image, send the same text and numeric fields as multipart form fields and include `image` as a file part. Do not send a JSON body for the upload.
+### Multipart Example
 
-**Successful Response**
+Send these text fields as normal multipart form fields:
 
-HTTP `201`. The response contains an English message and the detailed `BookResource` under `book`.
+```http
+title_en=A Sample Book
+title_ar=كتاب تجريبي
+description_en=A sample English description.
+description_ar=هذا وصف تجريبي باللغة العربية.
+author=Alex Author
+total_copies=5
+rent_price=12.5
+image=<cover.jpg>
+```
+
+### Successful Response
+
+- **Status:** `201 Created`
 
 ```json
 {
@@ -649,7 +886,7 @@ HTTP `201`. The response contains an English message and the detailed `BookResou
     "description_en": "A sample English description.",
     "description_ar": "هذا وصف تجريبي باللغة العربية.",
     "total_copies": 5,
-    "rent_price": 12.5,
+    "rent_price": "12.50",
     "image_url": null,
     "available_copies": 5,
     "created_at": "2026-12-06T00:00:00.000000Z",
@@ -658,80 +895,139 @@ HTTP `201`. The response contains an English message and the detailed `BookResou
 }
 ```
 
-With an image, `image_url` is the public-disk URL rather than `null`.
+With an uploaded image, `image_url` is the public URL.
 
-**Error Responses**
+### Error Responses
 
-| Status | When |
-|---|---|
-| `401` | Missing or invalid token. |
-| `403` | Authenticated account is not an admin. |
-| `422` | Form Request validation fails, including uniqueness, language, image, copy-count, or price rules. |
+- `401 Unauthenticated`
+- `403 Forbidden`
+  - Authenticated account is not an admin.
+- `422 Unprocessable Content`
+  - Invalid title, description, author, image, copy count, or price.
+  - Duplicate title.
 
-**Business Logic / Notes**
+### Business Logic / Notes
 
-The service sets `available_copies` equal to `total_copies`. The request does not accept a separate available-copy value.
+- `available_copies` is initialized equal to `total_copies`.
+- The image is stored on the `public` disk at `books/...`.
 
-### 4. Update a book (admin)
+## Update a Book
 
-**Endpoint Overview**
+### Endpoint Overview
 
-| Method | Path | Purpose | Success |
-|---|---|---|---|
-| `PUT` | `/api/admin/books/{book}` | Update book fields and change copy counts. | `200 OK` |
+- **Method:** `PUT`
+- **Full path:** `/api/admin/books/{book}`
+- **Purpose:** Update book fields and change copy counts.
+- **Success status:** `200 OK`
 
-**Access Permissions**
+### Access Permissions
 
-- Access: Admin only.
-- Middleware / policy: `auth:sanctum`, then `EnsureUserIsAdmin`. No book policy.
-- Ownership: Any existing book can be updated by an admin.
+- **Role:** Admin
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`, `EnsureUserIsAdmin`
+- **Ownership:** Not applicable
 
-**Request Headers**
+### Request Headers
 
-For a request without a new image, send `Content-Type: application/json`, `Authorization: Bearer <admin-token>`, and (recommended) `Accept: application/json`.
+JSON:
 
-For an image, use `multipart/form-data` with the same `Accept` and authorization headers; let the client set the boundary. The route method is `PUT`. If the client/runtime cannot transmit multipart files with `PUT`, method-override behavior is not confirmed by the application implementation.
+- `Authorization: Bearer <admin-token>`
+- `Accept: application/json`
+- `Content-Type: application/json`
 
-**URL / Query Parameters**
+Multipart:
 
-| Parameter | Type | Required | Behavior |
-|---|---|---:|---|
-| `book` | route model identifier | Yes | The existing book to update; a missing book returns `404`. |
+- `Authorization: Bearer <admin-token>`
+- `Accept: application/json`
+- `Content-Type: multipart/form-data`
 
-**Request Body**
+### URL Parameters
 
-All non-image fields are required even though this is an update route.
+**`book`**
 
-| Field | Type | Required | Validation and purpose |
-|---|---|---:|---|
-| `title_en` | string | Yes | Maximum 255; `EnglishText`; unique except for this book. |
-| `title_ar` | string | Yes | Maximum 255; `ArabicText`; unique except for this book. |
-| `description_en` | string | Yes | Must satisfy `EnglishText`; no maximum length rule. |
-| `description_ar` | string | Yes | Must satisfy `ArabicText`; no maximum length rule. |
-| `author` | string | Yes | Maximum 255 characters. |
-| `copies_change` | integer | Yes | Signed change applied to both total and available copies. No explicit minimum/maximum. Negative changes are rejected by business logic if they would make available copies negative. |
-| `rent_price` | number | Yes | Numeric and at least 0. |
-| `image` | file | No; nullable | Optional replacement image; image type `jpeg`, `png`, `jpg`, or `webp`, maximum 2048 KB. |
+- Type: `integer`
+- Required: Yes
+- Source: Route model binding
+- Purpose: Existing book ID.
 
-**JSON Request Example**
+### Query Parameters
+
+None.
+
+### Request Body
+
+All text, author, copy-change, and price fields are required.
+
+**`title_en`**
+
+- Type: `string`
+- Required: Yes
+- Rules: `required`, `string`, `max:255`, `EnglishText`, unique except for this book
+
+**`title_ar`**
+
+- Type: `string`
+- Required: Yes
+- Rules: `required`, `string`, `max:255`, `ArabicText`, unique except for this book
+
+**`author`**
+
+- Type: `string`
+- Required: Yes
+- Rules: `required`, `string`, `max:255`
+
+**`description_en`**
+
+- Type: `string`
+- Required: Yes
+- Rules: `required`, `string`, `EnglishText`
+
+**`description_ar`**
+
+- Type: `string`
+- Required: Yes
+- Rules: `required`, `string`, `ArabicText`
+
+**`copies_change`**
+
+- Type: `integer`
+- Required: Yes
+- Rules: `required`, `integer`
+- Purpose: Signed change applied to both `total_copies` and `available_copies`.
+
+**`rent_price`**
+
+- Type: `number`
+- Required: Yes
+- Rules: `required`, `numeric`, `min:0`
+
+**`image`**
+
+- Type: `file`
+- Required: No
+- Nullable: Yes
+- Rules: Valid image, `jpeg/png/jpg/webp`, maximum 2048 KB
+- Purpose: Optional replacement cover.
+
+### JSON Request Example
 
 ```json
 {
   "title_en": "A Revised Sample Book",
   "title_ar": "كتاب تجريبي محدث",
+  "author": "Alex Author",
   "description_en": "An updated English description.",
   "description_ar": "هذا وصف محدث باللغة العربية.",
-  "author": "Alex Author",
   "copies_change": 2,
   "rent_price": 14
 }
 ```
 
-Omit `image` when using JSON. To replace the image, submit the listed fields as multipart form fields plus the `image` file part.
+To replace the image, send all fields as multipart form fields and add `image=<file>`.
 
-**Successful Response**
+### Successful Response
 
-HTTP `200`, with the same resource fields as [Get a book](#2-get-a-book), nested under `book`.
+- **Status:** `200 OK`
 
 ```json
 {
@@ -744,7 +1040,7 @@ HTTP `200`, with the same resource fields as [Get a book](#2-get-a-book), nested
     "description_en": "An updated English description.",
     "description_ar": "هذا وصف محدث باللغة العربية.",
     "total_copies": 7,
-    "rent_price": 14,
+    "rent_price": "14.00",
     "image_url": null,
     "available_copies": 6,
     "created_at": "2026-12-06T00:00:00.000000Z",
@@ -753,111 +1049,169 @@ HTTP `200`, with the same resource fields as [Get a book](#2-get-a-book), nested
 }
 ```
 
-**Error Responses**
+### Error Responses
 
-| Status | When |
-|---|---|
-| `401` | Missing or invalid token. |
-| `403` | Authenticated account is not an admin. |
-| `404` | Book does not exist. |
-| `409` | A negative `copies_change` would reduce available copies below zero. |
-| `422` | A required field fails validation, including a duplicate title, invalid image, or invalid text. |
+- `401 Unauthenticated`
+- `403 Forbidden`
+- `404 Not Found`
+  - The book does not exist.
+- `409 Conflict`
+  - Negative `copies_change` would make `available_copies` negative.
+- `422 Unprocessable Content`
+  - Missing or invalid field, duplicate title, or invalid image.
 
-**Business Logic / Notes**
+### Business Logic / Notes
 
-- The signed `copies_change` is added to both `total_copies` and `available_copies`. It preserves the number of copies currently borrowed by preventing the available count from becoming negative.
-- If an image is supplied, the new image is stored and the previous stored file is deleted when present.
-- The response is refreshed from the database after the update.
+- `copies_change` is added to both total and available copies.
+- Negative changes are rejected if available copies would become negative.
+- Replacing an image stores the new file and deletes the previous public-disk file.
 
-### 5. Delete a book (admin)
+## Delete a Book
 
-**Endpoint Overview**
+### Endpoint Overview
 
-| Method | Path | Purpose | Success |
-|---|---|---|---|
-| `DELETE` | `/api/admin/books/{book}` | Set a book's copy counts to zero when it is not currently borrowed. | `204 No Content` |
+- **Method:** `DELETE`
+- **Full path:** `/api/admin/books/{book}`
+- **Purpose:** Zero the copy counts of a book that is not currently borrowed.
+- **Success status:** `204 No Content`
 
-**Access Permissions**
+### Access Permissions
 
-- Access: Admin only.
-- Middleware / policy: `auth:sanctum`, then `EnsureUserIsAdmin`. No book policy.
-- Ownership: Any existing book can be targeted by an admin.
+- **Role:** Admin
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`, `EnsureUserIsAdmin`
+- **Ownership:** Not applicable
 
-**Request Headers**
+### Request Headers
 
-`Accept: application/json` and `Authorization: Bearer <admin-token>`.
+- `Authorization: Bearer <admin-token>`
+- `Accept: application/json`
+- `Content-Type` — Not required
 
-**URL / Query Parameters**
+### URL Parameters
 
-| Parameter | Type | Required | Behavior |
-|---|---|---:|---|
-| `book` | route model identifier | Yes | Book to process; a missing book returns `404`. |
+**`book`**
 
-**Request Body**
+- Type: `integer`
+- Required: Yes
+- Source: Route model binding
+- Purpose: Existing book ID.
 
-None.
-
-**Successful Response**
-
-HTTP `204`. The HTTP response body is empty. The controller constructs a JSON message, but an HTTP 204 response has no content.
-
-**Error Responses**
-
-| Status | When |
-|---|---|
-| `401` | Missing or invalid token. |
-| `403` | Authenticated account is not an admin. |
-| `404` | Book does not exist. |
-| `409` | The book has borrowed copies (`available_copies < total_copies`). |
-
-**Business Logic / Notes**
-
-The service does not delete the database row or its image. If no copies are borrowed, it subtracts all total copies from both copy counters, leaving the book in the database with zero copies. It remains visible in the public book listing.
-
-## Borrowing orders
-
-Order status enum values are `preparing`, `sent`, `received`, `returned`, and `canceled`. Order creation sets `preparing`. No exposed route in this API changes an existing order's status.
-
-### 1. Create an order
-
-**Endpoint Overview**
-
-| Method | Path | Purpose | Success |
-|---|---|---|---|
-| `POST` | `/api/orders` | Create a borrow order for the authenticated borrower. | `201 Created` |
-
-**Access Permissions**
-
-- Access: Authenticated `user` role only.
-- Middleware / policy: `auth:sanctum`, then `EnsureUserIsBorrower`. The Form Request authorizes the request; there is no separate order policy on creation.
-- Ownership: The order is created for the authenticated user; the request cannot select another `user_id`.
-
-**Request Headers**
-
-`Accept: application/json`, `Content-Type: application/json`, and `Authorization: Bearer <user-token>`.
-
-**URL / Query Parameters**
+### Query Parameters
 
 None.
 
-**Request Body**
+### Request Body
 
-| Field | Type | Required | Validation and purpose |
-|---|---|---:|---|
-| `items` | array | Yes | Must contain at least one item. |
-| `items[*]` | object | Yes, for each entry | Only `book_id` and `quantity` are allowed in each item object. |
-| `items[*].book_id` | integer | Yes | Must identify an existing book; must be distinct across the submitted items. |
-| `items[*].quantity` | integer | Yes | Minimum 1. Business logic also requires enough available copies. |
-| `borrow_days` | integer | Yes | Between 1 and 30 inclusive. |
-| `address_type` | string | Yes | Exactly `saved` or `custom`. |
-| `delivery_address` | string or null | Required for `custom`;
- otherwise optional | For custom addresses, maximum 255 characters. The service requires a non-empty saved address when `address_type` is `saved`. |
-| `save_address` | boolean | Required for `custom`;
- otherwise optional | For custom addresses, controls whether the address is copied to the user's profile. No default is applied. |
+None.
 
-**JSON Request Examples**
+### Successful Response
 
-Use a saved profile address:
+- **Status:** `204 No Content`
+- **Body:** Empty
+
+The controller's `"message": "Book deleted successfully."` is not returned as a body for HTTP 204.
+
+### Error Responses
+
+- `401 Unauthenticated`
+- `403 Forbidden`
+- `404 Not Found`
+- `409 Conflict`
+  - `available_copies < total_copies`, meaning at least one copy is currently borrowed.
+
+### Business Logic / Notes
+
+- This endpoint does not delete the database record or image.
+- It subtracts `total_copies` from both copy counters, leaving both at zero.
+- The book remains in list and detail responses.
+
+---
+
+# Orders
+
+## Create an Order
+
+### Endpoint Overview
+
+- **Method:** `POST`
+- **Full path:** `/api/orders`
+- **Purpose:** Create a borrowing order for the authenticated user.
+- **Success status:** `201 Created`
+
+### Access Permissions
+
+- **Role:** User
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`, `EnsureUserIsBorrower`
+- **Ownership:** The order is always assigned to the authenticated user.
+
+### Request Headers
+
+- `Authorization: Bearer <user-token>`
+- `Accept: application/json`
+- `Content-Type: application/json`
+
+### URL Parameters
+
+None.
+
+### Query Parameters
+
+None.
+
+### Request Body
+
+**`items`**
+
+- Type: `array`
+- Required: Yes
+- Rules: `array`, minimum 1 item
+- Purpose: Books and quantities to borrow.
+
+**`items[].book_id`**
+
+- Type: `integer`
+- Required: Yes for every item
+- Rules: `required`, `integer`, existing `books.id`, distinct across all items
+- Purpose: Identifies the book.
+
+**`items[].quantity`**
+
+- Type: `integer`
+- Required: Yes for every item
+- Rules: `required`, `integer`, `min:1`
+- Purpose: Number of copies of this book.
+
+**`borrow_days`**
+
+- Type: `integer`
+- Required: Yes
+- Rules: `required`, `integer`, `min:1`, `max:30`
+- Purpose: Requested borrowing duration.
+
+**`address_type`**
+
+- Type: `string`
+- Required: Yes
+- Allowed values: `saved`, `custom`
+- Purpose: Selects a saved profile address or a submitted address.
+
+**`delivery_address`**
+
+- Type: `string` or `null`
+- Required: Yes when `address_type` is `custom`
+- Rules: `nullable`, `string`, `max:255`
+- Purpose: Delivery address used for a custom-address order.
+
+**`save_address`**
+
+- Type: `boolean`
+- Required: Yes when `address_type` is `custom`
+- Rules: `required_if:address_type,custom`, `boolean`
+- Purpose: Whether to copy the custom address into the user's profile.
+
+### JSON Request Example — Saved Address
 
 ```json
 {
@@ -876,7 +1230,7 @@ Use a saved profile address:
 }
 ```
 
-Use a custom address and do not save it:
+### JSON Request Example — Custom Address, Do Not Save
 
 ```json
 {
@@ -897,81 +1251,123 @@ Use a custom address and do not save it:
 }
 ```
 
-To save a custom address to the user's profile, send the same custom-address body with `"save_address": true`. Replace the example book IDs with existing books that have enough available copies.
+### JSON Request Example — Custom Address, Save
 
-**Successful Response**
+```json
+{
+  "items": [
+    {
+      "book_id": 1,
+      "quantity": 1
+    }
+  ],
+  "borrow_days": 7,
+  "address_type": "custom",
+  "delivery_address": "Damascus, Syria",
+  "save_address": true
+}
+```
 
-HTTP `201`. Laravel's JsonResource response uses a `data` wrapper. `OrderResource` returns only `id`, `status`, and `total_price`; it does not return the order items, address, duration, or due date.
+### Successful Response
 
-| Field | Type | Nullable | Meaning |
-|---|---|---:|---|
-| `data.id` | integer | No | Created order ID. |
-| `data.status` | string | No | Initially `preparing`. |
-| `data.total_price` | decimal value | No | Sum of each book's `rent_price × quantity`; database decimal serialization is not explicitly cast. |
+- **Status:** `201 Created`
+
+`OrderResource` returns only ID, status, and total price under `data`.
 
 ```json
 {
   "data": {
     "id": 21,
     "status": "preparing",
-    "total_price": 27.5
+    "total_price": "27.50"
   }
 }
 ```
 
-**Error Responses**
+Response fields:
 
-| Status | When |
-|---|---|
-| `401` | Missing or invalid token. |
-| `403` | Authenticated account is not a borrower (`user`) role. |
-| `422` | Invalid request fields; saved address is empty; requested copies are unavailable; or wallet is missing/has insufficient balance. |
+- `data.id`: `integer`
+- `data.status`: `string`, initially `preparing`
+- `data.total_price`: decimal value
 
+Items, address, duration, due date, timestamps, and user are not included.
 
-Business failures use Laravel validation JSON (`message` plus `errors`). The corresponding error keys are `address_type`, `items`, or `wallet`.
+### Error Responses
 
-**Business Logic / Notes**
+- `401 Unauthenticated`
+- `403 Forbidden`
+  - The authenticated account is not a borrower.
+- `422 Unprocessable Content`
+  - Invalid items or duration.
+  - `address_type` is `saved` but the user has no saved address.
+  - Available copies are insufficient.
+  - Wallet is missing or has insufficient balance.
 
-- The order and its line items are created inside a database transaction. A thrown validation exception rolls back database changes.
-- For `address_type: "saved"`, the current user's `address` is used. If it is empty, the order is rejected.
-- For `address_type: "custom"`, the submitted address is stored on the order. The user's profile address is updated only when `save_address` is `true`.
-- Each line item stores the book ID, quantity, and the book's current rent price as `item_price`. `total_price` is the sum of `item_price × quantity`; `borrow_days` is not multiplied into the price.
-- The service checks available copies and wallet balance but does not decrement available copies or deduct the wallet balance.
-- New borrower accounts receive a zero-balance wallet. No wallet-funding route is implemented, so an account needs its balance credited outside this API before it can create an order.
-- `due_date` is explicitly stored as `null`; no due-date calculation is implemented.
-- `approved_at` and `returned_at` are not set at creation.
+Possible error keys:
 
-### 2. List my orders
+- `items`
+- `address_type`
+- `wallet`
+- Standard Laravel field keys for validation failures
 
-**Endpoint Overview**
+### Business Logic / Notes
 
-| Method | Path | Purpose | Success |
-|---|---|---|---|
-| `GET` | `/api/my-orders` | Return the authenticated borrower's orders, newest first. | `200 OK` |
+- The order is created in `preparing` status.
+- `due_date` is persisted as `null` at creation.
+- `total_price` is the sum of `rent_price * quantity`; borrow days do not change the price.
+- The line item's `item_price` stores the book's current rent price.
+- Available copies are checked but are not decremented at creation.
+- Wallet balance is checked but is not deducted at creation.
+- The wallet is deducted and copies are decremented later by the admin `send` action.
+- Saving a custom address updates the user's `address` immediately inside the transaction.
 
-**Access Permissions**
+## List My Orders
 
-- Access: Authenticated `user` role only.
-- Middleware / policy: `auth:sanctum`, then `EnsureUserIsBorrower`.
-- Ownership: Implicitly scoped to the current user through `$user->orders()`.
+### Endpoint Overview
 
-**Request Headers**
+- **Method:** `GET`
+- **Full path:** `/api/my-orders`
+- **Purpose:** List the authenticated user's orders newest first.
+- **Success status:** `200 OK`
 
-`Accept: application/json` and `Authorization: Bearer <user-token>`.
+### Access Permissions
 
-**URL / Query Parameters**
+- **Role:** User
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`, `EnsureUserIsBorrower`
+- **Ownership:** Scoped implicitly to the authenticated user
 
-Optional `page` query parameter; page size is fixed at 10. There are no filters or sort parameters.
+### Request Headers
 
-**Request Body**
+- `Authorization: Bearer <user-token>`
+- `Accept: application/json`
+
+### URL Parameters
 
 None.
 
-**Successful Response**
+### Query Parameters
 
-HTTP `200`. This is a raw Laravel paginator, not an API Resource. Its top-level keys are `current_page`, `data`, `first_page_url`, `from`, `last_page`, `last_page_url`, `links`, `next_page_url`, `path`, `per_page`, `prev_page_url`, `to`, and `total`. `per_page` is 10. Each `data` entry is a raw Order model with `order_items`; each item includes its raw `book` model. A `user` relation is not loaded on this endpoint.
+**`page`**
 
-See [Raw order and nested model shape](#raw-order-and-nested-model-shape) for every field in each order, item, and book.
+- Type: `integer`
+- Required: No
+- Default: `1`
+- Purpose: Page number.
+
+Fixed page size:
+
+- `per_page`: `10`
+
+### Request Body
+
+None.
+
+### Successful Response
+
+- **Status:** `200 OK`
+
+Raw Laravel paginator.
 
 ```json
 {
@@ -980,15 +1376,15 @@ See [Raw order and nested model shape](#raw-order-and-nested-model-shape) for ev
     {
       "id": 21,
       "user_id": 7,
-      "status": "preparing",
+      "status": "sent",
       "total_price": "27.50",
-      "due_date": null,
+      "due_date": "2026-12-20",
       "borrow_days": 14,
-      "approved_at": null,
+      "approved_at": "2026-12-06T01:00:00.000000Z",
       "returned_at": null,
       "delivery_address": "Damascus, Syria",
       "created_at": "2026-12-06T00:00:00.000000Z",
-      "updated_at": "2026-12-06T00:00:00.000000Z",
+      "updated_at": "2026-12-06T01:00:00.000000Z",
       "order_items": [
         {
           "id": 31,
@@ -1007,10 +1403,10 @@ See [Raw order and nested model shape](#raw-order-and-nested-model-shape) for ev
             "description_ar": "هذا وصف تجريبي باللغة العربية.",
             "image_url": "books/sample.jpg",
             "total_copies": 5,
-            "available_copies": 4,
+            "available_copies": 3,
             "rent_price": "12.50",
             "created_at": "2026-12-06T00:00:00.000000Z",
-            "updated_at": "2026-12-06T00:00:00.000000Z"
+            "updated_at": "2026-12-06T01:00:00.000000Z"
           }
         }
       ]
@@ -1020,26 +1416,7 @@ See [Raw order and nested model shape](#raw-order-and-nested-model-shape) for ev
   "from": 1,
   "last_page": 1,
   "last_page_url": "http://localhost/api/my-orders?page=1",
-  "links": [
-    {
-      "url": null,
-      "label": "&laquo; Previous",
-      "page": null,
-      "active": false
-    },
-    {
-      "url": "http://localhost/api/my-orders?page=1",
-      "label": "1",
-      "page": 1,
-      "active": true
-    },
-    {
-      "url": null,
-      "label": "Next &raquo;",
-      "page": null,
-      "active": false
-    }
-  ],
+  "links": [],
   "next_page_url": null,
   "path": "http://localhost/api/my-orders",
   "per_page": 10,
@@ -1049,518 +1426,160 @@ See [Raw order and nested model shape](#raw-order-and-nested-model-shape) for ev
 }
 ```
 
-**Error Responses**
+### Error Responses
 
-| Status | When |
-|---|---|
-| `401` | Missing or invalid token. |
-| `403` | Authenticated account is not a borrower role. |
+- `401 Unauthenticated`
+- `403 Forbidden`
+  - Authenticated account is not a user.
 
-**Business Logic / Notes**
+### Business Logic / Notes
 
-Orders are scoped to the authenticated user and sorted newest first. `book.image_url` is the raw stored path here, not the public URL produced by `BookResource`.
+- Results are scoped with `$user->orders()`.
+- Results are sorted by `latest()`.
+- `book.image_url` is the raw storage path, not a generated public URL.
+- The `user` relation is not loaded.
 
-### 3. List orders for a user
+## List a User's Orders
 
-**Endpoint Overview**
+### Endpoint Overview
 
-| Method | Path | Purpose | Success |
-|---|---|---|---|
-| `GET` | `/api/users/{user}/orders` | Return a user's orders, newest first. | `200 OK` |
+- **Method:** `GET`
+- **Full path:** `/api/users/{user}/orders`
+- **Purpose:** Return another view of a selected user's orders.
+- **Success status:** `200 OK`
 
-**Access Permissions**
+### Access Permissions
 
-- Access: Authenticated `user` role only.
-- Middleware / policy: `auth:sanctum`, `EnsureUserIsBorrower`, and `UserPolicy::viewUserOrders`.
-- Ownership: The policy permits an admin or the target user, but the route's borrower middleware blocks admins. In practice, the authenticated borrower must be the same user as `{user}`.
+- **Role:** User or Admin
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`, `UserPolicy::viewUserOrders`
+- **Ownership:** Admin or the target user.
 
-**Request Headers**
+### Request Headers
 
-`Accept: application/json` and `Authorization: Bearer <user-token>`.
+- `Authorization: Bearer <token>`
+- `Accept: application/json`
 
-**URL / Query Parameters**
+### URL Parameters
 
-| Parameter | Type | Required | Behavior |
-|---|---|---:|---|
-| `user` | route model identifier | Yes | User whose orders are requested. |
-| `page` | integer-like query value | No | Laravel paginator page; fixed page size 10. |
+**`user`**
 
-**Request Body**
+- Type: `integer`
+- Required: Yes
+- Source: Route model binding
+- Purpose: User whose orders should be listed.
+
+### Query Parameters
+
+**`page`**
+
+- Type: `integer`
+- Required: No
+- Default: `1`
+
+Fixed page size:
+
+- `per_page`: `10`
+
+### Request Body
 
 None.
 
-**Successful Response**
+### Successful Response
 
-HTTP `200`. Raw Laravel paginator with the same keys and order/item/book fields as [List my orders](#2-list-my-orders). No `user` relation is loaded.
+- **Status:** `200 OK`
+
+Returns the same raw paginator shape and order/item/book fields as `GET /api/my-orders`. The `user` relation is not loaded.
 
 ```json
 {
   "current_page": 1,
-  "data": [
-    {
-      "id": 21,
-      "user_id": 7,
-      "status": "preparing",
-      "total_price": "27.50",
-      "due_date": null,
-      "borrow_days": 14,
-      "approved_at": null,
-      "returned_at": null,
-      "delivery_address": "Damascus, Syria",
-      "created_at": "2026-12-06T00:00:00.000000Z",
-      "updated_at": "2026-12-06T00:00:00.000000Z",
-      "order_items": [
-        {
-          "id": 31,
-          "order_id": 21,
-          "book_id": 1,
-          "quantity": 2,
-          "item_price": "12.50",
-          "created_at": "2026-12-06T00:00:00.000000Z",
-          "updated_at": "2026-12-06T00:00:00.000000Z",
-          "book": {
-            "id": 1,
-            "title_en": "A Sample Book",
-            "title_ar": "كتاب تجريبي",
-            "author": "Alex Author",
-            "description_en": "A sample English description.",
-            "description_ar": "هذا وصف تجريبي باللغة العربية.",
-            "image_url": "books/sample.jpg",
-            "total_copies": 5,
-            "available_copies": 4,
-            "rent_price": "12.50",
-            "created_at": "2026-12-06T00:00:00.000000Z",
-            "updated_at": "2026-12-06T00:00:00.000000Z"
-          }
-        }
-      ]
-    }
-  ],
+  "data": [],
   "first_page_url": "http://localhost/api/users/7/orders?page=1",
-  "from": 1,
+  "from": null,
   "last_page": 1,
   "last_page_url": "http://localhost/api/users/7/orders?page=1",
-  "links": [
-    {
-      "url": null,
-      "label": "&laquo; Previous",
-      "page": null,
-      "active": false
-    },
-    {
-      "url": "http://localhost/api/users/7/orders?page=1",
-      "label": "1",
-      "page": 1,
-      "active": true
-    },
-    {
-      "url": null,
-      "label": "Next &raquo;",
-      "page": null,
-      "active": false
-    }
-  ],
+  "links": [],
   "next_page_url": null,
   "path": "http://localhost/api/users/7/orders",
   "per_page": 10,
   "prev_page_url": null,
-  "to": 1,
-  "total": 1
+  "to": null,
+  "total": 0
 }
 ```
 
-**Error Responses**
+### Error Responses
 
-| Status | When |
-|---|---|
-| `401` | Missing or invalid token. |
-| `403` | The authenticated user is not a borrower, or the policy rejects access to the target user's orders. |
-| `404` | `{user}` does not resolve to a user. |
+- `401 Unauthenticated`
+- `403 Forbidden`
+  - Policy denies access because caller is neither admin nor the target user.
+- `404 Not Found`
+  - Target user does not exist.
 
-**Business Logic / Notes**
+### Business Logic / Notes
 
-The controller queries only the target user's orders. The policy's admin allowance does not make this URL available to admins because `EnsureUserIsBorrower` runs first. Admins have a separate route at `/api/admin/users/{user}/orders`.
+- The route now has no `EnsureUserIsBorrower` middleware.
+- Both admins and regular users can pass this route.
+- Results are newest first and loaded with `orderItems.book`.
 
-### 4. Get an order
+## Get an Order
 
-**Endpoint Overview**
+### Endpoint Overview
 
-| Method | Path | Purpose | Success |
-|---|---|---|---|
-| `GET` | `/api/orders/{order}` | Return one order and its items/books to the owning borrower. | `200 OK` |
+- **Method:** `GET`
+- **Full path:** `/api/orders/{order}`
+- **Purpose:** Get one order and its nested data.
+- **Success status:** `200 OK`
 
-**Access Permissions**
+### Access Permissions
 
-- Access: Authenticated `user` role only.
-- Middleware / policy: `auth:sanctum`, `EnsureUserIsBorrower`, and `OrderPolicy::view`.
-- Ownership: The policy permits the order owner or an admin; route middleware restricts this URL to borrower role, so a borrower must own the order.
+- **Role:** User or Admin
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`, `OrderPolicy::view`
+- **Ownership:** Admin or order owner.
 
-**Request Headers**
+### Request Headers
 
-`Accept: application/json` and `Authorization: Bearer <user-token>`.
+- `Authorization: Bearer <token>`
+- `Accept: application/json`
 
-**URL / Query Parameters**
+### URL Parameters
 
-| Parameter | Type | Required | Behavior |
-|---|---|---:|---|
-| `order` | route model identifier | Yes | Order to retrieve. |
+**`order`**
 
-**Request Body**
+- Type: `integer`
+- Required: Yes
+- Source: Route model binding
+- Purpose: Existing order ID.
+
+### Query Parameters
 
 None.
 
-**Successful Response**
+### Request Body
 
-HTTP `200`. The raw Order model is returned, without a `data` wrapper. It includes `order_items` and each item's raw `book`; it does not load a `user` relation. The order/item/book fields match the objects in [List my orders](#2-list-my-orders).
+None.
+
+### Successful Response
+
+- **Status:** `200 OK`
+
+Raw Order model with `user`, `order_items`, and nested `book` objects.
 
 ```json
 {
   "id": 21,
   "user_id": 7,
-  "status": "preparing",
+  "status": "sent",
   "total_price": "27.50",
-  "due_date": null,
+  "due_date": "2026-12-20",
   "borrow_days": 14,
-  "approved_at": null,
+  "approved_at": "2026-12-06T01:00:00.000000Z",
   "returned_at": null,
   "delivery_address": "Damascus, Syria",
   "created_at": "2026-12-06T00:00:00.000000Z",
-  "updated_at": "2026-12-06T00:00:00.000000Z",
-  "order_items": [
-    {
-      "id": 31,
-      "order_id": 21,
-      "book_id": 1,
-      "quantity": 2,
-      "item_price": "12.50",
-      "created_at": "2026-12-06T00:00:00.000000Z",
-      "updated_at": "2026-12-06T00:00:00.000000Z",
-      "book": {
-        "id": 1,
-        "title_en": "A Sample Book",
-        "title_ar": "كتاب تجريبي",
-        "author": "Alex Author",
-        "description_en": "A sample English description.",
-        "description_ar": "هذا وصف تجريبي باللغة العربية.",
-        "image_url": "books/sample.jpg",
-        "total_copies": 5,
-        "available_copies": 4,
-        "rent_price": "12.50",
-        "created_at": "2026-12-06T00:00:00.000000Z",
-        "updated_at": "2026-12-06T00:00:00.000000Z"
-      }
-    }
-  ]
-}
-```
-
-**Error Responses**
-
-| Status | When |
-|---|---|
-| `401` | Missing or invalid token. |
-| `403` | Not a borrower role or not authorized for this order. |
-| `404` | Order does not exist. |
-
-**Business Logic / Notes**
-
-The policy permits admins, but this non-admin-prefixed route's borrower middleware prevents admin access. Admins use `/api/admin/orders/{order}`.
-
-### 5. List all orders (admin)
-
-**Endpoint Overview**
-
-| Method | Path | Purpose | Success |
-|---|---|---|---|
-| `GET` | `/api/admin/orders` | Return all orders, newest first, with users and book details. | `200 OK` |
-
-**Access Permissions**
-
-- Access: Admin only.
-- Middleware / policy: `auth:sanctum`, then `EnsureUserIsAdmin`. No policy is applied.
-- Ownership: No ownership restriction; the endpoint returns the global order collection.
-
-**Request Headers**
-
-`Accept: application/json` and `Authorization: Bearer <admin-token>`.
-
-**URL / Query Parameters**
-
-Optional `page` query parameter; fixed page size is 10. No filters or sort parameters are implemented.
-
-**Request Body**
-
-None.
-
-**Successful Response**
-
-HTTP `200`. Raw Laravel paginator using the paginator keys shown in [List my orders](#2-list-my-orders). Each Order additionally includes `user` as well as `order_items` and each item's raw `book`. User fields match [Raw order and nested model shape](#raw-order-and-nested-model-shape).
-
-```json
-{
-  "current_page": 1,
-  "data": [
-    {
-      "id": 21,
-      "user_id": 7,
-      "status": "preparing",
-      "total_price": "27.50",
-      "due_date": null,
-      "borrow_days": 14,
-      "approved_at": null,
-      "returned_at": null,
-      "delivery_address": "Damascus, Syria",
-      "created_at": "2026-12-06T00:00:00.000000Z",
-      "updated_at": "2026-12-06T00:00:00.000000Z",
-      "user": {
-        "id": 7,
-        "name": "Jane Smith",
-        "username": "jane_smith",
-        "phone": "0991234567",
-        "role": "user",
-        "address": "Damascus, Syria",
-        "language": "en",
-        "phone_verified_at": null,
-        "created_at": "2026-12-06T00:00:00.000000Z",
-        "updated_at": "2026-12-06T00:00:00.000000Z"
-      },
-      "order_items": [
-        {
-          "id": 31,
-          "order_id": 21,
-          "book_id": 1,
-          "quantity": 2,
-          "item_price": "12.50",
-          "created_at": "2026-12-06T00:00:00.000000Z",
-          "updated_at": "2026-12-06T00:00:00.000000Z",
-          "book": {
-            "id": 1,
-            "title_en": "A Sample Book",
-            "title_ar": "كتاب تجريبي",
-            "author": "Alex Author",
-            "description_en": "A sample English description.",
-            "description_ar": "هذا وصف تجريبي باللغة العربية.",
-            "image_url": "books/sample.jpg",
-            "total_copies": 5,
-            "available_copies": 4,
-            "rent_price": "12.50",
-            "created_at": "2026-12-06T00:00:00.000000Z",
-            "updated_at": "2026-12-06T00:00:00.000000Z"
-          }
-        }
-      ]
-    }
-  ],
-  "first_page_url": "http://localhost/api/admin/orders?page=1",
-  "from": 1,
-  "last_page": 1,
-  "last_page_url": "http://localhost/api/admin/orders?page=1",
-  "links": [
-    {
-      "url": null,
-      "label": "&laquo; Previous",
-      "page": null,
-      "active": false
-    },
-    {
-      "url": "http://localhost/api/admin/orders?page=1",
-      "label": "1",
-      "page": 1,
-      "active": true
-    },
-    {
-      "url": null,
-      "label": "Next &raquo;",
-      "page": null,
-      "active": false
-    }
-  ],
-  "next_page_url": null,
-  "path": "http://localhost/api/admin/orders",
-  "per_page": 10,
-  "prev_page_url": null,
-  "to": 1,
-  "total": 1
-}
-```
-
-**Error Responses**
-
-| Status | When |
-|---|---|
-| `401` | Missing or invalid token. |
-| `403` | Authenticated account is not an admin. |
-
-**Business Logic / Notes**
-
-Results are sorted newest first; no additional filtering or state change occurs.
-
-### 6. List a user's orders (admin)
-
-**Endpoint Overview**
-
-| Method | Path | Purpose | Success |
-|---|---|---|---|
-| `GET` | `/api/admin/users/{user}/orders` | Return orders for a selected user. | `200 OK` |
-
-**Access Permissions**
-
-- Access: Admin only.
-- Middleware / policy: `auth:sanctum`, `EnsureUserIsAdmin`, and `UserPolicy::viewUserOrders`.
-- Ownership: The policy permits the target user or an admin, but admin middleware means this route is effectively admin-only and admins may select any user.
-
-**Request Headers**
-
-`Accept: application/json` and `Authorization: Bearer <admin-token>`.
-
-**URL / Query Parameters**
-
-| Parameter | Type | Required | Behavior |
-|---|---|---:|---|
-| `user` | route model identifier | Yes | User whose orders are requested. |
-| `page` | integer-like query value | No | Laravel paginator page; fixed page size 10. |
-
-**Request Body**
-
-None.
-
-**Successful Response**
-
-HTTP `200`. Raw Laravel paginator with the same fields and pagination keys as [List my orders](#2-list-my-orders). Each order includes `order_items` and each item's raw `book`; the target `user` is not included as a relation.
-
-```json
-{
-  "current_page": 1,
-  "data": [
-    {
-      "id": 21,
-      "user_id": 7,
-      "status": "preparing",
-      "total_price": "27.50",
-      "due_date": null,
-      "borrow_days": 14,
-      "approved_at": null,
-      "returned_at": null,
-      "delivery_address": "Damascus, Syria",
-      "created_at": "2026-12-06T00:00:00.000000Z",
-      "updated_at": "2026-12-06T00:00:00.000000Z",
-      "order_items": [
-        {
-          "id": 31,
-          "order_id": 21,
-          "book_id": 1,
-          "quantity": 2,
-          "item_price": "12.50",
-          "created_at": "2026-12-06T00:00:00.000000Z",
-          "updated_at": "2026-12-06T00:00:00.000000Z",
-          "book": {
-            "id": 1,
-            "title_en": "A Sample Book",
-            "title_ar": "كتاب تجريبي",
-            "author": "Alex Author",
-            "description_en": "A sample English description.",
-            "description_ar": "هذا وصف تجريبي باللغة العربية.",
-            "image_url": "books/sample.jpg",
-            "total_copies": 5,
-            "available_copies": 4,
-            "rent_price": "12.50",
-            "created_at": "2026-12-06T00:00:00.000000Z",
-            "updated_at": "2026-12-06T00:00:00.000000Z"
-          }
-        }
-      ]
-    }
-  ],
-  "first_page_url": "http://localhost/api/admin/users/7/orders?page=1",
-  "from": 1,
-  "last_page": 1,
-  "last_page_url": "http://localhost/api/admin/users/7/orders?page=1",
-  "links": [
-    {
-      "url": null,
-      "label": "&laquo; Previous",
-      "page": null,
-      "active": false
-    },
-    {
-      "url": "http://localhost/api/admin/users/7/orders?page=1",
-      "label": "1",
-      "page": 1,
-      "active": true
-    },
-    {
-      "url": null,
-      "label": "Next &raquo;",
-      "page": null,
-      "active": false
-    }
-  ],
-  "next_page_url": null,
-  "path": "http://localhost/api/admin/users/7/orders",
-  "per_page": 10,
-  "prev_page_url": null,
-  "to": 1,
-  "total": 1
-}
-```
-
-**Error Responses**
-
-| Status | When |
-|---|---|
-| `401` | Missing or invalid token. |
-| `403` | Authenticated account is not an admin or the policy denies access. |
-| `404` | `{user}` does not resolve to a user. |
-
-**Business Logic / Notes**
-
-Results are restricted to the selected user's orders and sorted newest first.
-
-### 7. Get any order (admin)
-
-**Endpoint Overview**
-
-| Method | Path | Purpose | Success |
-|---|---|---|---|
-| `GET` | `/api/admin/orders/{order}` | Return one order, its user, items, and books. | `200 OK` |
-
-**Access Permissions**
-
-- Access: Admin only.
-- Middleware / policy: `auth:sanctum`, `EnsureUserIsAdmin`, and `OrderPolicy::view`.
-- Ownership: The policy permits the order owner or an admin, but this route requires admin role; an admin can view any order.
-
-**Request Headers**
-
-`Accept: application/json` and `Authorization: Bearer <admin-token>`.
-
-**URL / Query Parameters**
-
-| Parameter | Type | Required | Behavior |
-|---|---|---:|---|
-| `order` | route model identifier | Yes | Order to retrieve. |
-
-**Request Body**
-
-None.
-
-**Successful Response**
-
-HTTP `200`. The raw Order model is returned without a `data` wrapper. It includes a `user` relation and `order_items` with nested raw `book` models. See the complete object fields in [List all orders (admin)](#5-list-all-orders-admin).
-
-```json
-{
-  "id": 21,
-  "user_id": 7,
-  "status": "preparing",
-  "total_price": "27.50",
-  "due_date": null,
-  "borrow_days": 14,
-  "approved_at": null,
-  "returned_at": null,
-  "delivery_address": "Damascus, Syria",
-  "created_at": "2026-12-06T00:00:00.000000Z",
-  "updated_at": "2026-12-06T00:00:00.000000Z",
+  "updated_at": "2026-12-06T01:00:00.000000Z",
   "user": {
     "id": 7,
     "name": "Jane Smith",
@@ -1591,87 +1610,892 @@ HTTP `200`. The raw Order model is returned without a `data` wrapper. It include
         "description_ar": "هذا وصف تجريبي باللغة العربية.",
         "image_url": "books/sample.jpg",
         "total_copies": 5,
-        "available_copies": 4,
+        "available_copies": 3,
         "rent_price": "12.50",
         "created_at": "2026-12-06T00:00:00.000000Z",
-        "updated_at": "2026-12-06T00:00:00.000000Z"
+        "updated_at": "2026-12-06T01:00:00.000000Z"
       }
     }
   ]
 }
 ```
 
-**Error Responses**
+### Error Responses
 
-| Status | When |
-|---|---|
-| `401` | Missing or invalid token. |
-| `403` | Authenticated account is not an admin or the policy denies access. |
-| `404` | Order does not exist. |
+- `401 Unauthenticated`
+- `403 Forbidden`
+  - Caller is neither the order owner nor an admin.
+- `404 Not Found`
+  - Order does not exist.
 
-**Business Logic / Notes**
+### Business Logic / Notes
 
-The controller eager-loads `user` and `orderItems.book`; it does not change order state.
+- The route loads `user` and `orderItems.book`.
+- Decimal and timestamp serialization may vary by database configuration.
 
-### Raw order and nested model shape
+## Cancel an Order
 
-The order listing and detail endpoints above return Eloquent models rather than resources. Their JSON fields are:
+### Endpoint Overview
 
-- **Order:** `id` and `user_id` (integers), `status` (enum serialized as string), `total_price` (database decimal), `due_date` (nullable date string), `borrow_days` (integer), `approved_at` and `returned_at` (nullable date-time values), `delivery_address` (string), and nullable-at-schema-level `created_at` / `updated_at` date-time strings.
-- **Order item:** `id`, `order_id`, `book_id`, and `quantity` (integers); `item_price` (database decimal); and nullable-at-schema-level `created_at` / `updated_at` date-time strings. The relationship is serialized as `order_items`.
-- **Nested raw book:** `id`, `total_copies`, and `available_copies` (integers); titles, author, descriptions, and `image_url` (strings, with `image_url` nullable in storage); `rent_price` (database decimal); and nullable-at-schema-level `created_at` / `updated_at` date-time strings. Here `image_url` is the stored path, not a generated public URL.
-- **Loaded raw user (admin all-orders and admin order detail only):** fields and nullability match [Serialized User object](#serialized-user-object). `password` and `remember_token` are hidden.
+- **Method:** `PATCH`
+- **Full path:** `/api/orders/{order}/cancel`
+- **Purpose:** Cancel an order that is still preparing.
+- **Success status:** `200 OK`
 
-The Order, OrderItem, and Book models do not explicitly cast their decimal columns. The examples represent common database output; the JSON primitive type for `DECIMAL(10,2)` can vary by configured database driver. Timestamp formatting also follows the database/model serialization behavior.
+### Access Permissions
 
-## Shared response and error formats
+- **Role:** User or Admin
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`, `OrderPolicy::cancel`
+- **Ownership:** Admin or order owner.
 
-### Pagination metadata
+### Request Headers
 
-All paginator endpoints use a page size of 10 and support the `page` query parameter. There is no implemented `per_page` parameter.
+- `Authorization: Bearer <token>`
+- `Accept: application/json`
+- `Content-Type` — Not required
 
-- Raw paginator responses (`/api/my-orders`, `/api/users/{user}/orders`, `/api/admin/orders`, and `/api/admin/users/{user}/orders`) include `current_page` and `last_page` (integers), `from` and `to` (integer or `null` for an empty page), `per_page` and `total` (integers), `path` (string), `first_page_url`, `last_page_url`, `next_page_url`, and `prev_page_url` (URL string or `null`), `data` (array), and `links` (array).
-- Paginated resource responses (`/api/books`) include `data` (array), `links` with `first`/`last` URLs (strings) and `prev`/`next` URLs (strings or `null`), and `meta`. `meta` contains the same page/count values, `path`, and the framework page-link array. Each entry in a page-link array has `url` (string or `null`), `label` (string), `page` (integer or `null`), and `active` (boolean).
+### URL Parameters
 
-### Authentication and authorization errors
+**`order`**
 
-| Status | Typical JSON response | Meaning |
-|---|---|---|
-| `401` | `{"message":"Unauthenticated."}` | A Sanctum-protected route was called without a valid token. |
-| `403` | `{"message":"Unauthorized. Admin access required."}` | Authenticated principal failed admin middleware. |
-| `403` | `{"message":"Unauthorized. Borrower access required."}` | Authenticated principal failed borrower middleware. |
-| `403` | `{"message":"This action is unauthorized."}` | A route policy rejected access. |
+- Type: `integer`
+- Required: Yes
+- Source: Route model binding
+- Purpose: Existing order ID.
 
-Middleware-generated role messages above are literal English strings. Laravel policy/authentication JSON is framework-generated.
+### Query Parameters
 
-### Validation and business errors
+None.
 
-Validation errors return HTTP `422` and a JSON object with a `message` and `errors` map. For example, the shape is:
+### Request Body
+
+None.
+
+### Successful Response
+
+- **Status:** `200 OK`
+
+The controller returns `OrderResource`; it is wrapped under `data`.
+
+```json
+{
+  "data": {
+    "id": 21,
+    "status": "canceled",
+    "total_price": "27.50"
+  }
+}
+```
+
+### Error Responses
+
+- `401 Unauthenticated`
+- `403 Forbidden`
+  - Caller is neither the order owner nor an admin.
+- `404 Not Found`
+- `422 Unprocessable Content`
+  - Status key:
+
+```json
+{
+  "message": "The given data was invalid.",
+  "errors": {
+    "status": [
+      "Only preparing orders can be canceled."
+    ]
+  }
+}
+```
+
+### Business Logic / Notes
+
+- Cancellation is allowed only from `preparing`.
+- No wallet refund is required because funds were not deducted at order creation.
+- No available copies were decremented at order creation, so none are restored on cancellation.
+
+## List All Orders
+
+### Endpoint Overview
+
+- **Method:** `GET`
+- **Full path:** `/api/admin/orders`
+- **Purpose:** List every order newest first.
+- **Success status:** `200 OK`
+
+### Access Permissions
+
+- **Role:** Admin
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`, `EnsureUserIsAdmin`
+- **Ownership:** Global; no owner restriction
+
+### Request Headers
+
+- `Authorization: Bearer <admin-token>`
+- `Accept: application/json`
+
+### URL Parameters
+
+None.
+
+### Query Parameters
+
+**`page`**
+
+- Type: `integer`
+- Required: No
+- Default: `1`
+
+Fixed page size:
+
+- `per_page`: `10`
+
+### Request Body
+
+None.
+
+### Successful Response
+
+- **Status:** `200 OK`
+
+Raw Laravel paginator. Each order includes `user` and `order_items`, and each item includes `book`. The nested fields are the same as `GET /api/orders/{order}`.
+
+```json
+{
+  "current_page": 1,
+  "data": [],
+  "first_page_url": "http://localhost/api/admin/orders?page=1",
+  "from": null,
+  "last_page": 1,
+  "last_page_url": "http://localhost/api/admin/orders?page=1",
+  "links": [],
+  "next_page_url": null,
+  "path": "http://localhost/api/admin/orders",
+  "per_page": 10,
+  "prev_page_url": null,
+  "to": null,
+  "total": 0
+}
+```
+
+### Error Responses
+
+- `401 Unauthenticated`
+- `403 Forbidden`
+  - Authenticated account is not an admin.
+
+### Business Logic / Notes
+
+- Query uses `latest()` and loads `user` plus `orderItems.book`.
+- No status filtering or status modification occurs.
+
+## Send an Order
+
+### Endpoint Overview
+
+- **Method:** `PATCH`
+- **Full path:** `/api/admin/orders/{order}/send`
+- **Purpose:** Approve and send a preparing order.
+- **Success status:** `200 OK`
+
+### Access Permissions
+
+- **Role:** Admin
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`, `EnsureUserIsAdmin`
+- **Ownership:** Not applicable
+
+### Request Headers
+
+- `Authorization: Bearer <admin-token>`
+- `Accept: application/json`
+- `Content-Type` — Not required
+
+### URL Parameters
+
+**`order`**
+
+- Type: `integer`
+- Required: Yes
+- Source: Route model binding
+- Purpose: Existing order ID.
+
+### Query Parameters
+
+None.
+
+### Request Body
+
+None.
+
+### Successful Response
+
+- **Status:** `200 OK`
+
+```json
+{
+  "data": {
+    "id": 21,
+    "status": "sent",
+    "total_price": "27.50"
+  }
+}
+```
+
+### Error Responses
+
+- `401 Unauthenticated`
+- `403 Forbidden`
+- `404 Not Found`
+- `422 Unprocessable Content`
+  - Status is not `preparing`.
+  - User wallet does not exist.
+  - Wallet has insufficient balance.
+  - A book does not have enough available copies.
+
+Possible error keys:
+
+- `status`
+- `wallet`
+- `items`
+
+Example status error:
+
+```json
+{
+  "message": "The given data was invalid.",
+  "errors": {
+    "status": [
+      "Only preparing orders can be sent."
+    ]
+  }
+}
+```
+
+### Business Logic / Notes
+
+- The order is locked and processed in a database transaction.
+- Only `preparing` orders can be sent.
+- The user's wallet is locked and must exist.
+- The wallet is decremented by `order.total_price`.
+- Each line item's quantity is decremented from the corresponding book's `available_copies`.
+- `approved_at` is set to the current time.
+- `due_date` is set to the current time plus `borrow_days`.
+- Status changes to `sent`.
+- If any check or update fails, the transaction is rolled back.
+
+## Mark an Order as Received
+
+### Endpoint Overview
+
+- **Method:** `PATCH`
+- **Full path:** `/api/admin/orders/{order}/receive`
+- **Purpose:** Mark a sent order as received.
+- **Success status:** `200 OK`
+
+### Access Permissions
+
+- **Role:** Admin
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`, `EnsureUserIsAdmin`
+- **Ownership:** Not applicable
+
+### Request Headers
+
+- `Authorization: Bearer <admin-token>`
+- `Accept: application/json`
+- `Content-Type` — Not required
+
+### URL Parameters
+
+**`order`**
+
+- Type: `integer`
+- Required: Yes
+- Source: Route model binding
+- Purpose: Existing order ID.
+
+### Query Parameters
+
+None.
+
+### Request Body
+
+None.
+
+### Successful Response
+
+- **Status:** `200 OK`
+
+```json
+{
+  "data": {
+    "id": 21,
+    "status": "received",
+    "total_price": "27.50"
+  }
+}
+```
+
+### Error Responses
+
+- `401 Unauthenticated`
+- `403 Forbidden`
+- `404 Not Found`
+- `422 Unprocessable Content`
+  - Status is not `sent`.
+
+Example:
+
+```json
+{
+  "message": "The given data was invalid.",
+  "errors": {
+    "status": [
+      "Only sent orders can be marked as received."
+    ]
+  }
+}
+```
+
+### Business Logic / Notes
+
+- The order must already be `sent`.
+- Status changes to `received`.
+- This action does not change wallet balance or available copies.
+
+## Return an Order
+
+### Endpoint Overview
+
+- **Method:** `PATCH`
+- **Full path:** `/api/admin/orders/{order}/return`
+- **Purpose:** Mark a received order as returned and restore available copies.
+- **Success status:** `200 OK`
+
+### Access Permissions
+
+- **Role:** Admin
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`, `EnsureUserIsAdmin`
+- **Ownership:** Not applicable
+
+### Request Headers
+
+- `Authorization: Bearer <admin-token>`
+- `Accept: application/json`
+- `Content-Type` — Not required
+
+### URL Parameters
+
+**`order`**
+
+- Type: `integer`
+- Required: Yes
+- Source: Route model binding
+- Purpose: Existing order ID.
+
+### Query Parameters
+
+None.
+
+### Request Body
+
+None.
+
+### Successful Response
+
+- **Status:** `200 OK`
+
+```json
+{
+  "data": {
+    "id": 21,
+    "status": "returned",
+    "total_price": "27.50"
+  }
+}
+```
+
+### Error Responses
+
+- `401 Unauthenticated`
+- `403 Forbidden`
+- `404 Not Found`
+- `422 Unprocessable Content`
+  - Status is not `received`.
+  - The order has no items.
+
+Example status error:
+
+```json
+{
+  "message": "The given data was invalid.",
+  "errors": {
+    "status": [
+      "Only received orders can be returned."
+    ]
+  }
+}
+```
+
+### Business Logic / Notes
+
+- The order must be `received`.
+- Each order item's quantity is incremented back into the matching book's `available_copies`.
+- `returned_at` is set to the current time.
+- Status changes to `returned`.
+- No wallet refund is implemented.
+
+---
+
+# Users and Wallets
+
+## List Users
+
+### Endpoint Overview
+
+- **Method:** `GET`
+- **Full path:** `/api/admin/users`
+- **Purpose:** List regular users and their wallet balances.
+- **Success status:** `200 OK`
+
+### Access Permissions
+
+- **Role:** Admin
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`, `EnsureUserIsAdmin`
+- **Ownership:** Global list
+
+### Request Headers
+
+- `Authorization: Bearer <admin-token>`
+- `Accept: application/json`
+
+### URL Parameters
+
+None.
+
+### Query Parameters
+
+**`page`**
+
+- Type: `integer`
+- Required: No
+- Default: `1`
+
+Fixed page size:
+
+- `per_page`: `10`
+
+### Request Body
+
+None.
+
+### Successful Response
+
+- **Status:** `200 OK`
+
+```json
+{
+  "data": [
+    {
+      "id": 7,
+      "name": "Jane Smith",
+      "username": "jane_smith",
+      "phone": "0991234567",
+      "address": "Damascus, Syria",
+      "balance": "125.50"
+    }
+  ],
+  "links": {
+    "first": "http://localhost/api/admin/users?page=1",
+    "last": "http://localhost/api/admin/users?page=1",
+    "prev": null,
+    "next": null
+  },
+  "meta": {
+    "current_page": 1,
+    "from": 1,
+    "last_page": 1,
+    "links": [],
+    "path": "http://localhost/api/admin/users",
+    "per_page": 10,
+    "to": 1,
+    "total": 1
+  }
+}
+```
+
+Each user field:
+
+- `id`: `integer`
+- `name`: `string`
+- `username`: `string`
+- `phone`: `string`
+- `address`: `string|null`
+- `balance`: decimal value or `null`
+
+### Error Responses
+
+- `401 Unauthenticated`
+- `403 Forbidden`
+
+### Business Logic / Notes
+
+- Only records whose role is `user` are included.
+- Admin users are excluded.
+- Users are sorted newest first.
+- The query loads each user's wallet.
+
+## Get a User
+
+### Endpoint Overview
+
+- **Method:** `GET`
+- **Full path:** `/api/admin/users/{user}`
+- **Purpose:** Return one user and their wallet balance.
+- **Success status:** `200 OK`
+
+### Access Permissions
+
+- **Role:** Admin
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`, `EnsureUserIsAdmin`
+- **Ownership:** Not applicable
+
+### Request Headers
+
+- `Authorization: Bearer <admin-token>`
+- `Accept: application/json`
+
+### URL Parameters
+
+**`user`**
+
+- Type: `integer`
+- Required: Yes
+- Source: Route model binding
+- Purpose: Existing user ID.
+
+### Query Parameters
+
+None.
+
+### Request Body
+
+None.
+
+### Successful Response
+
+- **Status:** `200 OK`
+
+The route returns `new UserResource`, which is wrapped under `data`.
+
+```json
+{
+  "data": {
+    "id": 7,
+    "name": "Jane Smith",
+    "username": "jane_smith",
+    "phone": "0991234567",
+    "address": "Damascus, Syria",
+    "balance": "125.50"
+  }
+}
+```
+
+Response fields are:
+
+- `data.id`: `integer`
+- `data.name`: `string`
+- `data.username`: `string`
+- `data.phone`: `string`
+- `data.address`: `string|null`
+- `data.balance`: decimal value or `null`
+
+### Error Responses
+
+- `401 Unauthenticated`
+- `403 Forbidden`
+- `404 Not Found`
+
+### Business Logic / Notes
+
+- The route loads the wallet relationship.
+- It is not restricted to regular users in the controller, despite the route being under the admin prefix.
+- It can route-bind an admin, in which case `balance` should be `null` because admins are not given wallets.
+
+## Add Funds to a User Wallet
+
+### Endpoint Overview
+
+- **Method:** `PATCH`
+- **Full path:** `/api/admin/users/{user}/wallet`
+- **Purpose:** Add a positive amount to a user's wallet balance.
+- **Success status:** `200 OK`
+
+### Access Permissions
+
+- **Role:** Admin
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`, `EnsureUserIsAdmin`
+- **Ownership:** Not applicable
+
+### Request Headers
+
+- `Authorization: Bearer <admin-token>`
+- `Accept: application/json`
+- `Content-Type: application/json`
+
+### URL Parameters
+
+**`user`**
+
+- Type: `integer`
+- Required: Yes
+- Source: Route model binding
+- Purpose: Existing user ID.
+
+### Query Parameters
+
+None.
+
+### Request Body
+
+**`amount`**
+
+- Type: `number`
+- Required: Yes
+- Rules: `required`, `numeric`, `gt:0`, maximum two decimal places, `max:99999999.99`
+- Purpose: Positive wallet credit.
+
+The application also rejects a final balance greater than `99,999,999.99`.
+
+### JSON Request Example
+
+```json
+{
+  "amount": 150.75
+}
+```
+
+### Successful Response
+
+- **Status:** `200 OK`
+
+```json
+{
+  "message": "Wallet funded successfully.",
+  "wallet": {
+    "id": 3,
+    "user_id": 7,
+    "balance": "276.25",
+    "created_at": "2026-12-06T00:00:00.000000Z",
+    "updated_at": "2026-12-06T02:00:00.000000Z"
+  }
+}
+```
+
+Response fields:
+
+- `message`: `string`
+- `wallet.id`: `integer`
+- `wallet.user_id`: `integer`
+- `wallet.balance`: decimal value
+- `wallet.created_at`: date-time string
+- `wallet.updated_at`: date-time string
+
+### Error Responses
+
+- `401 Unauthenticated`
+- `403 Forbidden`
+- `404 Not Found`
+  - The target user does not exist or does not have a wallet.
+- `422 Unprocessable Content`
+  - Missing amount.
+  - Amount is not numeric.
+  - Amount is zero or negative.
+  - Amount has more than two decimal places.
+  - Amount exceeds the allowed maximum.
+  - Final balance would exceed `99,999,999.99`.
+
+Example balance-limit error:
+
+```json
+{
+  "message": "The given data was invalid.",
+  "errors": {
+    "amount": [
+      "The wallet balance cannot exceed 99,999,999.99."
+    ]
+  }
+}
+```
+
+### Business Logic / Notes
+
+- The wallet is locked and updated inside a database transaction.
+- The amount is incremented only after the maximum-balance check passes.
+- No endpoint or wallet-service implementation refunds a wallet on cancellation or return.
+
+---
+
+# Shared Response Formats
+
+## Validation Error
+
+HTTP `422`.
 
 ```json
 {
   "message": "The given data was invalid.",
   "errors": {
     "field_name": [
-      "Rule-specific validation message."
+      "Validation message."
     ]
   }
 }
 ```
 
-The specific message text varies by rule and some configured messages are Arabic. Service-level order errors use the same validation-error mechanism. Book-copy conflicts are HTTP `409` with a `message` string. Missing route-bound models return `404`. Unexpected exceptions may return `500`; exact content depends on runtime/debug configuration.
+Nested item validation uses keys such as:
 
-## Implementation Issues
+- `items`
+- `items.0.book_id`
+- `items.0.quantity`
 
-These are observed implementation behaviors or inconsistencies, not changes made by this documentation task:
+## Authentication Error
 
-1. **Order creation does not reserve copies or charge the wallet.** It checks available copies and wallet balance, but does not decrement either value. Concurrent requests can therefore pass the same checks, and later orders can reuse copies or balance.
-2. **Order creation does not calculate the due date.** `due_date` is persisted as `null` even though `borrow_days` is stored. No endpoint changes order status or fills approval/return timestamps.
-3. **Book deletion is not a database deletion.** It zeros total and available copy counts only, leaves the record and image in place, and the book remains visible in the public listing. The endpoint nevertheless reports a delete operation and declares `204`; its constructed JSON message is not present in the actual 204 response body.
-4. **Order authorization differs by route.** The policy allows an owner or admin to view an order and allows admins in `viewUserOrders`, but `/api/orders/{order}` and `/api/users/{user}/orders` are additionally guarded by borrower-only middleware. Admins must use the `/api/admin/...` equivalents.
-5. **Auth errors use an inconsistent validation key.** Invalid user-login credentials are reported under `phone`, while the submitted field is named `login`; admin-login errors use `login`.
-6. **Decimal JSON primitive types are not pinned.** Prices are database `DECIMAL(10,2)` columns but the relevant models/resources do not cast them, so the exact JSON number-versus-string representation is database-driver-dependent.
-7. **Book update is a full-field update, not a partial update.** `PUT /api/admin/books/{book}` requires all text, author, copy-change, and price fields; only image is nullable/optional.
-8. **Image upload on the update route uses `PUT`.** The application does not document or implement an explicit method-override upload strategy; multipart file parsing for literal `PUT` depends on the client/runtime.
-9. **Some validation messages are Arabic.** Auth and several Form Request/custom-rule messages are Arabic despite English field names and other English responses. Frontends should not assume all API messages are English.
-10. **Unused imports refer to missing classes.** `StoreBookRequest` imports `App\Rules\TextInLanguage`, and `UserPolicy` imports `App\Models\BorrowingOrder`; neither class is present in the inspected application tree, and neither import is used by those files.
+HTTP `401`.
+
+```json
+{
+  "message": "Unauthenticated."
+}
+```
+
+## Admin Middleware Error
+
+HTTP `403`.
+
+```json
+{
+  "message": "Unauthorized. Admin access required."
+}
+```
+
+## Borrower Middleware Error
+
+HTTP `403`.
+
+```json
+{
+  "message": "Unauthorized. Borrower access required."
+}
+```
+
+## Policy Error
+
+HTTP `403`.
+
+```json
+{
+  "message": "This action is unauthorized."
+}
+```
+
+## Conflict Error
+
+HTTP `409`.
+
+```json
+{
+  "message": "Conflict description."
+}
+```
+
+## Not Found Error
+
+HTTP `404`.
+
+The exact JSON response is framework/database dependent.
+
+## Raw Paginator Shape
+
+Endpoints that return raw Laravel paginators use:
+
+- `current_page`: `integer`
+- `data`: `array`
+- `first_page_url`: `string|null`
+- `from`: `integer|null`
+- `last_page`: `integer`
+- `last_page_url`: `string|null`
+- `links`: `array`
+- `next_page_url`: `string|null`
+- `path`: `string`
+- `per_page`: `integer`
+- `prev_page_url`: `string|null`
+- `to`: `integer|null`
+- `total`: `integer`
+
+## Raw Order Shape
+
+When an order is returned directly or in a raw paginator:
+
+- `id`: `integer`
+- `user_id`: `integer`
+- `status`: `preparing`, `sent`, `received`, `returned`, or `canceled`
+- `total_price`: decimal value
+- `due_date`: date string or `null`
+- `borrow_days`: `integer`
+- `approved_at`: date-time string or `null`
+- `returned_at`: date-time string or `null`
+- `delivery_address`: `string`
+- `created_at`: date-time string
+- `updated_at`: date-time string
+- `user`: User object when loaded
+- `order_items`: array when loaded
+
+## Raw Order Item Shape
+
+- `id`: `integer`
+- `order_id`: `integer`
+- `book_id`: `integer`
+- `quantity`: `integer`
+- `item_price`: decimal value
+- `created_at`: date-time string
+- `updated_at`: date-time string
+- `book`: raw Book object when loaded
+
+## Raw User Shape
+
+- `id`: `integer`
+- `name`: `string`
+- `username`: `string`
+- `phone`: `string`
+- `role`: `user` or `admin`
+- `address`: `string|null`
+- `language`: `string`
+- `phone_verified_at`: date-time string or `null`
+- `created_at`: date-time string
+- `updated_at`: date-time string
+
+`password` and `remember_token` are hidden.
+
+---
+
+# Implementation Issues
+
+1. **Order cancellation has no financial or copy side effects.** A preparing order has not yet deducted wallet funds or available copies, so canceling it only changes status.
+2. **Receive does not validate copies or wallet state.** It only requires status `sent`.
+3. **Return does not refund the wallet or enforce return timing.** It restores available copies and sets `returned_at`, but it does not check `due_date`.
+4. **No end-user endpoint is implemented to mark an order as received.** The receive route is admin-only.
+5. **Public registration and login responses are raw User models.** `/api/me` and user-list/detail endpoints use `UserResource`, so their shapes differ.
+6. **Decimal fields are not universally cast.** Number-versus-string output is database-driver dependent.
+7. **Delete does not delete a book.** It leaves the row and image, zeroes the copy counters, and the record remains publicly visible.
+8. **The update copy count can increase available copies past `total_copies` consistency rules.** Negative changes cannot go below zero, but positive changes add equally to both counters.
+9. **Wallet maximum balance is duplicated.** Validation allows `99999999.99`, and the service independently rejects balances above `99999999.99`.
+10. **The wallet service amount parameter is `float`.** Extremely precise decimal input may be affected by floating-point or decimal serialization behavior.
+11. **Admin user detail is not restricted to regular users.** `/api/admin/users/{user}` can route-bind an admin even though the user list excludes admins.
+12. **Unused imports are present.** `StoreBookRequest` imports `TextInLanguage`, and `UserPolicy` imports a nonexistent `BorrowingOrder` model. They do not affect the inspected routes.

@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
-import '../../widgets/main/bottom_navigation_bar.dart';
+import '../../services/api_service.dart';
 import '../../theme/app_colors.dart';
+import '../../widgets/main/bottom_navigation_bar.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -44,20 +45,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     setState(() => _isLoggingOut = true);
 
+    final apiService = context.read<ApiService>();
+    String? errorMessage;
     try {
       await context.read<AuthProvider>().logout();
-    } catch (e) {
-      // The local session is cleared in AuthProvider's finally block.
-      // A server logout failure does not keep the user logged in.
+    } catch (error) {
+      errorMessage = apiService.getErrorMessage(error);
     }
-    
+
     if (!mounted) return;
 
     setState(() => _isLoggingOut = false);
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('You have been logged out successfully.'),
+      SnackBar(
+        content: Text(
+          errorMessage == null
+              ? 'You have been logged out successfully.'
+              : 'Logged out on this device. Server error: $errorMessage',
+        ),
         behavior: SnackBarBehavior.floating,
       ),
     );

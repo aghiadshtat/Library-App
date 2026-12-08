@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../models/book.dart';
-import '../../theme/app_colors.dart';
 import '../../services/api_service.dart';
+import '../../theme/app_colors.dart';
 
 class CheckoutScreen extends StatefulWidget {
   const CheckoutScreen({
@@ -21,7 +22,7 @@ class CheckoutScreen extends StatefulWidget {
 class _CheckoutScreenState extends State<CheckoutScreen> {
   int _borrowDays = 1;
   String _addressType = 'saved';
-
+  bool _saveAddress = false;
   final _addressController = TextEditingController();
 
   double get _total {
@@ -59,6 +60,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         deliveryAddress: _addressType == 'custom'
             ? _addressController.text.trim()
             : null,
+        saveAddress: _saveAddress,
       );
 
       if (!mounted) return;
@@ -68,12 +70,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       );
 
       debugPrint('Order response: $result');
-    } catch (e) {
+      Navigator.pop(context);
+    } catch (error) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Failed to create order: $e')));
+      ).showSnackBar(
+        SnackBar(content: Text(apiService.getErrorMessage(error))),
+      );
     }
   }
 
@@ -282,8 +287,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             title: const Text('Use my saved address'),
             subtitle: const Text('Use the address saved in your account.'),
             onChanged: (value) {
+              if (value == null) return;
               setState(() {
-                _addressType = value!;
+                _addressType = value;
+                _saveAddress = false;
               });
             },
           ),
@@ -296,8 +303,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             contentPadding: EdgeInsets.zero,
             title: const Text('Enter a custom address'),
             onChanged: (value) {
+              if (value == null) return;
               setState(() {
-                _addressType = value!;
+                _addressType = value;
               });
             },
           ),
@@ -313,6 +321,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 border: OutlineInputBorder(),
                 alignLabelWithHint: true,
               ),
+            ),
+            CheckboxListTile(
+              value: _saveAddress,
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              title: const Text('Save this address for next time'),
+              onChanged: (value) {
+                setState(() {
+                  _saveAddress = value ?? false;
+                });
+              },
             ),
           ],
         ],

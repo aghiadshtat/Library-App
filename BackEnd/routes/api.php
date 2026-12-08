@@ -2,6 +2,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\UserController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\EnsureUserIsBorrower;
 use Illuminate\Support\Facades\Route;
@@ -33,6 +34,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('/orders/{order}/send', [OrderController::class, 'send']);
         Route::patch('/orders/{order}/receive',[OrderController::class, 'receive']);
         Route::patch('/orders/{order}/return',[OrderController::class, 'returnOrder']);
+
+        Route::get('/users', [UserController::class, 'index']);
+        Route::get('/users/{user}', [UserController::class, 'show']);
+        Route::patch('/users/{user}/wallet', [UserController::class, 'addFunds']);
     });
 
     //User

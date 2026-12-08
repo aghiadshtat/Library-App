@@ -37,6 +37,37 @@ class ApiService {
   final Dio _dio;
   final SecureStorageService _secureStorage;
 
+  String getErrorMessage(Object error) {
+    if (error is DioException) {
+      final response = error.response?.data;
+      if (response is Map) {
+        final errors = response['errors'];
+        if (errors is Map) {
+          for (final value in errors.values) {
+            if (value is List && value.isNotEmpty) {
+              return value.first.toString();
+            }
+            if (value != null) {
+              return value.toString();
+            }
+          }
+        }
+
+        final message = response['message'] ?? response['error'];
+        if (message != null) {
+          return message.toString();
+        }
+      }
+
+      if (error.message != null && error.message!.isNotEmpty) {
+        return error.message!;
+      }
+      return 'Could not connect to the server.';
+    }
+
+    return error.toString();
+  }
+
   Future<AuthSession> login({
     required String login,
     required String password,
@@ -79,7 +110,34 @@ class ApiService {
   }
 
   Future<BorrowingOrdersPage> getMyOrders({required int page}) async {
-    final response = await _dio.get('/my-orders', queryParameters: {'page': page});
+    final response = await _dio.get(
+      '/my-orders',
+      queryParameters: {'page': page},
+    );
     return BorrowingOrdersPage.fromJson(response.data, page: page);
+  }
+
+  Future<Map<String, dynamic>> createOrder({
+    required List<Map<String, dynamic>> items,
+    required int borrowDays,
+    required String addressType,
+    String? deliveryAddress,
+    bool saveAddress = false,
+  }) async {
+    final data = <String, dynamic>{
+      'items': items,
+      'borrow_days': borrowDays,
+      'address_type': addressType,
+    };
+
+    // Send the address only when the user chooses a custom address.
+    if (addressType == 'custom') {
+      data['delivery_address'] = deliveryAddress?.trim();
+      data['save_address'] = saveAddress;
+    }
+
+    final response = await _dio.post('/orders', data: data);
+
+    return Map<String, dynamic>.from(response.data as Map);
   }
 }

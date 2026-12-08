@@ -13,7 +13,7 @@ class CategoryFilterBar extends StatelessWidget {
   });
 
   final List<BookCategory> categories;
-  final Set<String> selectedCategoryIds;
+  final Set<int> selectedCategoryIds;
   final VoidCallback onClear;
   final ValueChanged<BookCategory> onCategoryToggled;
 

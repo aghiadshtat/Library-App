@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/borrowing_order.dart';
 import '../../providers/orders_provider.dart';
-import '../../routing/routes.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/main/bottom_navigation_bar.dart';
 import '../../widgets/orders/order_card.dart';
@@ -76,20 +74,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: MainBottomNavigationBar(
-        selectedIndex: 1,
-        onDestinationSelected: (index) {
-          if (index == 0) {
-            context.go(AppRoutes.home);
-          } else if (index != 1) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('This page will be added in a later step.'),
-              ),
-            );
-          }
-        },
-      ),
+      bottomNavigationBar: const MainBottomNavigationBar(selectedIndex: 1),
     );
   }
 

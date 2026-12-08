@@ -6,21 +6,26 @@ class Book {
     required this.categoryId,
     required this.description,
     required this.rentalFee,
+    required this.totalCopies,
     required this.availableCopies,
   });
 
   final int id;
   final String title;
   final String author;
-  final String categoryId;
+  final int categoryId;
   final String description;
   final double rentalFee;
+  final int totalCopies;
   final int availableCopies;
 }
 
 class BookCategory {
-  const BookCategory({required this.id, required this.name});
+  const BookCategory({
+    required this.id,
+    required this.name,
+  });
 
-  final String id;
+  final int id;
   final String name;
 }

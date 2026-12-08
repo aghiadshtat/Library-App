@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:dio/dio.dart';
 
 import '../models/borrowing_order.dart';
 import '../services/api_service.dart';
@@ -37,7 +36,7 @@ class OrdersProvider extends ChangeNotifier {
       _appendPage(page);
       _status = OrdersStatus.loaded;
     } catch (error) {
-      _error = _errorMessage(error);
+      _error = _apiService.getErrorMessage(error);
       _status = OrdersStatus.error;
     }
     notifyListeners();
@@ -55,7 +54,7 @@ class OrdersProvider extends ChangeNotifier {
       final page = await _apiService.getMyOrders(page: _currentPage + 1);
       _appendPage(page);
     } catch (error) {
-      _error = _errorMessage(error);
+      _error = _apiService.getErrorMessage(error);
     }
     _isLoadingMore = false;
     notifyListeners();
@@ -71,15 +70,4 @@ class OrdersProvider extends ChangeNotifier {
     _lastPage = page.lastPage;
   }
 
-// if i can't call from the server there error in the server  
-  String _errorMessage(Object error) {
-    if (error is DioException) {
-      final response = error.response?.data;
-      if (response is Map && response['message'] != null) {
-        return response['message'].toString();
-      }
-      return error.message ?? 'Could not connect to the server.';
-    }
-    return error.toString();
-  }
 }

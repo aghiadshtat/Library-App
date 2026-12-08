@@ -16,7 +16,7 @@ class OrderCard extends StatelessWidget {
     final date = order.createdAt;
     final totalCopies = order.items.fold<int>(
       0,
-      (total, item) => total + item.quantity,
+      (total, item) => total + 1,
     );
     final summary = totalCopies == 1 && order.items.isNotEmpty
         ? (order.items.first.bookTitle ?? 'Book details unavailable')

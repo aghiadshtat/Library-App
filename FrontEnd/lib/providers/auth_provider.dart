@@ -54,11 +54,11 @@ class AuthProvider extends ChangeNotifier {
         _status = AuthStatus.idle;
         _isInitialized = true;
       } else {
-        _error = _errorMessage(error);
+        _error = _apiService.getErrorMessage(error);
         _status = AuthStatus.error;
       }
     } catch (error) {
-      _error = error.toString();
+      _error = _apiService.getErrorMessage(error);
       _status = AuthStatus.error;
     }
 
@@ -105,7 +105,7 @@ class AuthProvider extends ChangeNotifier {
       notifyListeners();
       return true;
     } catch (error) {
-      _error = _errorMessage(error);
+      _error = _apiService.getErrorMessage(error);
       _status = AuthStatus.error;
     }
 
@@ -124,17 +124,6 @@ class AuthProvider extends ChangeNotifier {
       _isInitialized = true;
       notifyListeners();
     }
-  }
-
-  String _errorMessage(Object error) {
-    if (error is DioException) {
-      final response = error.response?.data;
-      if (response is Map && response['message'] != null) {
-        return response['message'].toString();
-      }
-      return error.message ?? 'Could not connect to the server.';
-    }
-    return error.toString();
   }
 
   void clearError() {

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../models/book.dart';
-import '../../models/book.dart';
 import '../../theme/app_colors.dart';
 import 'book_card.dart';
 

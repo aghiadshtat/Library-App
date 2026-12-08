@@ -48,34 +48,39 @@ class AuthService
         ];
     }
 
-public function loginAdmin(array $data): array
-{
-    $user = User::where('phone', $data['login'])
-        ->orWhere('username', $data['login'])
-        ->first();
+    public function loginAdmin(array $data): array
+    {
+        $user = User::where('phone', $data['login'])
+            ->orWhere('username', $data['login'])
+            ->first();
 
-    if (
-        !$user ||
-        !Hash::check($data['password'], $user->password) ||
-        $user->role !== UserRole::Admin
-    ) {
-        throw ValidationException::withMessages([
-            'login' => ['بيانات تسجيل الدخول غير صحيحة.'],
-        ]);
+        if (
+            !$user ||
+            !Hash::check($data['password'], $user->password) ||
+            $user->role !== UserRole::Admin
+        ) {
+            throw ValidationException::withMessages([
+                'login' => ['بيانات تسجيل الدخول غير صحيحة.'],
+            ]);
+        }
+
+        $user->tokens()->delete();
+
+        $token = $user->createToken('library-app')->plainTextToken;
+
+        return [
+            'user' => $user,
+            'token' => $token,
+        ];
     }
-
-    $user->tokens()->delete();
-
-    $token = $user->createToken('library-app')->plainTextToken;
-
-    return [
-        'user' => $user,
-        'token' => $token,
-    ];
-}
 
     public function logout(User $user): void
     {
         $user->currentAccessToken()->delete();
+    }
+
+    public function me(User $user): User
+    {
+        return $user->load('wallet');
     }
 }

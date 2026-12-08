@@ -52,7 +52,7 @@ class User extends Authenticatable
 
     public function wallet():HasOne
     {
-        return $this->hasone(Wallet::class);
+        return $this->hasOne(Wallet::class);
     }
 
     public function orders():HasMany

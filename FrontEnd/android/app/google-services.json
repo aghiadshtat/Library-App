@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "33597068302",
+    "project_id": "library-project-de6a2",
+    "storage_bucket": "library-project-de6a2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:33597068302:android:7a368b46afae752e5e185f",
+        "android_client_info": {
+          "package_name": "com.example.my_lib"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBVLe3_QWmY91o2RKI7I7_JiuEz1unS8gA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

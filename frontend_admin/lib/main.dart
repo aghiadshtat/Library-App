@@ -1,0 +1,68 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:provider/provider.dart';
+
+import 'generated/l10n.dart';
+import 'providers/auth_provider.dart';
+import 'providers/locale_provider.dart';
+import 'routing/auth_gate.dart';
+import 'services/api_client.dart';
+import 'services/auth_service.dart';
+import 'services/secure_storage_service.dart';
+import 'theme/app_theme.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => LocaleProvider()),
+        ChangeNotifierProvider(
+          create: (_) {
+            final secureStorage = SecureStorageService();
+            final apiClient = ApiClient(secureStorage: secureStorage);
+            final authService = AuthService(apiClient);
+            final authProvider = AuthProvider(
+              authService: authService,
+              secureStorage: secureStorage,
+            );
+            unawaited(authProvider.restoreSession());
+            return authProvider;
+          },
+        ),
+      ],
+      child: const _AdminApplication(),
+    );
+  }
+}
+
+class _AdminApplication extends StatelessWidget {
+  const _AdminApplication();
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = context.watch<LocaleProvider>().locale;
+
+    return MaterialApp(
+      locale: locale,
+      onGenerateTitle: (context) => S.of(context).adminAppTitle,
+      theme: AppTheme.light,
+      localizationsDelegates: const [
+        S.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: S.delegate.supportedLocales,
+      home: const AuthGate(),
+    );
+  }
+}

@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Carbon;
 
 class OrderService
 {
@@ -228,6 +229,56 @@ class OrderService
 
             return $order->refresh()->load('orderItems.book');
         });
+    }
+
+    public function getUserOrders(User $user, array $filters)
+    {
+        return $user->orders()
+            ->with('orderItems.book')
+            ->when(
+                $filters['from'] ?? null,
+                fn ($query, $from) => $query->where(
+                    'created_at',
+                    '>=',
+                    Carbon::parse($from)->startOfDay()
+                )
+            )
+            ->when(
+                $filters['to'] ?? null,
+                fn ($query, $to) => $query->where(
+                    'created_at',
+                    '<=',
+                    Carbon::parse($to)->endOfDay()
+                )
+            )
+            ->latest()
+            ->paginate(30);
+    }
+    public function getAllOrders(array $filters)
+    {
+        return Order::query()
+            ->with([
+                'user',
+                'orderItems.book',
+            ])
+            ->when(
+                $filters['from'] ?? null,
+                fn ($query, $from) => $query->where(
+                    'approved_at',
+                    '>=',
+                    Carbon::parse($from)->startOfDay()
+                )
+            )
+            ->when(
+                $filters['to'] ?? null,
+                fn ($query, $to) => $query->where(
+                    'approved_at',
+                    '<=',
+                    Carbon::parse($to)->endOfDay()
+                )
+            )
+            ->latest()
+            ->paginate(30);
     }
 
 }

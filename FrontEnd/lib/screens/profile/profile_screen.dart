@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -32,9 +31,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.error,
-            ),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             child: const Text('Logout'),
           ),
         ],
@@ -75,20 +72,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     if (user == null) {
       return const Scaffold(
-        body: Center(
-          child: Text('User information is unavailable.'),
-        ),
+        body: Center(child: Text('User information is unavailable.')),
       );
     }
 
-    final displayName = user.name.isNotEmpty
-        ? user.name
-        : user.username;
+    final displayName = user.name.isNotEmpty ? user.name : user.username;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Profile'),
-      ),
+      appBar: AppBar(title: const Text('Profile')),
 
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -101,11 +92,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const CircleAvatar(
               radius: 48,
               backgroundColor: AppColors.cardBackground,
-              child: Icon(
-                Icons.person,
-                size: 52,
-                color: AppColors.primary,
-              ),
+              child: Icon(Icons.person, size: 52, color: AppColors.primary),
             ),
 
             const SizedBox(height: 16),
@@ -114,9 +101,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Text(
               displayName,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                  ),
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
             ),
 
             const SizedBox(height: 6),
@@ -138,9 +125,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               decoration: BoxDecoration(
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: AppColors.border,
-                ),
+                border: Border.all(color: AppColors.border),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -175,9 +160,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   _ProfileInfoTile(
                     icon: Icons.phone_outlined,
                     title: 'Phone Number',
-                    value: user.phone.isNotEmpty
-                        ? user.phone
-                        : 'Not available',
+                    value: user.phone.isNotEmpty ? user.phone : 'Not available',
+                  ),
+                  const Divider(height: 28),
+
+                  _ProfileInfoTile(
+                    icon: Icons.location_on,
+                    title: 'Address',
+                    value: user.address ?? 'not selected',
                   ),
                 ],
               ),
@@ -210,9 +200,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.error,
-                  side: const BorderSide(
-                    color: AppColors.error,
-                  ),
+                  side: const BorderSide(color: AppColors.error),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
@@ -225,9 +213,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       ),
 
-      bottomNavigationBar: const MainBottomNavigationBar(
-        selectedIndex: 3,
-      ),
+      bottomNavigationBar: const MainBottomNavigationBar(selectedIndex: 3),
     );
   }
 }
@@ -253,11 +239,7 @@ class _ProfileInfoTile extends StatelessWidget {
             color: AppColors.cardBackground,
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Icon(
-            icon,
-            color: AppColors.primary,
-            size: 22,
-          ),
+          child: Icon(icon, color: AppColors.primary, size: 22),
         ),
 
         const SizedBox(width: 14),

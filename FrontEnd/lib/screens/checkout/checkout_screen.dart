@@ -9,12 +9,13 @@ class CheckoutScreen extends StatefulWidget {
   const CheckoutScreen({
     required this.books,
     required this.quantities,
+    required this.onOrderCreated,
     super.key,
   });
 
   final List<Book> books;
   final Map<int, int> quantities;
-
+  final VoidCallback onOrderCreated;
   @override
   State<CheckoutScreen> createState() => _CheckoutScreenState();
 }
@@ -64,6 +65,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       );
 
       if (!mounted) return;
+      widget.onOrderCreated();
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Order created successfully!')),

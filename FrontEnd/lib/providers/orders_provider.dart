@@ -22,8 +22,13 @@ class OrdersProvider extends ChangeNotifier {
   bool get isLoadingMore => _isLoadingMore;
   bool get hasMore => _currentPage < _lastPage;
   List<BorrowingOrder> get orders => List.unmodifiable(_orders);
+  DateTime? _from;
+  DateTime? _to;
 
-  Future<void> loadOrders() async {
+  Future<void> loadOrders({DateTime? from, DateTime? to}) async {
+    _from = from;
+    _to = to;
+
     _status = OrdersStatus.loading;
     _error = null;
     _orders.clear();
@@ -32,13 +37,15 @@ class OrdersProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final page = await _apiService.getMyOrders(page: 1);
+      final page = await _apiService.getMyOrders(page: 1, from: _from, to: _to);
+
       _appendPage(page);
       _status = OrdersStatus.loaded;
     } catch (error) {
       _error = _apiService.getErrorMessage(error);
       _status = OrdersStatus.error;
     }
+
     notifyListeners();
   }
 
@@ -51,7 +58,11 @@ class OrdersProvider extends ChangeNotifier {
     _error = null;
     notifyListeners();
     try {
-      final page = await _apiService.getMyOrders(page: _currentPage + 1);
+      final page = await _apiService.getMyOrders(
+        page: _currentPage + 1,
+        from: _from,
+        to: _to,
+      );
       _appendPage(page);
     } catch (error) {
       _error = _apiService.getErrorMessage(error);
@@ -60,7 +71,7 @@ class OrdersProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-// this function what is added to the order when i call loadOrders or when i append page 
+  // this function what is added to the order when i call loadOrders or when i append page
   void _appendPage(BorrowingOrdersPage page) {
     final existingIds = _orders.map((order) => order.id).toSet();
     _orders.addAll(
@@ -69,5 +80,4 @@ class OrdersProvider extends ChangeNotifier {
     _currentPage = page.currentPage;
     _lastPage = page.lastPage;
   }
-
 }

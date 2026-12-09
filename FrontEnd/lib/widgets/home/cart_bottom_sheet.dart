@@ -171,7 +171,7 @@ class _CartBottomSheetState extends State<CartBottomSheet> {
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: cartBooks.isEmpty ? null : widget.onCheckout,
-                  child: const Text('Proceed to Checkout'),
+                  child: const Text('contuinue to checkout'),
                 ),
               ),
             ],

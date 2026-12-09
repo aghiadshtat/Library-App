@@ -23,7 +23,11 @@ class _OrdersScreenState extends State<OrdersScreen> {
   @override
   void initState() {
     super.initState();
-    context.read<OrdersProvider>().loadOrders();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<OrdersProvider>().loadOrders();
+    });
   }
 
   @override
@@ -57,21 +61,18 @@ class _OrdersScreenState extends State<OrdersScreen> {
             createdAt: _createdAt,
             returnedAt: _returnedAt,
             hasDates: hasDates,
-            onCreatedAtPressed: () =>
-                _pickDate(selectingCreatedAt: true),
-            onReturnedAtPressed: () =>
-                _pickDate(selectingCreatedAt: false),
-            onApply: _showBackendFilterNotice,
+            onCreatedAtPressed: () => _pickDate(selectingCreatedAt: true),
+            onReturnedAtPressed: () => _pickDate(selectingCreatedAt: false),
+            onApply: _applyDateFilter,
             onClear: () {
               setState(() {
                 _createdAt = null;
                 _returnedAt = null;
               });
+              context.read<OrdersProvider>().loadOrders();
             },
           ),
-          Expanded(
-            child: _buildOrdersList(ordersProvider, orders),
-          ),
+          Expanded(child: _buildOrdersList(ordersProvider, orders)),
         ],
       ),
       bottomNavigationBar: const MainBottomNavigationBar(selectedIndex: 1),
@@ -167,11 +168,19 @@ class _OrdersScreenState extends State<OrdersScreen> {
     );
   }
 
-  void _showBackendFilterNotice() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Backend date filtering is not connected yet.'),
-      ),
+  Future<void> _applyDateFilter() async {
+    if (_createdAt != null &&
+        _returnedAt != null &&
+        _createdAt!.isAfter(_returnedAt!)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('From date cannot be after To date.')),
+      );
+      return;
+    }
+
+    await context.read<OrdersProvider>().loadOrders(
+      from: _createdAt,
+      to: _returnedAt,
     );
   }
 

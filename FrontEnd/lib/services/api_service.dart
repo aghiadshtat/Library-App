@@ -109,11 +109,36 @@ class ApiService {
     await _dio.post('/logout');
   }
 
-  Future<BorrowingOrdersPage> getMyOrders({required int page}) async {
+  String _formatDate(DateTime date) {
+    final year = date.year.toString().padLeft(4, '0');
+    final month = date.month.toString().padLeft(2, '0');
+    final day = date.day.toString().padLeft(2, '0');
+
+    return '$year.$month.$day';
+  }
+
+  Future<BorrowingOrdersPage> getMyOrders({
+    required int page,
+    DateTime? from,
+    DateTime? to,
+  }) async {
+    final queryParameters = <String, dynamic>{'page': page};
+
+    if (from != null) {
+      queryParameters['from'] = _formatDate(from).split(' ').first.split('.').join('-');
+      print('from: ${queryParameters['from']}');
+    }
+
+    if (to != null) {
+      queryParameters['to'] = _formatDate(to).split(' ').first.split('.').join('-');
+      print('to: ${queryParameters['to']}');
+    }
+
     final response = await _dio.get(
       '/my-orders',
-      queryParameters: {'page': page},
+      queryParameters: queryParameters,
     );
+
     return BorrowingOrdersPage.fromJson(response.data, page: page);
   }
 

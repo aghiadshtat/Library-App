@@ -10,7 +10,7 @@ class BookService
 {
     public function getBooks()
     {
-        return Book::paginate(10);
+        return Book::paginate(30);
     }
     public function getBookById(int $id): Book
     {
@@ -28,7 +28,7 @@ class BookService
     {
         $this->addCopies($book, $data['copies_change']);
         unset($data['copies_change']);
-        
+
         if (isset($data['image'])) {
             $oldImage = $book->image_url;
             $data['image_url'] = $data['image']->store('books', 'public');

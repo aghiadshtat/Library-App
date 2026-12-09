@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\FilterAdminOrdersRequest;
+use App\Http\Requests\FilterMyOrdersRequest;
 use App\Models\Order;
 use App\Models\User;
 use App\Http\Requests\StoreOrderRequest;
@@ -16,14 +18,11 @@ class OrderController extends Controller
     ) {}
 
     // Get all borrowing orders (Admin only)
-    public function index()
+    public function index(FilterAdminOrdersRequest $request)
     {
-        return Order::with([
-            'user',
-            'orderItems.book',
-        ])
-            ->latest()
-            ->paginate(10);
+        return $this->orderService->getAllOrders(
+            $request->validated()
+        );
     }
 
     // Create a borrowing order (We will implement this later)
@@ -37,14 +36,12 @@ class OrderController extends Controller
         return new OrderResource($order);
     }
 
-    public function getMyOrders(Request $request)
+    public function getMyOrders(FilterMyOrdersRequest $request)
     {
-        $user = $request->user();
-
-        return $user->orders()
-            ->with('orderItems.book')
-            ->latest()
-            ->paginate(10);
+        return $this->orderService->getUserOrders(
+            $request->user(),
+            $request->validated()
+        );
     }
 
     // Get borrowing orders for a specific user
@@ -53,7 +50,7 @@ class OrderController extends Controller
         return $user->orders()
             ->with('orderItems.book')
             ->latest()
-            ->paginate(10);
+            ->paginate(30);
     }
 
     public function send(Order $order)

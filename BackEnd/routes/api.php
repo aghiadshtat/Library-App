@@ -8,6 +8,8 @@ use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\EnsureUserIsBorrower;
 use Illuminate\Support\Facades\Route;
 
+use App\Http\Controllers\CategoryController;
+
 Route::post('/register', [AuthController::class, 'register'])->name('register');
 Route::post('/login', [AuthController::class, 'login'])->name('login');
 Route::post('/admin', [AuthController::class, 'loginAdmin'])->name('admin');
@@ -22,7 +24,9 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::get('/books', [BookController::class, 'index']);
 Route::get('/books/{book}', [BookController::class, 'show']);
 
-
+Route::get('/categories', [CategoryController::class, 'getCategoriesWithBooks']);
+Route::get('/categories/search', [CategoryController::class, 'searchCategories']);
+Route::get('/categories/{category}/books', [CategoryController::class, 'getBooksByCategory']);
 Route::middleware('auth:sanctum')->group(function () {
     //Admin
     Route::middleware(EnsureUserIsAdmin::class)->prefix('admin')->group(function () {

@@ -109,6 +109,10 @@ class ApiService {
     await _dio.post('/logout');
   }
 
+  Future<void> registerDeviceToken(String token) async {
+    await _dio.post('/device-tokens', data: {'token': token,'platform': 'android'});
+  }
+
   String _formatDate(DateTime date) {
     final year = date.year.toString().padLeft(4, '0');
     final month = date.month.toString().padLeft(2, '0');
@@ -125,12 +129,16 @@ class ApiService {
     final queryParameters = <String, dynamic>{'page': page};
 
     if (from != null) {
-      queryParameters['from'] = _formatDate(from).split(' ').first.split('.').join('-');
+      queryParameters['from'] = _formatDate(
+        from,
+      ).split(' ').first.split('.').join('-');
       print('from: ${queryParameters['from']}');
     }
 
     if (to != null) {
-      queryParameters['to'] = _formatDate(to).split(' ').first.split('.').join('-');
+      queryParameters['to'] = _formatDate(
+        to,
+      ).split(' ').first.split('.').join('-');
       print('to: ${queryParameters['to']}');
     }
 

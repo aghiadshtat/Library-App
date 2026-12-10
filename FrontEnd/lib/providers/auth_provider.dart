@@ -5,17 +5,23 @@ import '../models/auth_user.dart';
 import '../services/api_service.dart';
 import '../services/secure_storage_service.dart';
 
+import '../services/notification_service.dart';
+
+
 enum AuthStatus { initializing, idle, loading, authenticated, error }
 
 class AuthProvider extends ChangeNotifier {
   AuthProvider({
     required ApiService apiService,
-    required SecureStorageService secureStorage, // this is initilize list 
+    required SecureStorageService secureStorage, 
+    required NotificationService notificationService,
   }) : _apiService = apiService,
-       _secureStorage = secureStorage;
+       _secureStorage = secureStorage,
+        _notificationService = notificationService;
 
   final ApiService _apiService;
   final SecureStorageService _secureStorage;
+  final NotificationService _notificationService;
 
   AuthStatus _status = AuthStatus.initializing;
   AuthUser? _user;
@@ -53,6 +59,7 @@ class AuthProvider extends ChangeNotifier {
         _error = null;
         _status = AuthStatus.idle;
         _isInitialized = true;
+        await _registerDevice();
       } else {
         _error = _apiService.getErrorMessage(error);
         _status = AuthStatus.error;
@@ -102,6 +109,7 @@ class AuthProvider extends ChangeNotifier {
       _user = session.user;
       _status = AuthStatus.authenticated;
       _isInitialized = true;
+      await _registerDevice();
       notifyListeners();
       return true;
     } catch (error) {
@@ -125,6 +133,20 @@ class AuthProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+Future<void> _registerDevice() async {
+  try {
+    final fcmToken = await _notificationService.initialize();
+
+    if (fcmToken == null) {
+      return;
+    }
+
+    await _apiService.registerDeviceToken(fcmToken);
+  } catch (error) {
+    debugPrint('Device registration failed: $error');
+  }
+}
 
   void clearError() {
     if (_error == null) {

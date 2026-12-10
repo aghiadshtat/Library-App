@@ -20,6 +20,10 @@ class BookCollectionResource extends JsonResource
             'image_url' => $this->image_url
                 ? Storage::disk('public')->url($this->image_url)
                 : null,
+            'categories' => CategoryResource::collection(
+                $this->whenLoaded('categories')
+            ),
         ];
     }
 }
+##update need to send each category with it's book

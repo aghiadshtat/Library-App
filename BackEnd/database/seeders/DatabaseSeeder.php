@@ -33,9 +33,9 @@ class DatabaseSeeder extends Seeder
             'role' => UserRole::User,
             'phone_verified_at' => now(),
             'password' => "123456789"
-        
+
             ]);
-        
+
 
 
         $books = [

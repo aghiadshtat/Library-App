@@ -7,6 +7,34 @@
   "adminAccessDenied": "This account does not have administrator access.",
   "sessionExpired": "Your session has expired. Sign in again to continue.",
   "adminDashboardComingSoon": "The admin dashboard will be built in the next step.",
+  "booksTitle": "Books Catalog",
+  "catalogManagement": "Catalog Management",
+  "booksSubtitle": "Browse the books in the library.",
+  "totalBooks": "Total books: {count}",
+  "@totalBooks": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "addEditBook": "Add / Edit Book",
+  "borrowRequests": "Borrow Requests",
+  "userActivityReport": "User Activity Report",
+  "usersAndWallets": "Users & Wallets",
+  "addNewBook": "Add New Book",
+  "rentPriceLabel": "Rental fee",
+  "outOfStock": "Out of Stock",
+  "loadingBooks": "Loading books...",
+  "booksLoadFailed": "Could not load books. Please try again.",
+  "emptyBooks": "There are no books to show.",
+  "previousPage": "Previous page",
+  "nextPage": "Next page",
+  "pageIndicator": "Page {current} of {last}",
+  "@pageIndicator": {
+    "placeholders": {
+      "current": {},
+      "last": {}
+    }
+  },
   "logoutButton": "Sign out",
   "welcomeAdmin": "Welcome, {name}",
   "@welcomeAdmin": {

@@ -34,10 +34,16 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m6(total) => "Estimated total: ${total}";
 
-  static String m7(name) => "Welcome, ${name}";
+  static String m7(current, last) => "Page ${current} of ${last}";
+
+  static String m8(count) => "Total books: ${count}";
+
+  static String m9(name) => "Welcome, ${name}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
+    "addEditBook": MessageLookupByLibrary.simpleMessage("Add / Edit Book"),
+    "addNewBook": MessageLookupByLibrary.simpleMessage("Add New Book"),
     "addToCart": MessageLookupByLibrary.simpleMessage("Add to cart"),
     "addToFavorites": MessageLookupByLibrary.simpleMessage("Add to favorites"),
     "adminAccessDenied": MessageLookupByLibrary.simpleMessage(
@@ -64,8 +70,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "bookCategory": m3,
     "bookRentalFee": m4,
     "bookUnavailable": MessageLookupByLibrary.simpleMessage("Unavailable"),
+    "booksLoadFailed": MessageLookupByLibrary.simpleMessage(
+      "Could not load books. Please try again.",
+    ),
+    "booksSubtitle": MessageLookupByLibrary.simpleMessage(
+      "Browse the books in the library.",
+    ),
+    "booksTitle": MessageLookupByLibrary.simpleMessage("Books Catalog"),
+    "borrowRequests": MessageLookupByLibrary.simpleMessage("Borrow Requests"),
     "cart": MessageLookupByLibrary.simpleMessage("Cart"),
     "cartEmpty": MessageLookupByLibrary.simpleMessage("Your cart is empty."),
+    "catalogManagement": MessageLookupByLibrary.simpleMessage(
+      "Catalog Management",
+    ),
     "categoryBooksAddedLater": m5,
     "categoryFiction": MessageLookupByLibrary.simpleMessage("Fiction"),
     "categoryHistory": MessageLookupByLibrary.simpleMessage("History"),
@@ -73,6 +90,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "categoryScience": MessageLookupByLibrary.simpleMessage("Science"),
     "confirmPassword": MessageLookupByLibrary.simpleMessage("Confirm password"),
     "createAccount": MessageLookupByLibrary.simpleMessage("Create account"),
+    "emptyBooks": MessageLookupByLibrary.simpleMessage(
+      "There are no books to show.",
+    ),
     "estimatedTotal": m6,
     "favorites": MessageLookupByLibrary.simpleMessage("Favorites"),
     "fullName": MessageLookupByLibrary.simpleMessage("Full name"),
@@ -81,6 +101,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "invalidCredentials": MessageLookupByLibrary.simpleMessage(
       "The phone number/username or password is incorrect.",
     ),
+    "loadingBooks": MessageLookupByLibrary.simpleMessage("Loading books..."),
     "loginButton": MessageLookupByLibrary.simpleMessage("Log in"),
     "loginFailed": MessageLookupByLibrary.simpleMessage(
       "Could not log in. Please try again.",
@@ -96,6 +117,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "networkError": MessageLookupByLibrary.simpleMessage(
       "Could not connect. Check your connection and server address.",
     ),
+    "nextPage": MessageLookupByLibrary.simpleMessage("Next page"),
     "noAccount": MessageLookupByLibrary.simpleMessage(
       "Don\'t have an account?",
     ),
@@ -111,9 +133,11 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "openCart": MessageLookupByLibrary.simpleMessage("Open cart"),
     "orders": MessageLookupByLibrary.simpleMessage("Orders"),
+    "outOfStock": MessageLookupByLibrary.simpleMessage("Out of Stock"),
     "pageAddedLater": MessageLookupByLibrary.simpleMessage(
       "This page will be added in a later step.",
     ),
+    "pageIndicator": m7,
     "password": MessageLookupByLibrary.simpleMessage("Password"),
     "passwordTooShort": MessageLookupByLibrary.simpleMessage(
       "Password must be at least 8 characters.",
@@ -125,6 +149,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Enter exactly 10 digits.",
     ),
     "phoneNumber": MessageLookupByLibrary.simpleMessage("Phone number"),
+    "previousPage": MessageLookupByLibrary.simpleMessage("Previous page"),
     "profile": MessageLookupByLibrary.simpleMessage("Profile"),
     "registerButton": MessageLookupByLibrary.simpleMessage("Create account"),
     "registerSubtitle": MessageLookupByLibrary.simpleMessage(
@@ -140,6 +165,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "removeFromFavorites": MessageLookupByLibrary.simpleMessage(
       "Remove from favorites",
     ),
+    "rentPriceLabel": MessageLookupByLibrary.simpleMessage("Rental fee"),
     "requiredField": MessageLookupByLibrary.simpleMessage(
       "This field is required.",
     ),
@@ -157,8 +183,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "timeoutError": MessageLookupByLibrary.simpleMessage(
       "The request timed out. Please try again.",
     ),
+    "totalBooks": m8,
     "unexpectedError": MessageLookupByLibrary.simpleMessage(
       "Something went wrong. Please try again.",
+    ),
+    "userActivityReport": MessageLookupByLibrary.simpleMessage(
+      "User Activity Report",
     ),
     "username": MessageLookupByLibrary.simpleMessage("Username"),
     "usernameHelp": MessageLookupByLibrary.simpleMessage(
@@ -167,8 +197,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "usernameInvalid": MessageLookupByLibrary.simpleMessage(
       "Use 3–30 lowercase English letters, numbers, or underscores.",
     ),
+    "usersAndWallets": MessageLookupByLibrary.simpleMessage("Users & Wallets"),
     "viewAll": MessageLookupByLibrary.simpleMessage("View all"),
     "walletBalance": MessageLookupByLibrary.simpleMessage("Wallet balance"),
-    "welcomeAdmin": m7,
+    "welcomeAdmin": m9,
   };
 }

@@ -1,0 +1,62 @@
+import 'package:flutter/material.dart';
+
+import '../generated/l10n.dart';
+import '../theme/app_colors.dart';
+
+class DashboardTopBar extends StatelessWidget {
+  const DashboardTopBar({
+    required this.searchController,
+    required this.onSearchChanged,
+    required this.onNotificationsPressed,
+    super.key,
+  });
+
+  final TextEditingController searchController;
+  final ValueChanged<String> onSearchChanged;
+  final VoidCallback onNotificationsPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final localizations = S.of(context);
+
+    return Container(
+      height: 76,
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        border: Border(bottom: BorderSide(color: AppColors.border)),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Row(
+        children: [
+          Expanded(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: TextField(
+                controller: searchController,
+                onChanged: onSearchChanged,
+                decoration: InputDecoration(
+                  hintText: localizations.searchBooks,
+                  prefixIcon: const Icon(Icons.search),
+                  filled: true,
+                  fillColor: AppColors.background,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          IconButton(
+            tooltip: localizations.notifications,
+            onPressed: onNotificationsPressed,
+            icon: const Icon(Icons.notifications_none_outlined),
+            color: AppColors.primaryDark,
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -7,6 +7,34 @@
   "adminAccessDenied": "هذا الحساب لا يملك صلاحية الوصول إلى لوحة الإدارة.",
   "sessionExpired": "انتهت صلاحية جلستك. سجّل الدخول مجدداً للمتابعة.",
   "adminDashboardComingSoon": "سيتم بناء لوحة الإدارة في الخطوة التالية.",
+  "booksTitle": "فهرس الكتب",
+  "catalogManagement": "إدارة الفهرس",
+  "booksSubtitle": "استعرض الكتب الموجودة في المكتبة.",
+  "totalBooks": "إجمالي الكتب: {count}",
+  "@totalBooks": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "addEditBook": "إضافة / تعديل كتاب",
+  "borrowRequests": "طلبات الاستعارة",
+  "userActivityReport": "تقارير نشاط المستخدمين",
+  "usersAndWallets": "إدارة المستخدمين والمحافظ",
+  "addNewBook": "إضافة كتاب جديد",
+  "rentPriceLabel": "رسوم الاستعارة",
+  "outOfStock": "نفدت الكمية",
+  "loadingBooks": "جارٍ تحميل الكتب...",
+  "booksLoadFailed": "تعذّر تحميل الكتب. حاول مرة أخرى.",
+  "emptyBooks": "لا توجد كتب لعرضها.",
+  "previousPage": "الصفحة السابقة",
+  "nextPage": "الصفحة التالية",
+  "pageIndicator": "الصفحة {current} من {last}",
+  "@pageIndicator": {
+    "placeholders": {
+      "current": {},
+      "last": {}
+    }
+  },
   "logoutButton": "تسجيل الخروج",
   "welcomeAdmin": "مرحباً، {name}",
   "@welcomeAdmin": {

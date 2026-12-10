@@ -1,7 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-
 import 'intl/messages_all.dart';
 
 // **************************************************************************
@@ -117,6 +116,161 @@ class S {
       name: 'adminDashboardComingSoon',
       desc: '',
       args: [],
+    );
+  }
+
+  /// `Books Catalog`
+  String get booksTitle {
+    return Intl.message(
+      'Books Catalog',
+      name: 'booksTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Catalog Management`
+  String get catalogManagement {
+    return Intl.message(
+      'Catalog Management',
+      name: 'catalogManagement',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Browse the books in the library.`
+  String get booksSubtitle {
+    return Intl.message(
+      'Browse the books in the library.',
+      name: 'booksSubtitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Total books: {count}`
+  String totalBooks(Object count) {
+    return Intl.message(
+      'Total books: $count',
+      name: 'totalBooks',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Add / Edit Book`
+  String get addEditBook {
+    return Intl.message(
+      'Add / Edit Book',
+      name: 'addEditBook',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Borrow Requests`
+  String get borrowRequests {
+    return Intl.message(
+      'Borrow Requests',
+      name: 'borrowRequests',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `User Activity Report`
+  String get userActivityReport {
+    return Intl.message(
+      'User Activity Report',
+      name: 'userActivityReport',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Users & Wallets`
+  String get usersAndWallets {
+    return Intl.message(
+      'Users & Wallets',
+      name: 'usersAndWallets',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add New Book`
+  String get addNewBook {
+    return Intl.message('Add New Book', name: 'addNewBook', desc: '', args: []);
+  }
+
+  /// `Rental fee`
+  String get rentPriceLabel {
+    return Intl.message(
+      'Rental fee',
+      name: 'rentPriceLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Out of Stock`
+  String get outOfStock {
+    return Intl.message('Out of Stock', name: 'outOfStock', desc: '', args: []);
+  }
+
+  /// `Loading books...`
+  String get loadingBooks {
+    return Intl.message(
+      'Loading books...',
+      name: 'loadingBooks',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not load books. Please try again.`
+  String get booksLoadFailed {
+    return Intl.message(
+      'Could not load books. Please try again.',
+      name: 'booksLoadFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `There are no books to show.`
+  String get emptyBooks {
+    return Intl.message(
+      'There are no books to show.',
+      name: 'emptyBooks',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Previous page`
+  String get previousPage {
+    return Intl.message(
+      'Previous page',
+      name: 'previousPage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Next page`
+  String get nextPage {
+    return Intl.message('Next page', name: 'nextPage', desc: '', args: []);
+  }
+
+  /// `Page {current} of {last}`
+  String pageIndicator(Object current, Object last) {
+    return Intl.message(
+      'Page $current of $last',
+      name: 'pageIndicator',
+      desc: '',
+      args: [current, last],
     );
   }
 

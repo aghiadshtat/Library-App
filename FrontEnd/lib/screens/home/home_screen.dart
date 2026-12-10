@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../models/auth_user.dart';
+import '../../services/api_service.dart';
 
 import '../../data/demo_home_data.dart';
 import '../../models/book.dart';
@@ -24,7 +28,8 @@ class _HomeScreenState extends State<HomeScreen> {
   final Set<int> _selectedCategories = {};
   final Set<int> _favoriteBookIds = {};
   final Map<int, int> _cart = {};
-  double _walletBalance = 100.0;
+  double? _walletBalance;
+  bool _isLoadingWallet = true;
 
   int get _cartItemCount =>
       _cart.values.fold(0, (total, quantity) => total + quantity);
@@ -39,8 +44,39 @@ class _HomeScreenState extends State<HomeScreen> {
     }).toList();
   }
 
+  Future<void> _loadWalletBalance() async {
+    try {
+      final apiService = context.read<ApiService>();
+      final AuthUser user = await apiService.getCurrentUser();
+      if (!mounted) return;
+
+      setState(() {
+        _walletBalance = user.balance;
+        _isLoadingWallet = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        _isLoadingWallet = false;
+      });
+
+      _showMessage(
+        'Could not load wallet balance: ${context.read<ApiService>().getErrorMessage(error)}',
+      );
+    }
+  }
+
   bool get _hasVisibleBooks =>
       demoHomeCategories.any((category) => _booksFor(category).isNotEmpty);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadWalletBalance();
+    });
+  }
 
   @override
   void dispose() {
@@ -73,7 +109,18 @@ class _HomeScreenState extends State<HomeScreen> {
               child: ListView(
                 padding: const EdgeInsets.only(bottom: 24),
                 children: [
-                  WalletCard(balance: _walletBalance),
+                  if (_isLoadingWallet)
+                    const Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Center(child: CircularProgressIndicator()),
+                    )
+                  else if (_walletBalance != null)
+                    WalletCard(balance: _walletBalance!)
+                  else
+                    const Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Text('Wallet balance is unavailable.'),
+                    ),
                   if (!_hasVisibleBooks)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(24, 48, 24, 0),
@@ -177,52 +224,58 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
-void _showCart() {
-  showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    builder: (sheetContext) => CartBottomSheet(
-      books: demoHomeBooks,
-      quantities: Map<int, int>.of(_cart),
 
-      onQuantityChanged: (bookId, quantity) {
-        setState(() {
-          if (quantity <= 0) {
-            _cart.remove(bookId);
-          } else {
-            _cart[bookId] = quantity;
-          }
-        });
-      },
-      onClearCart: () {
-        setState(() {
-          _cart.clear();
-        });
-      },
+  void _showCart() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) => CartBottomSheet(
+        books: demoHomeBooks,
+        quantities: Map<int, int>.of(_cart),
 
-      onCheckout: () {
-        final selectedBooks = demoHomeBooks
-            .where((book) => _cart.containsKey(book.id))
-            .toList();
+        onQuantityChanged: (bookId, quantity) {
+          setState(() {
+            if (quantity <= 0) {
+              _cart.remove(bookId);
+            } else {
+              _cart[bookId] = quantity;
+            }
+          });
+        },
+        onClearCart: () {
+          setState(() {
+            _cart.clear();
+          });
+        },
 
-        final selectedQuantities = Map<int, int>.of(_cart);
+onCheckout: () {
+  final selectedBooks = demoHomeBooks
+      .where((book) => _cart.containsKey(book.id))
+      .toList();
 
-        Navigator.pop(sheetContext);
+  final selectedQuantities = Map<int, int>.of(_cart);
 
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => CheckoutScreen(
-              books: selectedBooks,
-              quantities: selectedQuantities,
-            ),
-          ),
-        );
-      },
+  Navigator.pop(sheetContext);
+
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => CheckoutScreen(
+        books: selectedBooks,
+        quantities: selectedQuantities,
+        onOrderCreated: () {
+          setState(() {
+            _cart.clear();
+          });
+        },
+      ),
     ),
   );
-}
+},
+      ),
+    );
+  }
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)

@@ -8,10 +8,28 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 class BookService
 {
-    public function getBooks()
-    {
-        return Book::paginate(30);
+    public function getBooks(?string $search = null)
+{
+    $query = Book::query();
+
+    if ($search !== null && trim($search) !== '') {
+        $search = mb_strtolower(trim($search));
+
+        $query->where(function ($q) use ($search) {
+            $q->whereRaw(
+                'LOWER(title_en) LIKE ?',
+                ["%{$search}%"]
+            )->orWhereRaw(
+                'LOWER(title_ar) LIKE ?',
+                ["%{$search}%"]
+            );
+        });
+
+        return $query->orderBy('id')->get();
     }
+
+    return $query->orderBy('id')->paginate(30);
+}
     public function getBookById(int $id): Book
     {
         return Book::findOrFail($id);
@@ -36,6 +54,8 @@ class BookService
 }
     public function editBook(Book $book, array $data): Book
     {
+        $categoryIds = $data['category_ids'];
+        unset($data['category_ids']);
         $this->addCopies($book, $data['copies_change']);
         unset($data['copies_change']);
 
@@ -50,7 +70,8 @@ class BookService
         }
 
         $book->update($data);
-        return $book->refresh();
+        $book->categories()->sync($categoryIds);
+        return $book->refresh()->load('categories');
     }
 
     public function deleteBook(Book $book): Book

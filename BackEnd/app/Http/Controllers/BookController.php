@@ -17,23 +17,19 @@ class BookController extends Controller
         private BookService $bookService
     ) {}
 
-    // public function index()
-    // {
-    //     $books = $this->bookService->getBooks();
-
-    //     return  BookCollectionResource::collection($books);
-    // }
-
     public function index(Request $request)
 {
-    $categoryId = $request->query('category_id');
+    $validated = $request->validate([
+        'search' => ['sometimes', 'string', 'max:255'],
+    ]);
 
-    $books = $this->bookService->getBooks(
-        $categoryId ? (int) $categoryId : null
-    );
+    $search = $validated['search'] ?? null;
+
+    $books = $this->bookService->getBooks($search);
 
     return BookCollectionResource::collection($books);
 }
+
 
     // public function show(Book $book): JsonResponse
     // {

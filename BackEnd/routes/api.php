@@ -24,8 +24,9 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::get('/books', [BookController::class, 'index']);
 Route::get('/books/{book}', [BookController::class, 'show']);
 
-Route::get('/categories', [CategoryController::class, 'index']);
-
+Route::get('/categories', [CategoryController::class, 'getCategoriesWithBooks']);
+Route::get('/categories/search', [CategoryController::class, 'searchCategories']);
+Route::get('/categories/{category}/books', [CategoryController::class, 'getBooksByCategory']);
 Route::middleware('auth:sanctum')->group(function () {
     //Admin
     Route::middleware(EnsureUserIsAdmin::class)->prefix('admin')->group(function () {

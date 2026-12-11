@@ -88,6 +88,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "categoryHistory": MessageLookupByLibrary.simpleMessage("History"),
     "categoryLiterature": MessageLookupByLibrary.simpleMessage("Literature"),
     "categoryScience": MessageLookupByLibrary.simpleMessage("Science"),
+    "clearSearch": MessageLookupByLibrary.simpleMessage("Clear search"),
     "confirmPassword": MessageLookupByLibrary.simpleMessage("Confirm password"),
     "createAccount": MessageLookupByLibrary.simpleMessage("Create account"),
     "emptyBooks": MessageLookupByLibrary.simpleMessage(

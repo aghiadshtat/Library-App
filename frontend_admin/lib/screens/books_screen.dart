@@ -10,13 +10,11 @@ import '../widgets/admin_book_card.dart';
 
 class BooksCatalogScreen extends StatefulWidget {
   const BooksCatalogScreen({
-    required this.searchQuery,
     required this.onAddBook,
     required this.onEditBook,
     super.key,
   });
 
-  final String searchQuery;
   final VoidCallback onAddBook;
   final ValueChanged<Book> onEditBook;
 
@@ -43,16 +41,16 @@ class _BooksCatalogScreenState extends State<BooksCatalogScreen> {
       builder: (context, provider, _) {
         //هي مشان اذا صار وراح من قاعدة البيانات كتب فرح يصير عدد الباجينيت اقل فلهيك بدنا نعالج المشكلة (مو ضرورية بس صارت معي)
         if (!provider.isLoading &&
-        provider.lastPage > 0 &&
-        provider.currentPage > provider.lastPage) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          provider.loadPage(provider.lastPage);
+            provider.lastPage > 0 &&
+            provider.currentPage > provider.lastPage) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              provider.loadPage(provider.lastPage);
+            }
+          });
         }
-      });
-    }
 
-        final filteredBooks = _filterBooks(provider.books, widget.searchQuery);
+        final books = provider.books;
 
         return LayoutBuilder(
           builder: (context, constraints) {
@@ -78,7 +76,7 @@ class _BooksCatalogScreenState extends State<BooksCatalogScreen> {
                   //pagination عرض شريط التقدم أثناء تحميل الكتب عند الانتقال عبر 
                   if (provider.isLoading && provider.books.isNotEmpty)
                     const LinearProgressIndicator(),
-
+                  
                   // loading حالة تحميل الكتب أو حالة عدم وجود كتب محملة مسبقاً  
                   if ((provider.isLoading ||
                           provider.status == BooksStatus.idle) &&
@@ -96,14 +94,13 @@ class _BooksCatalogScreenState extends State<BooksCatalogScreen> {
                         onRetry: provider.retry,
                       ),
                     )
-                  // لحد الان هي مخطط حذفها لان الاتصال مع الباك
-                  else if (filteredBooks.isEmpty)
+                  else if (books.isEmpty)
                     Expanded(
                       child: Center(
                         child: Text(
-                          provider.books.isEmpty
-                              ? localizations.emptyBooks
-                              : localizations.noBooksMatchSearch,
+                          provider.isSearchActive
+                              ? localizations.noBooksMatchSearch
+                              : localizations.emptyBooks,
                         ),
                       ),
                     )
@@ -111,7 +108,7 @@ class _BooksCatalogScreenState extends State<BooksCatalogScreen> {
                   else
                     Expanded(
                       child: GridView.builder(
-                        itemCount: filteredBooks.length,
+                        itemCount: books.length,
                         gridDelegate:
                             const SliverGridDelegateWithMaxCrossAxisExtent(
                               maxCrossAxisExtent: 320,
@@ -120,7 +117,7 @@ class _BooksCatalogScreenState extends State<BooksCatalogScreen> {
                               mainAxisSpacing: 20,
                             ),
                         itemBuilder: (context, index) {
-                          final book = filteredBooks[index];
+                          final book = books[index];
                           return AdminBookCard(
                             book: book,
                             onTap: () => widget.onEditBook(book),
@@ -138,19 +135,6 @@ class _BooksCatalogScreenState extends State<BooksCatalogScreen> {
         );
       },
     );
-  }
-
-  List<Book> _filterBooks(List<Book> books, String searchQuery) {
-    final query = searchQuery.trim().toLowerCase();
-    if (query.isEmpty) {
-      return books;
-    }
-
-    return books.where((book) {
-      return book.titleEn.toLowerCase().contains(query) ||
-          book.titleAr.toLowerCase().contains(query) ||
-          book.author.toLowerCase().contains(query);
-    }).toList();
   }
 
   String _errorMessage(S localizations, AppException error) {

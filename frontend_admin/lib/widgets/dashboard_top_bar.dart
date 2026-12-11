@@ -37,6 +37,25 @@ class DashboardTopBar extends StatelessWidget {
                 decoration: InputDecoration(
                   hintText: localizations.searchBooks,
                   prefixIcon: const Icon(Icons.search),
+                  suffixIcon: ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: searchController,
+                    builder: (context, value, _) {
+                      if (value.text.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
+                      return IconButton(
+                        tooltip: localizations.clearSearch,
+                        onPressed: () {
+                          searchController.clear();
+                          onSearchChanged('');
+                        },
+                        icon: const Icon(
+                          Icons.close,
+                          color: AppColors.primaryDark,
+                        ),
+                      );
+                    },
+                  ),
                   filled: true,
                   fillColor: AppColors.background,
                   contentPadding: const EdgeInsets.symmetric(vertical: 12),

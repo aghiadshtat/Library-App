@@ -138,7 +138,7 @@ class _BookCover extends StatelessWidget {
     return Image.network(
       image,
       fit: BoxFit.cover,
-      semanticLabel: title,
+      semanticLabel: title,// هي مالها داعي مشان الاعمى يسمع اسم الكتاب 
       errorBuilder: (_, _, _) => const ColoredBox(
         color: AppColors.cardBackground,
         child: Center(

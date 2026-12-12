@@ -22,7 +22,7 @@ class DashboardTopBar extends StatelessWidget {
     return Container(
       height: 76,
       decoration: const BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.cardBackground,
         border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -37,6 +37,25 @@ class DashboardTopBar extends StatelessWidget {
                 decoration: InputDecoration(
                   hintText: localizations.searchBooks,
                   prefixIcon: const Icon(Icons.search),
+                  suffixIcon: ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: searchController,
+                    builder: (context, value, _) {
+                      if (value.text.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
+                      return IconButton(
+                        tooltip: localizations.clearSearch,
+                        onPressed: () {
+                          searchController.clear();
+                          onSearchChanged('');
+                        },
+                        icon: const Icon(
+                          Icons.close,
+                          color: AppColors.primaryDark,
+                        ),
+                      );
+                    },
+                  ),
                   filled: true,
                   fillColor: AppColors.background,
                   contentPadding: const EdgeInsets.symmetric(vertical: 12),

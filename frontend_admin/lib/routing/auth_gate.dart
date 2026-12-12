@@ -18,6 +18,7 @@ class AuthGate extends StatelessWidget {
         if (authProvider.status == AuthStatus.initializing) {
           return const _SessionLoadingScreen();
         }
+        // إذا كان المستخدم قد تم تسجيل دخوله، يتم عرض شاشة لوحة القيادة
         if (authProvider.isAuthenticated) {
           return const DashboardShell();
         }

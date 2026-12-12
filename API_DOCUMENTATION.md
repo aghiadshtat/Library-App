@@ -21,6 +21,10 @@ This document describes every route currently registered in `BackEnd/routes/api.
   - [Create a Book](#create-a-book)
   - [Update a Book](#update-a-book)
   - [Delete a Book](#delete-a-book)
+- [Categories](#categories)
+  - [List Categories with Books](#list-categories-with-books)
+  - [Search Categories](#search-categories)
+  - [List Books in a Category](#list-books-in-a-category)
 - [Orders](#orders)
   - [Create an Order](#create-an-order)
   - [List My Orders](#list-my-orders)
@@ -585,7 +589,16 @@ None.
 - Purpose: Selects the paginator page.
 - Validation: No explicit Form Request validation.
 
-No search, category, sorting, or `per_page` parameter is implemented.
+**`search`**
+
+- Type: `string`
+- Required: No
+- Maximum length: `255`
+- Rules: `sometimes`, `string`, `max:255`
+- Purpose: Search titles by English or Arabic text.
+- Behavior: When a non-empty search is supplied, the endpoint returns an unpaginated ordered array instead of the standard paginator.
+
+No category filtering, sorting, or `per_page` parameter is implemented.
 
 ### Request Body
 
@@ -657,8 +670,8 @@ Pagination fields:
 
 ### Business Logic / Notes
 
-- The query is `Book::paginate(10)`.
-- There is no explicit ordering or filtering.
+- The default query is `Book::paginate(30)` and is ordered by ascending `id`.
+- A non-empty `search` query returns `Book::get()` results as an ordered array; it bypasses pagination.
 - The response does not contain descriptions or copy counts.
 
 ## Get a Book
@@ -743,7 +756,7 @@ Response fields:
 ### Business Logic / Notes
 
 - `image_url` is converted from the stored disk path to a public URL.
-- The resource does not expose categories because no category implementation exists.
+- The detailed book response includes `categories` when loaded.
 
 ## Create a Book
 
@@ -840,6 +853,20 @@ None.
 - Rules: `required`, `numeric`, `min:0`
 - Purpose: Price per borrowed quantity.
 
+**`category_ids`**
+
+- Type: `array`
+- Required: Yes
+- Rules: `required`, `array`, `min:1`, `max:3`
+- Purpose: Categories assigned to the book.
+
+**`category_ids.*`**
+
+- Type: `integer`
+- Required: Yes
+- Rules: `required`, `integer`, `distinct`, `exists:categories,id`
+- Purpose: One existing category ID.
+
 ### JSON Request Example
 
 Use this form when not uploading an image.
@@ -852,7 +879,8 @@ Use this form when not uploading an image.
   "description_ar": "هذا وصف تجريبي باللغة العربية.",
   "author": "Alex Author",
   "total_copies": 5,
-  "rent_price": 12.5
+  "rent_price": 12.5,
+  "category_ids": [1, 2]
 }
 ```
 
@@ -1001,6 +1029,19 @@ All text, author, copy-change, and price fields are required.
 - Required: Yes
 - Rules: `required`, `numeric`, `min:0`
 
+**`category_ids`**
+
+- Type: `array`
+- Required: Yes
+- Rules: `required`, `array`, `min:1`, `max:3`
+- Purpose: Replaces the book's complete category assignment.
+
+**`category_ids.*`**
+
+- Type: `integer`
+- Required: Yes
+- Rules: `required`, `integer`, `distinct`, `exists:categories,id`
+
 **`image`**
 
 - Type: `file`
@@ -1019,7 +1060,8 @@ All text, author, copy-change, and price fields are required.
   "description_en": "An updated English description.",
   "description_ar": "هذا وصف محدث باللغة العربية.",
   "copies_change": 2,
-  "rent_price": 14
+  "rent_price": 14,
+  "category_ids": [1, 3]
 }
 ```
 
@@ -1125,6 +1167,284 @@ The controller's `"message": "Book deleted successfully."` is not returned as a 
 - This endpoint does not delete the database record or image.
 - It subtracts `total_copies` from both copy counters, leaving both at zero.
 - The book remains in list and detail responses.
+
+---
+
+# Categories
+
+## List Categories with Books
+
+### Endpoint Overview
+
+- **Method:** `GET`
+- **Full path:** `/api/categories`
+- **Purpose:** Return every category with a limited list of books assigned to it.
+- **Success status:** `200 OK`
+
+### Access Permissions
+
+- **Role:** Public/Guest
+- **Authentication:** Not required
+- **Middleware:** None
+- **Ownership:** Not applicable
+
+### Request Headers
+
+- `Accept: application/json`
+- `Authorization` — Not required
+
+### URL Parameters
+
+None.
+
+### Query Parameters
+
+**`books_per_category`**
+
+- Type: `integer`
+- Required: No
+- Default: `10`
+- Minimum: `1`
+- Maximum: `30`
+- Rules: `sometimes`, `integer`, `min:1`, `max:30`
+- Purpose: Maximum number of books returned inside each category.
+
+### Request Body
+
+None.
+
+### Successful Response
+
+- **Status:** `200 OK`
+
+```json
+{
+  "categories": [
+    {
+      "id": 1,
+      "name_ar": "برمجة",
+      "name_en": "Programming",
+      "books": [
+        {
+          "id": 1,
+          "title_ar": "كتاب تجريبي",
+          "title_en": "A Sample Book",
+          "author": "Alex Author",
+          "rent_price": "12.50",
+          "image_url": "http://localhost/storage/books/sample.jpg"
+        }
+      ]
+    }
+  ]
+}
+```
+
+Each category field:
+
+- `id`: `integer`
+- `name_ar`: `string`
+- `name_en`: `string`
+- `books`: array of collection-book resources
+
+Each collection book field:
+
+- `id`: `integer`
+- `title_ar`: `string`
+- `title_en`: `string`
+- `author`: `string`
+- `rent_price`: decimal value
+- `image_url`: `string|null`
+
+### Error Responses
+
+- `422 Unprocessable Content`
+  - `books_per_category` is not an integer or is outside `1..30`.
+- `500 Internal Server Error`
+  - Unexpected database or server failure.
+
+### Business Logic / Notes
+
+- Categories are ordered by ascending `id`.
+- Books in each category are ordered by ascending book `id`.
+- The limit applies independently to every category.
+
+## Search Categories
+
+### Endpoint Overview
+
+- **Method:** `GET`
+- **Full path:** `/api/categories/search`
+- **Purpose:** Search categories by English or Arabic name and return matching categories with their books.
+- **Success status:** `200 OK`
+
+### Access Permissions
+
+- **Role:** Public/Guest
+- **Authentication:** Not required
+- **Middleware:** None
+- **Ownership:** Not applicable
+
+### Request Headers
+
+- `Accept: application/json`
+- `Authorization` — Not required
+
+### URL Parameters
+
+None.
+
+### Query Parameters
+
+**`search`**
+
+- Type: `string`
+- Required: Yes
+- Maximum length: `255`
+- Rules: `required`, `string`, `max:255`
+- Purpose: Case-insensitive English name match or Arabic name substring match.
+
+**`books_per_category`**
+
+- Type: `integer`
+- Required: No
+- Default: `10`
+- Minimum: `1`
+- Maximum: `30`
+- Rules: `sometimes`, `integer`, `min:1`, `max:30`
+
+### Request Body
+
+None.
+
+### Successful Response
+
+- **Status:** `200 OK`
+
+The payload shape matches [List Categories with Books](#list-categories-with-books):
+
+```json
+{
+  "categories": [
+    {
+      "id": 1,
+      "name_ar": "برمجة",
+      "name_en": "Programming",
+      "books": []
+    }
+  ]
+}
+```
+
+An empty match set returns `{"categories":[]}`.
+
+### Error Responses
+
+- `422 Unprocessable Content`
+  - `search` is missing or longer than 255 characters.
+  - `books_per_category` is invalid or outside `1..30`.
+
+### Business Logic / Notes
+
+- Leading and trailing whitespace is trimmed from `search`.
+- English matching is case-insensitive.
+- Arabic matching uses the submitted text as a substring.
+- Matching categories are ordered by ascending `id`.
+- Books inside each category are ordered by ascending book `id`.
+
+## List Books in a Category
+
+### Endpoint Overview
+
+- **Method:** `GET`
+- **Full path:** `/api/categories/{category}/books`
+- **Purpose:** Return a paginated list of books assigned to one category.
+- **Success status:** `200 OK`
+
+### Access Permissions
+
+- **Role:** Public/Guest
+- **Authentication:** Not required
+- **Middleware:** None
+- **Ownership:** Not applicable
+
+### Request Headers
+
+- `Accept: application/json`
+- `Authorization` — Not required
+
+### URL Parameters
+
+**`category`**
+
+- Type: `integer`
+- Required: Yes
+- Source: Route model binding
+- Purpose: Existing category ID.
+
+### Query Parameters
+
+**`per_page`**
+
+- Type: `integer`
+- Required: No
+- Default: `10`
+- Minimum: `1`
+- Maximum: `50`
+- Rules: `sometimes`, `integer`, `min:1`, `max:50`
+
+### Request Body
+
+None.
+
+### Successful Response
+
+- **Status:** `200 OK`
+
+The response is a paginated `BookCollectionResource`.
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "title_ar": "كتاب تجريبي",
+      "title_en": "A Sample Book",
+      "author": "Alex Author",
+      "rent_price": "12.50",
+      "image_url": "http://localhost/storage/books/sample.jpg"
+    }
+  ],
+  "links": {
+    "first": "http://localhost/api/categories/1/books?page=1",
+    "last": "http://localhost/api/categories/1/books?page=1",
+    "prev": null,
+    "next": null
+  },
+  "meta": {
+    "current_page": 1,
+    "from": 1,
+    "last_page": 1,
+    "links": [],
+    "path": "http://localhost/api/categories/1/books",
+    "per_page": 10,
+    "to": 1,
+    "total": 1
+  }
+}
+```
+
+### Error Responses
+
+- `404 Not Found`
+  - No category matches `{category}`.
+- `422 Unprocessable Content`
+  - `per_page` is not an integer or is outside `1..50`.
+
+### Business Logic / Notes
+
+- Books are ordered by ascending book `id`.
+- Pagination uses `per_page` as the number of items per page.
+- Each item uses `BookCollectionResource`.
 
 ---
 
@@ -2438,6 +2758,15 @@ Endpoints that return raw Laravel paginators use:
 - `prev_page_url`: `string|null`
 - `to`: `integer|null`
 - `total`: `integer`
+
+## Category Shape
+
+Category resources use:
+
+- `id`: `integer`
+- `name_ar`: `string`
+- `name_en`: `string`
+- `books`: array when the category resource includes a loaded `books` relation
 
 ## Raw Order Shape
 

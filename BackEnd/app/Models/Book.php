@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 class Book extends Model
 {
 
@@ -25,4 +26,10 @@ class Book extends Model
     {
         return $this->hasMany(OrderItem::class);
     }
+
+    #Added by Rabie
+    public function categories(): BelongsToMany
+{
+    return $this->belongsToMany(Category::class);
+}
 }

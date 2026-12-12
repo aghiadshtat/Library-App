@@ -1,0 +1,181 @@
+{
+  "@@locale": "ar",
+  "appTitle": "مكتبة الكتب",
+  "adminAppTitle": "إدارة المكتبة",
+  "adminLoginTitle": "تسجيل دخول المسؤول",
+  "adminLoginSubtitle": "سجّل الدخول لإدارة لوحة المكتبة.",
+  "adminAccessDenied": "هذا الحساب لا يملك صلاحية الوصول إلى لوحة الإدارة.",
+  "sessionExpired": "انتهت صلاحية جلستك. سجّل الدخول مجدداً للمتابعة.",
+  "adminDashboardComingSoon": "سيتم بناء لوحة الإدارة في الخطوة التالية.",
+  "booksTitle": "فهرس الكتب",
+  "catalogManagement": "إدارة الفهرس",
+  "booksSubtitle": "استعرض الكتب الموجودة في المكتبة.",
+  "totalBooks": "إجمالي الكتب: {count}",
+  "@totalBooks": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "addEditBook": "إضافة / تعديل كتاب",
+  "borrowRequests": "طلبات الاستعارة",
+  "userActivityReport": "تقارير نشاط المستخدمين",
+  "usersAndWallets": "إدارة المستخدمين والمحافظ",
+  "addNewBook": "إضافة كتاب جديد",
+  "bookTitleEn": "عنوان الكتاب بالإنجليزية",
+  "bookTitleAr": "عنوان الكتاب بالعربية",
+  "bookAuthorName": "اسم المؤلف",
+  "bookAuthorNameEnglish": "اسم المؤلف (بالإنجليزية)",
+  "bookDescriptionEn": "وصف الكتاب بالإنجليزية",
+  "bookDescriptionAr": "وصف الكتاب بالعربية",
+  "totalCopiesLabel": "عدد النسخ",
+  "rentPriceLabel": "رسوم الاستعارة",
+  "rentPricePerDayLabel": "رسوم الاستعارة (لكل يوم)",
+  "bookCategoryLabel": "تصنيف الكتاب",
+  "categoryEnglish": "التصنيف (بالإنجليزية)",
+  "categoryArabic": "التصنيف (بالعربية)",
+  "selectCategory": "اختر تصنيفاً",
+  "bookCategoriesHint": "اختر تصنيفاً واحداً، وسيُستخدم للتسميتين العربية والإنجليزية.",
+  "noCategoriesAvailable": "لا توجد تصنيفات متاحة.",
+  "searchCategories": "ابحث عن تصنيف",
+  "noMatchingCategories": "لا توجد تصنيفات مطابقة.",
+  "categoriesLoadFailed": "تعذّر تحميل التصنيفات.",
+  "selectBookCategory": "اختر تصنيفاً واحداً.",
+  "invalidCopies": "أدخل عدداً صحيحاً أكبر من صفر.",
+  "invalidRentPrice": "أدخل رسوماً صحيحة غير سالبة.",
+  "coverImageOptional": "صورة الغلاف (اختيارية)",
+  "coverImageTitle": "صورة غلاف الكتاب",
+  "coverImageUploadHint": "اختر صورة للغلاف من جهازك",
+  "chooseCoverImage": "اختيار صورة الغلاف",
+  "removeCoverImage": "إزالة صورة الغلاف",
+  "increaseCopies": "زيادة عدد النسخ",
+  "decreaseCopies": "إنقاص عدد النسخ",
+  "imageTooLarge": "يجب ألا يتجاوز حجم الصورة 2 ميغابايت.",
+  "imageReadFailed": "تعذّرت قراءة الصورة المحددة.",
+  "createBook": "حفظ الكتاب",
+  "creatingBook": "جارٍ حفظ الكتاب...",
+  "bookCreated": "تمت إضافة الكتاب بنجاح.",
+  "bookCreateFailed": "تعذّرت إضافة الكتاب. تحقق من البيانات وحاول مرة أخرى.",
+  "bookValidationFailed": "تحقق من بيانات الكتاب المدخلة.",
+  "cancel": "إلغاء",
+  "outOfStock": "نفدت الكمية",
+  "loadingBooks": "جارٍ تحميل الكتب...",
+  "booksLoadFailed": "تعذّر تحميل الكتب. حاول مرة أخرى.",
+  "emptyBooks": "لا توجد كتب لعرضها.",
+  "previousPage": "الصفحة السابقة",
+  "nextPage": "الصفحة التالية",
+  "pageIndicator": "الصفحة {current} من {last}",
+  "@pageIndicator": {
+    "placeholders": {
+      "current": {},
+      "last": {}
+    }
+  },
+  "logoutButton": "تسجيل الخروج",
+  "welcomeAdmin": "مرحباً، {name}",
+  "@welcomeAdmin": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "switchToArabic": "العربية",
+  "switchToEnglish": "الإنجليزية",
+  "searchBooks": "ابحث عن الكتب",
+  "clearSearch": "مسح البحث",
+  "notifications": "الإشعارات",
+  "all": "الكل",
+  "walletBalance": "رصيد المحفظة",
+  "viewAll": "عرض الكل",
+  "noBooksMatchSearch": "لا توجد كتب تطابق بحثك.",
+  "bookUnavailable": "غير متوفر",
+  "addToFavorites": "أضف إلى المفضلة",
+  "removeFromFavorites": "إزالة من المفضلة",
+  "addToCart": "أضف إلى السلة",
+  "openCart": "فتح السلة",
+  "home": "الرئيسية",
+  "orders": "الطلبات",
+  "favorites": "المفضلة",
+  "profile": "الملف الشخصي",
+  "pageAddedLater": "ستتم إضافة هذه الصفحة في خطوة لاحقة.",
+  "notificationsAddedLater": "ستتم إضافة الإشعارات لاحقاً.",
+  "categoryBooksAddedLater": "ستظهر جميع كتب {category} لاحقاً.",
+  "@categoryBooksAddedLater": {
+    "placeholders": {
+      "category": {}
+    }
+  },
+  "noMoreCopiesAvailable": "لا توجد نسخ إضافية متاحة من هذا الكتاب.",
+  "bookAddedToCart": "تمت إضافة \"{bookTitle}\" إلى سلتك.",
+  "@bookAddedToCart": {
+    "placeholders": {
+      "bookTitle": {}
+    }
+  },
+  "bookAuthor": "المؤلف: {author}",
+  "@bookAuthor": {
+    "placeholders": {
+      "author": {}
+    }
+  },
+  "bookCategory": "التصنيف: {category}",
+  "@bookCategory": {
+    "placeholders": {
+      "category": {}
+    }
+  },
+  "bookRentalFee": "أجرة الاستعارة: {fee}",
+  "@bookRentalFee": {
+    "placeholders": {
+      "fee": {}
+    }
+  },
+  "availableCopies": "النسخ المتوفرة: {count}",
+  "@availableCopies": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "cart": "السلة",
+  "cartEmpty": "سلتك فارغة.",
+  "removeFromCart": "إزالة من السلة",
+  "estimatedTotal": "الإجمالي التقديري: {total}",
+  "@estimatedTotal": {
+    "placeholders": {
+      "total": {}
+    }
+  },
+  "categoryFiction": "روايات",
+  "categoryScience": "علوم",
+  "categoryHistory": "تاريخ",
+  "categoryLiterature": "أدب",
+  "retry": "إعادة المحاولة",
+  "loginTitle": "مرحباً بعودتك",
+  "loginSubtitle": "سجّل الدخول للمتابعة إلى المكتبة.",
+  "loginIdentifier": "رقم الهاتف أو اسم المستخدم",
+  "password": "كلمة المرور",
+  "showPassword": "إظهار كلمة المرور",
+  "hidePassword": "إخفاء كلمة المرور",
+  "loginButton": "تسجيل الدخول",
+  "noAccount": "ليس لديك حساب؟",
+  "createAccount": "إنشاء حساب",
+  "registerTitle": "أنشئ حسابك",
+  "registerSubtitle": "أدخل بياناتك للانضمام إلى المكتبة.",
+  "fullName": "الاسم الكامل",
+  "username": "اسم المستخدم",
+  "usernameHelp": "اسم فريد لتسجيل الدخول: من 3 إلى 30 حرفاً إنجليزياً صغيراً أو رقماً أو شرطة سفلية.",
+  "phoneNumber": "رقم الهاتف",
+  "confirmPassword": "تأكيد كلمة المرور",
+  "alreadyHaveAccount": "لديك حساب بالفعل؟",
+  "registerButton": "إنشاء حساب",
+  "requiredField": "هذا الحقل مطلوب.",
+  "usernameInvalid": "استخدم من 3 إلى 30 حرفاً إنجليزياً صغيراً أو رقماً أو شرطة سفلية.",
+  "phoneInvalid": "أدخل 10 أرقام بالضبط.",
+  "passwordTooShort": "يجب ألا تقل كلمة المرور عن 8 أحرف.",
+  "passwordsDoNotMatch": "كلمتا المرور غير متطابقتين.",
+  "invalidCredentials": "رقم الهاتف أو اسم المستخدم أو كلمة المرور غير صحيحة.",
+  "loginFailed": "تعذّر تسجيل الدخول. حاول مرة أخرى.",
+  "registrationFailed": "تعذّر إنشاء الحساب. تحقق من بياناتك وحاول مرة أخرى.",
+  "networkError": "تعذّر الاتصال. تحقق من الاتصال وعنوان الخادم.",
+  "timeoutError": "انتهت مهلة الطلب. حاول مرة أخرى.",
+  "serverError": "الخادم غير متاح مؤقتاً. حاول مرة أخرى.",
+  "unexpectedError": "حدث خطأ. حاول مرة أخرى."
+}

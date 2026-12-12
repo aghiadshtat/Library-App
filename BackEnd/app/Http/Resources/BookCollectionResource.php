@@ -16,10 +16,13 @@ class BookCollectionResource extends JsonResource
             'title_en' => $this->title_en,
             'author' => $this->author,
             'rent_price' => $this->rent_price,
-
+            'available_copies'=>$this->available_copies,
             'image_url' => $this->image_url
                 ? Storage::disk('public')->url($this->image_url)
                 : null,
+            'categories' => CategoryResource::collection(
+                $this->whenLoaded('categories')
+            ),
         ];
     }
 }

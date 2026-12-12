@@ -17,12 +17,17 @@ class Order extends Model
         'borrow_days',
         'approved_at',
         'returned_at',
+        'reminder_sent_at',
         'status',
     ];
     protected function casts(): array
     {
         return [
             'status' => OrderStatus::class,
+            'reminder_sent_at' => 'datetime',
+            'due_date' => 'datetime',
+            'approved_at' => 'datetime',
+            'returned_at' => 'datetime',
         ];
     }
 

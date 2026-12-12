@@ -70,6 +70,37 @@ void main() {
     },
   );
 
+  test(
+    'uses the search query and accepts the unpaginated search response',
+    () async {
+      final adapter = _BooksAdapter();
+      final provider = _createProvider(adapter);
+
+      await provider.loadPage(1);
+      await provider.searchBooks('  Sample  ');
+
+      expect(adapter.requestedMethods.last, 'GET');
+      expect(adapter.requestedPaths.last, '/api/books');
+      expect(adapter.requestedParameters.last, {'search': 'Sample'});
+      expect(provider.searchQuery, 'Sample');
+      expect(provider.books.single.titleEn, 'Found: Sample');
+      expect(provider.total, 1);
+      expect(provider.lastPage, 1);
+      expect(provider.isSearchActive, isTrue);
+
+      final requestCount = adapter.requestedParameters.length;
+      await provider.searchBooks('Sample');
+      expect(adapter.requestedParameters, hasLength(requestCount));
+
+      await provider.searchBooks('');
+      expect(adapter.requestedParameters.last, {'page': 1});
+      expect(provider.searchQuery, isEmpty);
+      expect(provider.total, 2);
+      expect(provider.lastPage, 2);
+      expect(provider.hasPagination, isTrue);
+    },
+  );
+
   test('ignores another request while a page is still loading', () async {
     final adapter = _BooksAdapter();
     final requestGate = Completer<void>();
@@ -105,7 +136,6 @@ void main() {
           supportedLocales: S.delegate.supportedLocales,
           home: const Scaffold(
             body: BooksCatalogScreen(
-              searchQuery: '',
               onAddBook: _doNothing,
               onEditBook: _doNothingWithBook,
             ),
@@ -176,6 +206,20 @@ void main() {
     expect(find.text('Catalog Management'), findsOneWidget);
     expect(find.text('First book'), findsOneWidget);
 
+    await tester.enterText(find.byType(TextField), 'Sample');
+    await tester.pump(const Duration(milliseconds: 801));
+    await tester.pumpAndSettle();
+    expect(find.text('Found: Sample'), findsOneWidget);
+    expect(adapter.requestedParameters.last, {'search': 'Sample'});
+    expect(find.byTooltip('Clear search'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pump(const Duration(milliseconds: 1000));
+    await tester.pumpAndSettle();
+    expect(find.text('First book'), findsOneWidget);
+    expect(adapter.requestedParameters.last, {'page': 1});
+    expect(find.byTooltip('Clear search'), findsNothing);
+
     await tester.tap(find.byType(AdminBookCard));
     await tester.pumpAndSettle();
     expect(find.text('Add / Edit Book'), findsOneWidget);
@@ -213,6 +257,9 @@ void _doNothingWithBook(Book book) {}
 
 class _BooksAdapter implements HttpClientAdapter {
   final List<int> requestedPages = [];
+  final List<String> requestedMethods = [];
+  final List<String> requestedPaths = [];
+  final List<Map<String, dynamic>> requestedParameters = [];
   final Completer<void> requestStarted = Completer<void>();
   Completer<void>? requestGate;
   bool shouldFail = false;
@@ -223,7 +270,12 @@ class _BooksAdapter implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
-    final page = int.parse(options.queryParameters['page'].toString());
+    requestedMethods.add(options.method);
+    requestedPaths.add(options.uri.path);
+    final parameters = Map<String, dynamic>.from(options.queryParameters);
+    requestedParameters.add(parameters);
+    final page = int.tryParse(parameters['page']?.toString() ?? '') ?? 1;
+    final search = parameters['search']?.toString();
     requestedPages.add(page);
     if (!requestStarted.isCompleted) {
       requestStarted.complete();
@@ -243,8 +295,12 @@ class _BooksAdapter implements HttpClientAdapter {
       );
     }
 
-    final title = page == 1 ? 'First book' : 'Second book';
-    final response = {
+    final title = search == null
+        ? page == 1
+              ? 'First book'
+              : 'Second book'
+        : 'Found: $search';
+    final response = <String, dynamic>{
       'data': [
         {
           'id': page,
@@ -256,11 +312,13 @@ class _BooksAdapter implements HttpClientAdapter {
           'image_url': null,
         },
       ],
-      'links': {
-        'prev': page == 1 ? null : 'https://library.test/api/books?page=1',
-      },
-      'meta': {'current_page': page, 'last_page': 2, 'total': 2},
     };
+    if (search == null) {
+      response['links'] = {
+        'prev': page == 1 ? null : 'https://library.test/api/books?page=1',
+      };
+      response['meta'] = {'current_page': page, 'last_page': 2, 'total': 2};
+    }
 
     return ResponseBody.fromString(
       jsonEncode(response),

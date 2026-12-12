@@ -1,33 +1,727 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
 import '../generated/l10n.dart';
+import '../models/app_exception.dart';
 import '../models/Book.dart';
+import '../models/book_category.dart';
+import '../models/new_book.dart';
+import '../providers/book_form_provider.dart';
 import '../theme/app_colors.dart';
 
-class BookFormScreen extends StatelessWidget {
-  const BookFormScreen({required this.book, super.key});
+class BookFormScreen extends StatefulWidget {
+  const BookFormScreen({
+    required this.book,
+    required this.onBookCreated,
+    required this.onCancel,
+    super.key,
+  });
 
   final Book? book;
+  final VoidCallback onBookCreated;
+  final VoidCallback onCancel;
+
+  @override
+  State<BookFormScreen> createState() => _BookFormScreenState();
+}
+
+class _BookFormScreenState extends State<BookFormScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _titleEnController = TextEditingController();
+  final _titleArController = TextEditingController();
+  final _authorController = TextEditingController();
+  final _descriptionEnController = TextEditingController();
+  final _descriptionArController = TextEditingController();
+  final _totalCopiesController = TextEditingController(text: '1');
+  final _rentPriceController = TextEditingController();
+
+  Uint8List? _imageBytes;
+  String? _imageName;
+  int? _selectedCategoryId;
+  final _categoryFieldKey = GlobalKey<FormFieldState<int>>();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && widget.book == null) {
+        context.read<BookFormProvider>().loadCategories();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _titleEnController.dispose();
+    _titleArController.dispose();
+    _authorController.dispose();
+    _descriptionEnController.dispose();
+    _descriptionArController.dispose();
+    _totalCopiesController.dispose();
+    _rentPriceController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickCoverImage() async {
+    final localizations = S.of(context);
+    try {
+      final files = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: const ['jpg', 'jpeg', 'png', 'webp'],
+      );
+      if (!mounted || files.isEmpty) {
+        return;
+      }
+
+      final file = files.single;
+      final fileSize = await file.length();
+      if (!mounted) {
+        return;
+      }
+      if (fileSize != null && fileSize > 2 * 1024 * 1024) {
+        _showMessage(localizations.imageTooLarge);
+        return;
+      }
+      final imageBytes = await file.readAsBytes();
+      if (!mounted) {
+        return;
+      }
+      if (imageBytes.length > 2 * 1024 * 1024) {
+        _showMessage(localizations.imageTooLarge);
+        return;
+      }
+      if (imageBytes.isEmpty) {
+        _showMessage(localizations.imageReadFailed);
+        return;
+      }
+
+      setState(() {
+        _imageBytes = imageBytes;
+        _imageName = file.name;
+      });
+    } on Exception {
+      if (mounted) {
+        _showMessage(localizations.imageReadFailed);
+      }
+    }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _submit() async {
+    final localizations = S.of(context);
+    final categoryId = _selectedCategoryId;
+    if (categoryId == null) {
+      _categoryFieldKey.currentState?.validate();
+      return;
+    }
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    final book = NewBook(
+      titleEn: _titleEnController.text.trim(),
+      titleAr: _titleArController.text.trim(),
+      author: _authorController.text.trim(),
+      descriptionEn: _descriptionEnController.text.trim(),
+      descriptionAr: _descriptionArController.text.trim(),
+      totalCopies: int.parse(_totalCopiesController.text.trim()),
+      rentPrice: double.parse(_rentPriceController.text.trim()),
+      categoryIds: [categoryId],
+      imageBytes: _imageBytes,
+      imageName: _imageName,
+    );
+
+    final provider = context.read<BookFormProvider>();
+    final created = await provider.createBook(book);
+    if (!mounted) {
+      return;
+    }
+    if (created) {
+      _showMessage(localizations.bookCreated);
+      widget.onBookCreated();
+    }
+  }
+
+  String _errorMessage(S localizations, AppException error) {
+    if (error.type == AppExceptionType.validation) {
+      for (final messages in error.fieldErrors.values) {
+        if (messages.isNotEmpty) {
+          return messages.first;
+        }
+      }
+      return localizations.bookValidationFailed;
+    }
+
+    return switch (error.type) {
+      AppExceptionType.unauthorized ||
+      AppExceptionType.sessionExpired => localizations.sessionExpired,
+      AppExceptionType.forbidden => localizations.adminAccessDenied,
+      AppExceptionType.network => localizations.networkError,
+      AppExceptionType.timeout => localizations.timeoutError,
+      AppExceptionType.server => localizations.serverError,
+      AppExceptionType.validation => localizations.bookValidationFailed,
+      AppExceptionType.unknown => localizations.bookCreateFailed,
+    };
+  }
+
+  String? _requiredText(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return S.of(context).requiredField;
+    }
+    return null;
+  }
+
+  Widget _buildTextField({
+    required String label,
+    required TextEditingController controller,
+    required String? Function(String?) validator,
+    int maxLines = 1,
+    TextInputType? keyboardType,
+  }) {
+    return TextFormField(
+      controller: controller,
+      decoration: InputDecoration(labelText: label),
+      validator: validator,
+      maxLines: maxLines,
+      keyboardType: keyboardType,
+      textInputAction: maxLines > 1
+          ? TextInputAction.newline
+          : TextInputAction.next,
+    );
+  }
+
+  Widget _buildLanguagePair(Widget englishField, Widget arabicField) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 500) {
+          return Column(
+            children: [englishField, const SizedBox(height: 16), arabicField],
+          );
+        }
+
+        return Row(
+          textDirection: TextDirection.ltr,
+          children: [
+            Expanded(child: englishField),
+            const SizedBox(width: 16),
+            Expanded(child: arabicField),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildCategories(BookFormProvider provider, S localizations) {
+    if (provider.isLoadingCategories) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (provider.categoriesError != null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(localizations.categoriesLoadFailed),
+          TextButton(
+            onPressed: provider.loadCategories,
+            child: Text(localizations.retry),
+          ),
+        ],
+      );
+    }
+    if (provider.categories.isEmpty) {
+      return Text(localizations.noCategoriesAvailable);
+    }
+
+    return FormField<int>(
+      key: _categoryFieldKey,
+      validator: (value) =>
+          value == null ? localizations.selectBookCategory : null,
+      builder: (field) {
+        BookCategory? selectedCategory;
+        for (final category in provider.categories) {
+          if (category.id == field.value) {
+            selectedCategory = category;
+            break;
+          }
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            InkWell(
+              borderRadius: BorderRadius.circular(4),
+              onTap: () async {
+                final categoryId = await showDialog<int>(
+                  context: context,
+                  builder: (context) => _CategorySearchDialog(
+                    categories: provider.categories,
+                    selectedCategoryId: field.value,
+                    searchHint: localizations.searchCategories,
+                    clearSearchHint: localizations.clearSearch,
+                    noMatchesMessage: localizations.noMatchingCategories,
+                  ),
+                );
+                if (categoryId == null || !mounted) {
+                  return;
+                }
+
+                setState(() => _selectedCategoryId = categoryId);
+                field.didChange(categoryId);
+                field.validate();
+              },
+              child: InputDecorator(
+                isEmpty: selectedCategory == null,
+                decoration: InputDecoration(
+                  hintText: localizations.selectCategory,
+                  errorText: field.errorText,
+                  filled: true,
+                  fillColor: AppColors.surface,
+                  enabledBorder: OutlineInputBorder(
+                    borderSide: const BorderSide(color: AppColors.border),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  suffixIcon: const Icon(Icons.search),
+                ),
+                child: Text(
+                  selectedCategory == null
+                      ? ''
+                      : '${selectedCategory.nameEn} • ${selectedCategory.nameAr}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _changeCopies(int change) {
+    final currentCopies = int.tryParse(_totalCopiesController.text) ?? 1;
+    final newCopies = currentCopies + change;
+    if (newCopies < 1) {
+      return;
+    }
+
+    setState(() {
+      _totalCopiesController.value = TextEditingValue(
+        text: newCopies.toString(),
+        selection: TextSelection.collapsed(offset: newCopies.toString().length),
+      );
+    });
+  }
+
+  Widget _buildCopiesCounter(S localizations) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          localizations.totalCopiesLabel,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: 8),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              tooltip: localizations.decreaseCopies,
+              onPressed: () => _changeCopies(-1),
+              icon: const Icon(Icons.remove),
+            ),
+            SizedBox(
+              width: 88,
+              child: TextFormField(
+                key: const ValueKey('copies-input'),
+                controller: _totalCopiesController,
+                textAlign: TextAlign.center,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: const InputDecoration(
+                  contentPadding: EdgeInsets.symmetric(vertical: 12),
+                ),
+                validator: (value) {
+                  final copies = int.tryParse(value?.trim() ?? '');
+                  if (copies == null || copies < 1) {
+                    return localizations.invalidCopies;
+                  }
+                  return null;
+                },
+              ),
+            ),
+            IconButton(
+              tooltip: localizations.increaseCopies,
+              onPressed: () => _changeCopies(1),
+              icon: const Icon(Icons.add),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCoverSection(S localizations) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          localizations.coverImageTitle,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: 12),
+        Container(
+          height: 220,
+          decoration: BoxDecoration(
+            color: AppColors.background,
+            border: Border.all(color: AppColors.border),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: _imageBytes == null
+              ? Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.cloud_upload_outlined, size: 40),
+                    const SizedBox(height: 8),
+                    Text(localizations.coverImageUploadHint),
+                    const SizedBox(height: 8),
+                    OutlinedButton(
+                      onPressed: _pickCoverImage,
+                      child: Text(localizations.chooseCoverImage),
+                    ),
+                  ],
+                )
+              : ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.memory(_imageBytes!, fit: BoxFit.contain),
+                ),
+        ),
+        if (_imageName != null) ...[
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: Text(_imageName!, overflow: TextOverflow.ellipsis),
+              ),
+              IconButton(
+                tooltip: localizations.removeCoverImage,
+                onPressed: () {
+                  setState(() {
+                    _imageBytes = null;
+                    _imageName = null;
+                  });
+                },
+                icon: const Icon(Icons.delete_outline),
+              ),
+            ],
+          ),
+        ],
+        const SizedBox(height: 24),
+        _buildCopiesCounter(localizations),
+        const SizedBox(height: 20),
+        TextFormField(
+          controller: _rentPriceController,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(
+            labelText: localizations.rentPricePerDayLabel,
+            suffixText: 'SYP',
+          ),
+          validator: (value) {
+            final price = double.tryParse(value?.trim() ?? '');
+            if (price == null || !price.isFinite || price < 0) {
+              return localizations.invalidRentPrice;
+            }
+            return null;
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildBookFields(BookFormProvider provider, S localizations) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildLanguagePair(
+          _buildTextField(
+            label: localizations.bookTitleEn,
+            controller: _titleEnController,
+            validator: _requiredText,
+          ),
+          _buildTextField(
+            label: localizations.bookTitleAr,
+            controller: _titleArController,
+            validator: _requiredText,
+          ),
+        ),
+        const SizedBox(height: 20),
+        _buildTextField(
+          label: localizations.bookAuthorNameEnglish,
+          controller: _authorController,
+          validator: _requiredText,
+        ),
+        const SizedBox(height: 20),
+        Text(
+          localizations.bookCategoryLabel,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: 4),
+        Text(localizations.bookCategoriesHint),
+        const SizedBox(height: 12),
+        _buildCategories(provider, localizations),
+        const SizedBox(height: 20),
+        _buildLanguagePair(
+          _buildTextField(
+            label: localizations.bookDescriptionEn,
+            controller: _descriptionEnController,
+            validator: _requiredText,
+            maxLines: 5,
+          ),
+          _buildTextField(
+            label: localizations.bookDescriptionAr,
+            controller: _descriptionArController,
+            validator: _requiredText,
+            maxLines: 5,
+          ),
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final localizations = S.of(context);
-    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-    final bookTitle = book == null
-        ? null
-        : isArabic
-        ? book!.titleAr
-        : book!.titleEn;
+    final book = widget.book;
+    if (book != null) {
+      final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+      return DashboardPlaceholderScreen(
+        title: localizations.addEditBook,
+        message: localizations.pageAddedLater,
+        icon: Icons.edit_note_outlined,
+        detail: isArabic ? book.titleAr : book.titleEn,
+      );
+    }
 
-    return DashboardPlaceholderScreen(
-      title: localizations.addEditBook,
-      message: localizations.pageAddedLater,
-      icon: Icons.edit_note_outlined,
-      detail: bookTitle,
+    final provider = context.watch<BookFormProvider>();
+    final submitError = provider.submitError;
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1100),
+        child: Card(
+          color: AppColors.surface,
+          margin: const EdgeInsets.all(24),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: const BorderSide(color: AppColors.border),
+          ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(28),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    localizations.addNewBook,
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
+                  const SizedBox(height: 24),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      if (constraints.maxWidth < 760) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _buildCoverSection(localizations),
+                            const SizedBox(height: 24),
+                            const Divider(),
+                            const SizedBox(height: 24),
+                            _buildBookFields(provider, localizations),
+                          ],
+                        );
+                      }
+
+                      return Row(
+                        textDirection: TextDirection.ltr,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            flex: 5,
+                            child: Padding(
+                              padding: const EdgeInsets.only(right: 24),
+                              child: _buildCoverSection(localizations),
+                            ),
+                          ),
+                          Expanded(
+                            flex: 6,
+                            child: Container(
+                              padding: const EdgeInsets.only(left: 24),
+                              decoration: const BoxDecoration(
+                                border: Border(
+                                  left: BorderSide(color: AppColors.border),
+                                ),
+                              ),
+                              child: _buildBookFields(provider, localizations),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                  if (submitError != null) ...[
+                    const SizedBox(height: 20),
+                    Text(
+                      _errorMessage(localizations, submitError),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 24),
+                  Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: 12,
+                    runSpacing: 8,
+                    children: [
+                      OutlinedButton(
+                        onPressed: widget.onCancel,
+                        child: Text(localizations.cancel),
+                      ),
+                      FilledButton.icon(
+                        onPressed: provider.isSubmitting ? null : _submit,
+                        icon: provider.isSubmitting
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(Icons.save_outlined),
+                        label: Text(
+                          provider.isSubmitting
+                              ? localizations.creatingBook
+                              : localizations.createBook,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
 
+class _CategorySearchDialog extends StatefulWidget {
+  const _CategorySearchDialog({
+    required this.categories,
+    required this.selectedCategoryId,
+    required this.searchHint,
+    required this.clearSearchHint,
+    required this.noMatchesMessage,
+  });
+
+  final List<BookCategory> categories;
+  final int? selectedCategoryId;
+  final String searchHint;
+  final String clearSearchHint;
+  final String noMatchesMessage;
+
+  @override
+  State<_CategorySearchDialog> createState() => _CategorySearchDialogState();
+}
+
+class _CategorySearchDialogState extends State<_CategorySearchDialog> {
+  final _searchController = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final normalizedQuery = _query.trim().toLowerCase();
+    final categories = widget.categories.where((category) {
+      return category.nameEn.toLowerCase().contains(normalizedQuery) ||
+          category.nameAr.toLowerCase().contains(normalizedQuery);
+    }).toList();
+
+    return Dialog(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420, maxHeight: 340),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              TextField(
+                controller: _searchController,
+                autofocus: true,
+                onChanged: (value) => setState(() => _query = value),
+                decoration: InputDecoration(
+                  hintText: widget.searchHint,
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: IconButton(
+                    tooltip: widget.clearSearchHint,
+                    onPressed: _query.isEmpty
+                        ? null
+                        : () {
+                            _searchController.clear();
+                            setState(() => _query = '');
+                          },
+                    icon: const Icon(Icons.close),
+                  ),
+                  border: const OutlineInputBorder(),
+                  isDense: true,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Expanded(
+                child: categories.isEmpty
+                    ? Center(child: Text(widget.noMatchesMessage))
+                    : ListView.builder(
+                        itemCount: categories.length,
+                        itemBuilder: (context, index) {
+                          final category = categories[index];
+                          final isSelected =
+                              category.id == widget.selectedCategoryId;
+
+                          return ListTile(
+                            dense: true,
+                            title: Text(
+                              '${category.nameEn} — ${category.nameAr}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            trailing: isSelected
+                                ? const Icon(Icons.check)
+                                : null,
+                            onTap: () => Navigator.of(context).pop(category.id),
+                          );
+                        },
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// هي مؤقتاً مشان الصفحات غير الموجودة
 class DashboardPlaceholderScreen extends StatelessWidget {
   const DashboardPlaceholderScreen({
     required this.title,

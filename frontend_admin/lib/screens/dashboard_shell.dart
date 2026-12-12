@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -5,6 +7,7 @@ import '../generated/l10n.dart';
 import '../models/app_exception.dart';
 import '../models/Book.dart';
 import '../providers/auth_provider.dart';
+import '../providers/books_provider.dart';
 import '../providers/locale_provider.dart';
 import '../widgets/auth_error_message.dart';
 import '../widgets/dashboard_sidebar.dart';
@@ -21,21 +24,39 @@ class DashboardShell extends StatefulWidget {
 
 class _DashboardShellState extends State<DashboardShell> {
   final _searchController = TextEditingController();
+  Timer? _searchDebounce;
   DashboardPage _selectedPage = DashboardPage.booksCatalog;
   Book? _selectedBook;
-  String _searchQuery = '';
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _searchController.dispose();
     super.dispose();
   }
 
   void _selectPage(DashboardPage page) {
+    _searchDebounce?.cancel();
     setState(() {
       _selectedPage = page;
       if (page != DashboardPage.bookForm) {
         _selectedBook = null;
+      }
+    });
+    if (page == DashboardPage.booksCatalog) {
+      context.read<BooksProvider>().searchBooks(_searchController.text);
+    }
+  }
+
+  void _onSearchChanged(String value) {
+    if (_selectedPage != DashboardPage.booksCatalog) {
+      return;
+    }
+
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 800), () {
+      if (mounted) {
+        context.read<BooksProvider>().searchBooks(value);
       }
     });
   }
@@ -45,6 +66,13 @@ class _DashboardShellState extends State<DashboardShell> {
       _selectedBook = book;
       _selectedPage = DashboardPage.bookForm;
     });
+  }
+
+  void _onBookCreated() {
+    _searchDebounce?.cancel();
+    _searchController.clear();
+    context.read<BooksProvider>().refresh();
+    _selectPage(DashboardPage.booksCatalog);
   }
 
   Future<void> _logout() async {
@@ -65,11 +93,14 @@ class _DashboardShellState extends State<DashboardShell> {
 
     return switch (_selectedPage) {
       DashboardPage.booksCatalog => BooksCatalogScreen(
-        searchQuery: _searchQuery,
         onAddBook: () => _openBookForm(null),
         onEditBook: _openBookForm,
       ),
-      DashboardPage.bookForm => BookFormScreen(book: _selectedBook),
+      DashboardPage.bookForm => BookFormScreen(
+        book: _selectedBook,
+        onBookCreated: _onBookCreated,
+        onCancel: () => _selectPage(DashboardPage.booksCatalog),
+      ),
       DashboardPage.borrowRequests => DashboardPlaceholderScreen(
         title: localizations.borrowRequests,
         message: localizations.pageAddedLater,
@@ -112,11 +143,7 @@ class _DashboardShellState extends State<DashboardShell> {
               children: [
                 DashboardTopBar(
                   searchController: _searchController,
-                  onSearchChanged: (value) {
-                    setState(() {
-                      _searchQuery = value;
-                    });
-                  },
+                  onSearchChanged: _onSearchChanged,
                   onNotificationsPressed: () {
                     _selectPage(DashboardPage.notifications);
                   },

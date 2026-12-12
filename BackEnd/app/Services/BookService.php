@@ -42,8 +42,9 @@ class BookService
 
     $data['available_copies'] = $data['total_copies'];
 
-    if (isset($data['image'])) {
-        $data['image'] = $data['image']->store('books', 'public');
+     if (isset($data['image'])) {
+        $data['image_url'] = $data['image']->store('books', 'public');
+        unset($data['image']);
     }
 
     $book = Book::create($data);

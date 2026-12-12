@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:frontend_admin/config/api_config.dart';
 
 import '../generated/l10n.dart';
 import '../models/Book.dart';
@@ -136,9 +137,10 @@ class _BookCover extends StatelessWidget {
     }
 
     return Image.network(
-      image,
+      ApiConfig.normalizeImageUrl(image),
       fit: BoxFit.cover,
-      semanticLabel: title,
+      webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+      semanticLabel: title, // هي مالها داعي مشان الاعمى يسمع اسم الكتاب
       errorBuilder: (_, _, _) => const ColoredBox(
         color: AppColors.cardBackground,
         child: Center(

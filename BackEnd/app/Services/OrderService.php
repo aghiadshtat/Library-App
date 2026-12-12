@@ -85,7 +85,6 @@ public function createOrder(User $user, array $data): Order
         return $order->load('orderItems.book');
     });
 
-    // Notify all admins after the order is successfully created.
     try {
         $this->notificationService->sendToAllAdmins(
             'New Borrowing Order',

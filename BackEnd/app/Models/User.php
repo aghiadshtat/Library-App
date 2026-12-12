@@ -55,8 +55,17 @@ class User extends Authenticatable
         return $this->hasOne(Wallet::class);
     }
 
+    public function deviceToken(): HasOne
+    {
+        return $this->hasOne(DeviceToken::class);
+    }
+
     public function orders():HasMany
     {
         return $this->hasMany(Order::class);
+    }
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(Notification::class);
     }
 }

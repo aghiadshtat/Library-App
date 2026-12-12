@@ -9,67 +9,105 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class OrderService
 {
-    public function createOrder(User $user, array $data): Order
-    {
-        return DB::transaction(function () use ($user, $data) {
-            if ($data['address_type'] === 'saved') {
-                if (empty($user->address)) {
-                    throw ValidationException::withMessages([
-                        'address_type' => 'You do not have a saved address.',
-                    ]);
-                }
-                $deliveryAddress = $user->address;
-            } else {
-                $deliveryAddress = $data['delivery_address'];
-                if ($data['save_address']) {
-                    $user->update([
-                        'address' => $deliveryAddress,
-                    ]);
-                }
-            }
+    public function __construct(
+    private NotificationService $notificationService
+    ) {}
 
-            $items = [];
-            $totalPrice = 0;
-            foreach ($data['items'] as $item) {
-                $book = Book::findOrFail($item['book_id']);
-                $quantity = $item['quantity'];
-                if ($book->available_copies < $quantity) {
-                    throw ValidationException::withMessages([
-                        'items' => "Not enough available copies for book: {$book->title_en}",
-                    ]);
-                }
-                $unitPrice = $book->rent_price;
-                $totalPrice += $unitPrice * $quantity;
-                $items[] = [
-                    'book_id' => $book->id,
-                    'quantity' => $quantity,
-                    'item_price' => $unitPrice,
-                ];
-            }
+public function createOrder(User $user, array $data): Order
+{
+    $order = DB::transaction(function () use ($user, $data) {
 
-            $wallet = $user->wallet;
-            if (!$wallet || $wallet->balance < $totalPrice) {
+        if ($data['address_type'] === 'saved') {
+            if (empty($user->address)) {
                 throw ValidationException::withMessages([
-                    'wallet' => 'Insufficient wallet balance.',
+                    'address_type' => 'You do not have a saved address.',
                 ]);
             }
 
-            $order = Order::create([
-                'user_id' => $user->id,
-                'status' => OrderStatus::Preparing,
-                'total_price' => $totalPrice,
-                'borrow_days' => $data['borrow_days'],
-                'due_date' => null,
-                'delivery_address' => $deliveryAddress,
-            ]);
-            $order->orderItems()->createMany($items);
+            $deliveryAddress = $user->address;
+        } else {
+            $deliveryAddress = $data['delivery_address'];
 
-            return $order->load('orderItems.book');
-        });
+            if ($data['save_address']) {
+                $user->update([
+                    'address' => $deliveryAddress,
+                ]);
+            }
+        }
+
+        $items = [];
+        $totalPrice = 0;
+
+        foreach ($data['items'] as $item) {
+            $book = Book::findOrFail($item['book_id']);
+            $quantity = $item['quantity'];
+
+            if ($book->available_copies < $quantity) {
+                throw ValidationException::withMessages([
+                    'items' => "Not enough available copies for book: {$book->title_en}",
+                ]);
+            }
+
+            $unitPrice = $book->rent_price;
+            $totalPrice += $unitPrice * $quantity;
+
+            $items[] = [
+                'book_id' => $book->id,
+                'quantity' => $quantity,
+                'item_price' => $unitPrice,
+            ];
+        }
+
+        $wallet = $user->wallet;
+
+        if (!$wallet || $wallet->balance < $totalPrice) {
+            throw ValidationException::withMessages([
+                'wallet' => 'Insufficient wallet balance.',
+            ]);
+        }
+
+        $order = Order::create([
+            'user_id' => $user->id,
+            'status' => OrderStatus::Preparing,
+            'total_price' => $totalPrice,
+            'borrow_days' => $data['borrow_days'],
+            'due_date' => null,
+            'delivery_address' => $deliveryAddress,
+        ]);
+
+        $order->orderItems()->createMany($items);
+
+        return $order->load('orderItems.book');
+    });
+
+    // Notify all admins after the order is successfully created.
+    try {
+        $this->notificationService->sendToAllAdmins(
+            'New Borrowing Order',
+            'A new borrowing order has been created.',
+            [
+                'type' => 'order_created',
+                'order_id' => (string) $order->id,
+            ]
+        );
+    } catch (Throwable $e) {
+        Log::error(
+            'Failed to send new order notification.',
+            [
+                'order_id' => $order->id,
+                'error' => $e->getMessage(),
+            ]
+        );
     }
+
+    return $order;
+}
+
 
     public function sendOrder(Order $order): Order
     {

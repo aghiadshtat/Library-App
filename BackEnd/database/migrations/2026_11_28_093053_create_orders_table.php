@@ -22,6 +22,7 @@ return new class extends Migration
             $table->unsignedInteger('borrow_days');
             $table->timestamp('approved_at')->nullable();
             $table->timestamp('returned_at')->nullable();
+            $table->timestamp('reminder_sent_at')->nullable();
             $table->string("delivery_address");
             $table->timestamps();
         });

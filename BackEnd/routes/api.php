@@ -7,6 +7,9 @@ use App\Http\Controllers\UserController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\EnsureUserIsBorrower;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\DeviceTokenController;
+use App\Http\Controllers\NotificationController;
+
 
 Route::post('/register', [AuthController::class, 'register'])->name('register');
 Route::post('/login', [AuthController::class, 'login'])->name('login');
@@ -22,6 +25,19 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::get('/books', [BookController::class, 'index']);
 Route::get('/books/{book}', [BookController::class, 'show']);
 
+Route::middleware('auth:sanctum')->prefix('notifications')->group(function () {
+    Route::get('/', [NotificationController::class, 'index']);
+    Route::get('/unread-count', [NotificationController::class, 'unreadCount']);
+    Route::patch('/{id}/read', [NotificationController::class, 'markAsRead']);
+    Route::patch('/read-all', [NotificationController::class, 'markAllAsRead']);
+});
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/device-tokens', [
+        DeviceTokenController::class,
+        'store',
+    ]);
+});
 
 Route::middleware('auth:sanctum')->group(function () {
     //Admin
@@ -48,6 +64,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/my-orders', [OrderController::class,'getMyOrders']);
         Route::post('/orders', [OrderController::class, 'store']);
     });
+});
 
 Route::middleware('auth:sanctum')->group(function () {
 
@@ -64,4 +81,4 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 
-});
+

@@ -22,9 +22,9 @@ class LoginRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'login.required' => 'رقم الهاتف او اسم المستخدم مطلوب.',
+            'login.required' => 'phone or username is required.',
 
-            'password.required' => 'كلمة المرور مطلوبة.',
+            'password.required' => 'password is required.',
         ];
     }
 }

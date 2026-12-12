@@ -10,19 +10,12 @@ return new class extends Migration
     {
         Schema::create('notifications', function (Blueprint $table) {
             $table->id();
-
-            $table->foreignId('user_id')
-                ->constrained()
-                ->cascadeOnDelete();
-
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('title');
             $table->text('body');
             $table->json('data')->nullable();
-
             $table->timestamp('read_at')->nullable();
-
             $table->timestamps();
-
             $table->index(['user_id', 'read_at']);
         });
     }

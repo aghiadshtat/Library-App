@@ -15,6 +15,13 @@ This document describes every route currently registered in `BackEnd/routes/api.
   - [Login as an Admin](#login-as-an-admin)
   - [Logout](#logout)
   - [Get the Current User](#get-the-current-user)
+- [Device Tokens](#device-tokens)
+  - [Register a Device Token](#register-a-device-token)
+- [Notifications](#notifications)
+  - [List Notifications](#list-notifications)
+  - [Get Unread Notification Count](#get-unread-notification-count)
+  - [Mark a Notification as Read](#mark-a-notification-as-read)
+  - [Mark All Notifications as Read](#mark-all-notifications-as-read)
 - [Books](#books)
   - [List Books](#list-books)
   - [Get a Book](#get-a-book)
@@ -22,8 +29,9 @@ This document describes every route currently registered in `BackEnd/routes/api.
   - [Update a Book](#update-a-book)
   - [Delete a Book](#delete-a-book)
 - [Categories](#categories)
-  - [List Categories with Books](#list-categories-with-books)
+  - [List Categories](#list-categories)
   - [Search Categories](#search-categories)
+  - [List Categories with Books](#list-categories-with-books)
   - [List Books in a Category](#list-books-in-a-category)
 - [Orders](#orders)
   - [Create an Order](#create-an-order)
@@ -39,6 +47,8 @@ This document describes every route currently registered in `BackEnd/routes/api.
   - [List Users](#list-users)
   - [Get a User](#get-a-user)
   - [Add Funds to a User Wallet](#add-funds-to-a-user-wallet)
+- [Dashboard](#dashboard)
+  - [Get Dashboard Statistics](#get-dashboard-statistics)
 - [Shared Response Formats](#shared-response-formats)
 - [Implementation Issues](#implementation-issues)
 
@@ -552,6 +562,243 @@ Response fields:
 
 ---
 
+## Device Tokens
+
+### Register a Device Token
+
+#### Endpoint Overview
+
+- **Method:** `POST`
+- **Full path:** `/api/device-tokens`
+- **Purpose:** Register or update the authenticated user's push-notification device token.
+- **Success status:** `200 OK`
+
+#### Access Permissions
+
+- **Role:** User or Admin
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`
+
+#### Request Headers
+
+- `Authorization: Bearer <token>`
+- `Accept: application/json`
+- `Content-Type: application/json`
+
+#### Request Body
+
+**`token`**
+
+- Type: `string`
+- Required: Yes
+- Maximum length: `512`
+
+**`platform`**
+
+- Type: `string`
+- Required: Yes
+- Allowed values: `android`, `ios`, `web`
+
+#### JSON Request Example
+
+```json
+{
+  "token": "firebase-device-token",
+  "platform": "android"
+}
+```
+
+#### Successful Response
+
+```json
+{
+  "message": "Device token registered successfully."
+}
+```
+
+#### Error Responses
+
+- `401 Unauthenticated`
+- `422 Unprocessable Content` for missing, invalid, or oversized fields.
+
+#### Business Logic / Notes
+
+- Each user has one registered device token; registering another updates their existing record.
+- A token already associated with another user is reassigned to the authenticated user.
+
+## Notifications
+
+### List Notifications
+
+#### Endpoint Overview
+
+- **Method:** `GET`
+- **Full path:** `/api/notifications`
+- **Purpose:** List the authenticated user's notifications, newest first.
+- **Success status:** `200 OK`
+
+#### Access Permissions
+
+- **Role:** User or Admin
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`
+
+#### Request Headers
+
+- `Authorization: Bearer <token>`
+- `Accept: application/json`
+
+#### Query Parameters
+
+**`page`**
+
+- Type: `integer`
+- Required: No
+- Default: `1`
+
+Fixed page size: `20`.
+
+#### Successful Response
+
+The endpoint returns a raw Laravel paginator. Each notification contains `id`, `user_id`, `title`, `body`, `data`, `read_at`, `created_at`, and `updated_at`.
+
+```json
+{
+  "current_page": 1,
+  "data": [
+    {
+      "id": 1,
+      "user_id": 7,
+      "title": "Order sent",
+      "body": "Your borrowing order has been sent.",
+      "data": {
+        "type": "order_sent",
+        "order_id": "21"
+      },
+      "read_at": null,
+      "created_at": "2026-12-06T00:00:00.000000Z",
+      "updated_at": "2026-12-06T00:00:00.000000Z"
+    }
+  ],
+  "first_page_url": "http://localhost/api/notifications?page=1",
+  "from": 1,
+  "last_page": 1,
+  "last_page_url": "http://localhost/api/notifications?page=1",
+  "links": [],
+  "next_page_url": null,
+  "path": "http://localhost/api/notifications",
+  "per_page": 20,
+  "prev_page_url": null,
+  "to": 1,
+  "total": 1
+}
+```
+
+#### Error Responses
+
+- `401 Unauthenticated`
+
+#### Business Logic / Notes
+
+- Results are scoped to the authenticated user.
+- `data` is a JSON object or `null`; `read_at` is a timestamp or `null`.
+
+### Get Unread Notification Count
+
+#### Endpoint Overview
+
+- **Method:** `GET`
+- **Full path:** `/api/notifications/unread-count`
+- **Purpose:** Return the authenticated user's number of unread notifications.
+- **Success status:** `200 OK`
+
+#### Access Permissions
+
+- **Role:** User or Admin
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`
+
+#### Request Headers
+
+- `Authorization: Bearer <token>`
+- `Accept: application/json`
+
+#### Successful Response
+
+```json
+{
+  "unread_count": 3
+}
+```
+
+#### Error Responses
+
+- `401 Unauthenticated`
+
+### Mark a Notification as Read
+
+#### Endpoint Overview
+
+- **Method:** `PATCH`
+- **Full path:** `/api/notifications/{id}/read`
+- **Purpose:** Mark one of the authenticated user's notifications as read.
+- **Success status:** `200 OK`
+
+#### Access Permissions
+
+- **Role:** User or Admin
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`
+
+#### URL Parameters
+
+**`id`** — Required notification ID.
+
+#### Successful Response
+
+```json
+{
+  "message": "Notification marked as read."
+}
+```
+
+#### Error Responses
+
+- `401 Unauthenticated`
+- `404 Not Found` when the notification does not belong to the authenticated user or does not exist.
+
+### Mark All Notifications as Read
+
+#### Endpoint Overview
+
+- **Method:** `PATCH`
+- **Full path:** `/api/notifications/read-all`
+- **Purpose:** Mark all of the authenticated user's unread notifications as read.
+- **Success status:** `200 OK`
+
+#### Access Permissions
+
+- **Role:** User or Admin
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`
+
+#### Successful Response
+
+```json
+{
+  "message": "All notifications marked as read."
+}
+```
+
+#### Error Responses
+
+- `401 Unauthenticated`
+
+#### Business Logic / Notes
+
+- Notifications are changed only for the authenticated user.
+- Repeating either read action is safe; already-read notifications remain read.
+
 # Books
 
 ## List Books
@@ -634,7 +881,7 @@ The response is a paginated `BookCollectionResource`.
     "last_page": 1,
     "links": [],
     "path": "http://localhost/api/books",
-    "per_page": 10,
+    "per_page": 30,
     "to": 1,
     "total": 1
   }
@@ -1172,109 +1419,13 @@ The controller's `"message": "Book deleted successfully."` is not returned as a 
 
 # Categories
 
-## List Categories with Books
+## List Categories
 
 ### Endpoint Overview
 
 - **Method:** `GET`
 - **Full path:** `/api/categories`
-- **Purpose:** Return every category with a limited list of books assigned to it.
-- **Success status:** `200 OK`
-
-### Access Permissions
-
-- **Role:** Public/Guest
-- **Authentication:** Not required
-- **Middleware:** None
-- **Ownership:** Not applicable
-
-### Request Headers
-
-- `Accept: application/json`
-- `Authorization` — Not required
-
-### URL Parameters
-
-None.
-
-### Query Parameters
-
-**`books_per_category`**
-
-- Type: `integer`
-- Required: No
-- Default: `10`
-- Minimum: `1`
-- Maximum: `30`
-- Rules: `sometimes`, `integer`, `min:1`, `max:30`
-- Purpose: Maximum number of books returned inside each category.
-
-### Request Body
-
-None.
-
-### Successful Response
-
-- **Status:** `200 OK`
-
-```json
-{
-  "categories": [
-    {
-      "id": 1,
-      "name_ar": "برمجة",
-      "name_en": "Programming",
-      "books": [
-        {
-          "id": 1,
-          "title_ar": "كتاب تجريبي",
-          "title_en": "A Sample Book",
-          "author": "Alex Author",
-          "rent_price": "12.50",
-          "image_url": "http://localhost/storage/books/sample.jpg"
-        }
-      ]
-    }
-  ]
-}
-```
-
-Each category field:
-
-- `id`: `integer`
-- `name_ar`: `string`
-- `name_en`: `string`
-- `books`: array of collection-book resources
-
-Each collection book field:
-
-- `id`: `integer`
-- `title_ar`: `string`
-- `title_en`: `string`
-- `author`: `string`
-- `rent_price`: decimal value
-- `image_url`: `string|null`
-
-### Error Responses
-
-- `422 Unprocessable Content`
-  - `books_per_category` is not an integer or is outside `1..30`.
-- `500 Internal Server Error`
-  - Unexpected database or server failure.
-
-### Business Logic / Notes
-
-- Categories are ordered by ascending `id`.
-- Books in each category are ordered by ascending book `id`.
-- The limit applies independently to every category.
-
-## Search Categories
-
-### Endpoint Overview
-
-- **Method:** `GET`
-- **Full path:** `/api/categories/search`
-- **Purpose:** Search categories by English or Arabic name and return matching categories with their books.
+- **Purpose:** Return category names, optionally searching by English or Arabic name.
 - **Success status:** `200 OK`
 
 ### Access Permissions
@@ -1298,19 +1449,9 @@ None.
 **`search`**
 
 - Type: `string`
-- Required: Yes
-- Maximum length: `255`
-- Rules: `required`, `string`, `max:255`
-- Purpose: Case-insensitive English name match or Arabic name substring match.
-
-**`books_per_category`**
-
-- Type: `integer`
 - Required: No
-- Default: `10`
-- Minimum: `1`
-- Maximum: `30`
-- Rules: `sometimes`, `integer`, `min:1`, `max:30`
+- Purpose: Filter by a case-insensitive English name or Arabic name substring.
+- When non-empty, matching categories include their assigned books.
 
 ### Request Body
 
@@ -1320,11 +1461,79 @@ None.
 
 - **Status:** `200 OK`
 
-The payload shape matches [List Categories with Books](#list-categories-with-books):
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "name_ar": "برمجة",
+      "name_en": "Programming"
+    }
+  ]
+}
+```
+
+Each category field:
+
+- `id`: `integer`
+- `name_ar`: `string`
+- `name_en`: `string`
+- `books`: array of collection-book resources when `search` is non-empty
+
+### Error Responses
+
+- `500 Internal Server Error`
+  - Unexpected database or server failure.
+
+### Business Logic / Notes
+
+- Categories are ordered by ascending `id`.
+- An empty or omitted `search` returns category resources without books.
+- A non-empty `search` returns matching categories with all their books.
+- Books included with search results are ordered by ascending book `id`.
+
+## Search Categories
+
+### Endpoint Overview
+
+- **Method:** `GET`
+- **Full path:** `/api/categories`
+- **Purpose:** Search categories by English or Arabic name and return matching categories with their books.
+- **Success status:** `200 OK`
+
+### Access Permissions
+
+- **Role:** Public/Guest
+- **Authentication:** Not required
+- **Middleware:** None
+- **Ownership:** Not applicable
+
+### Request Headers
+
+- `Accept: application/json`
+- `Authorization` — Not required
+
+### URL Parameters
+
+None.
+
+### Query Parameters
+
+The optional `search` query parameter is described above.
+
+### Request Body
+
+None.
+
+### Successful Response
+
+- **Status:** `200 OK`
+
+The response is a category resource collection. Matching categories include their books:
 
 ```json
 {
-  "categories": [
+  "data": [
     {
       "id": 1,
       "name_ar": "برمجة",
@@ -1335,13 +1544,12 @@ The payload shape matches [List Categories with Books](#list-categories-with-boo
 }
 ```
 
-An empty match set returns `{"categories":[]}`.
+An empty match set returns `{"data":[]}`.
 
 ### Error Responses
 
-- `422 Unprocessable Content`
-  - `search` is missing or longer than 255 characters.
-  - `books_per_category` is invalid or outside `1..30`.
+- `500 Internal Server Error`
+  - Unexpected database or server failure.
 
 ### Business Logic / Notes
 
@@ -1349,7 +1557,78 @@ An empty match set returns `{"categories":[]}`.
 - English matching is case-insensitive.
 - Arabic matching uses the submitted text as a substring.
 - Matching categories are ordered by ascending `id`.
-- Books inside each category are ordered by ascending book `id`.
+- All books assigned to matching categories are included, ordered by ascending book `id`.
+
+## List Categories with Books
+
+### Endpoint Overview
+
+- **Method:** `GET`
+- **Full path:** `/api/categories/books`
+- **Purpose:** Return up to 30 categories and all books assigned to each.
+- **Success status:** `200 OK`
+
+### Access Permissions
+
+- **Role:** Public/Guest
+- **Authentication:** Not required
+- **Middleware:** None
+- **Ownership:** Not applicable
+
+### Request Headers
+
+- `Accept: application/json`
+
+### URL Parameters
+
+None.
+
+### Query Parameters
+
+**`page`**
+
+- Type: `integer`
+- Required: No
+- Default: `1`
+- Purpose: Select a page of up to 30 categories. The response does not include paginator metadata.
+
+### Request Body
+
+None.
+
+### Successful Response
+
+```json
+{
+  "categories": [
+    {
+      "id": 1,
+      "name_ar": "برمجة",
+      "name_en": "Programming",
+      "books": [
+        {
+          "id": 1,
+          "title_ar": "كتاب تجريبي",
+          "title_en": "A Sample Book",
+          "author": "Alex Author",
+          "rent_price": "12.50",
+          "image_url": "http://localhost/storage/books/sample.jpg"
+        }
+      ]
+    }
+  ]
+}
+```
+
+### Error Responses
+
+- `500 Internal Server Error`
+  - Unexpected database or server failure.
+
+### Business Logic / Notes
+
+- Categories and their books are ordered by ascending ID; `page` selects a batch of 30 categories.
+- This endpoint returns a `categories` array without paginator metadata.
 
 ## List Books in a Category
 
@@ -1383,11 +1662,17 @@ An empty match set returns `{"categories":[]}`.
 
 ### Query Parameters
 
+**`page`**
+
+- Type: `integer`
+- Required: No
+- Default: `1`
+
 **`per_page`**
 
 - Type: `integer`
 - Required: No
-- Default: `10`
+- Default: `10` in the controller; currently ignored by the service.
 - Minimum: `1`
 - Maximum: `50`
 - Rules: `sometimes`, `integer`, `min:1`, `max:50`
@@ -1426,7 +1711,7 @@ The response is a paginated `BookCollectionResource`.
     "last_page": 1,
     "links": [],
     "path": "http://localhost/api/categories/1/books",
-    "per_page": 10,
+    "per_page": 30,
     "to": 1,
     "total": 1
   }
@@ -1443,7 +1728,7 @@ The response is a paginated `BookCollectionResource`.
 ### Business Logic / Notes
 
 - Books are ordered by ascending book `id`.
-- Pagination uses `per_page` as the number of items per page.
+- The endpoint validates `per_page`, but the current service uses a fixed page size of 30.
 - Each item uses `BookCollectionResource`.
 
 ---
@@ -1640,6 +1925,7 @@ Possible error keys:
 - Wallet balance is checked but is not deducted at creation.
 - The wallet is deducted and copies are decremented later by the admin `send` action.
 - Saving a custom address updates the user's `address` immediately inside the transaction.
+- After creation, a notification is stored for each admin; Firebase push delivery is attempted for admins with a registered device token. Push failures are logged without failing the order request.
 
 ## List My Orders
 
@@ -1675,9 +1961,21 @@ None.
 - Default: `1`
 - Purpose: Page number.
 
+**`from`**
+
+- Type: `date` (`Y-m-d`)
+- Required: No
+- Purpose: Include orders created on or after this date.
+
+**`to`**
+
+- Type: `date` (`Y-m-d`)
+- Required: No
+- Purpose: Include orders created on or before this date; must be on or after `from` when both are supplied.
+
 Fixed page size:
 
-- `per_page`: `10`
+- `per_page`: `30`
 
 ### Request Body
 
@@ -1739,7 +2037,7 @@ Raw Laravel paginator.
   "links": [],
   "next_page_url": null,
   "path": "http://localhost/api/my-orders",
-  "per_page": 10,
+  "per_page": 30,
   "prev_page_url": null,
   "to": 1,
   "total": 1
@@ -1755,7 +2053,7 @@ Raw Laravel paginator.
 ### Business Logic / Notes
 
 - Results are scoped with `$user->orders()`.
-- Results are sorted by `latest()`.
+- Optional date filters apply to `created_at`; results are sorted by `latest()`.
 - `book.image_url` is the raw storage path, not a generated public URL.
 - The `user` relation is not loaded.
 
@@ -1799,7 +2097,7 @@ Raw Laravel paginator.
 
 Fixed page size:
 
-- `per_page`: `10`
+- `per_page`: `30`
 
 ### Request Body
 
@@ -1822,7 +2120,7 @@ Returns the same raw paginator shape and order/item/book fields as `GET /api/my-
   "links": [],
   "next_page_url": null,
   "path": "http://localhost/api/users/7/orders",
-  "per_page": 10,
+  "per_page": 30,
   "prev_page_url": null,
   "to": null,
   "total": 0
@@ -2040,7 +2338,7 @@ The controller returns `OrderResource`; it is wrapped under `data`.
 
 - **Method:** `GET`
 - **Full path:** `/api/admin/orders`
-- **Purpose:** List every order newest first.
+- **Purpose:** List orders newest first, optionally filtered by approval date.
 - **Success status:** `200 OK`
 
 ### Access Permissions
@@ -2067,9 +2365,21 @@ None.
 - Required: No
 - Default: `1`
 
+**`from`**
+
+- Type: `date` (`Y-m-d`)
+- Required: No
+- Purpose: Include orders approved on or after this date.
+
+**`to`**
+
+- Type: `date` (`Y-m-d`)
+- Required: No
+- Purpose: Include orders approved on or before this date; must be on or after `from` when both are supplied.
+
 Fixed page size:
 
-- `per_page`: `10`
+- `per_page`: `30`
 
 ### Request Body
 
@@ -2092,7 +2402,7 @@ Raw Laravel paginator. Each order includes `user` and `order_items`, and each it
   "links": [],
   "next_page_url": null,
   "path": "http://localhost/api/admin/orders",
-  "per_page": 10,
+  "per_page": 30,
   "prev_page_url": null,
   "to": null,
   "total": 0
@@ -2108,6 +2418,7 @@ Raw Laravel paginator. Each order includes `user` and `order_items`, and each it
 ### Business Logic / Notes
 
 - Query uses `latest()` and loads `user` plus `orderItems.book`.
+- Optional `from` and `to` filters apply to `approved_at`.
 - No status filtering or status modification occurs.
 
 ## Send an Order
@@ -2405,6 +2716,12 @@ None.
 - Required: No
 - Default: `1`
 
+**`search`**
+
+- Type: `string`
+- Required: No
+- Purpose: Match a substring of the user's name.
+
 Fixed page size:
 
 - `per_page`: `10`
@@ -2662,6 +2979,73 @@ Example balance-limit error:
 
 ---
 
+## Dashboard
+
+### Get Dashboard Statistics
+
+#### Endpoint Overview
+
+- **Method:** `GET`
+- **Full path:** `/api/admin/dashboard`
+- **Purpose:** Return library usage and borrowing statistics.
+- **Success status:** `200 OK`
+
+#### Access Permissions
+
+- **Role:** Admin
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`, `EnsureUserIsAdmin`
+
+#### Request Headers
+
+- `Authorization: Bearer <admin-token>`
+- `Accept: application/json`
+
+#### Request Parameters
+
+None.
+
+#### Successful Response
+
+```json
+{
+  "total_users": 12,
+  "total_books": 40,
+  "currently_borrowed_books": 8,
+  "borrowed_books": {
+    "this_month": 15,
+    "last_month": 11
+  },
+  "top_borrowed_books_this_month": [
+    {
+      "id": 3,
+      "title_en": "A Sample Book",
+      "title_ar": "كتاب تجريبي",
+      "total_borrowed": 5
+    }
+  ],
+  "top_borrowers_this_month": [
+    {
+      "id": 7,
+      "name": "Jane Smith",
+      "total_borrowed": 4
+    }
+  ]
+}
+```
+
+#### Business Logic / Notes
+
+- `total_users` counts regular users; `total_books` counts all book records.
+- `currently_borrowed_books` counts copies on `sent` and `received` orders.
+- Monthly borrowed counts and rankings include `sent`, `received`, and `returned` orders, grouped by the order's `approved_at` date.
+- The response includes up to three top books and two top borrowers for the current month.
+
+#### Error Responses
+
+- `401 Unauthenticated`
+- `403 Forbidden` when the authenticated account is not an admin.
+
 # Shared Response Formats
 
 ## Validation Error
@@ -2783,6 +3167,7 @@ When an order is returned directly or in a raw paginator:
 - `delivery_address`: `string`
 - `created_at`: date-time string
 - `updated_at`: date-time string
+- `reminder_sent_at`: date-time string or `null`
 - `user`: User object when loaded
 - `order_items`: array when loaded
 

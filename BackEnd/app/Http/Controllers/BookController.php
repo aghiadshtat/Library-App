@@ -18,30 +18,17 @@ class BookController extends Controller
     ) {}
 
     public function index(Request $request)
-{
-    $validated = $request->validate([
-        'search' => ['sometimes', 'string', 'max:255'],
-    ]);
-
-    $search = $validated['search'] ?? null;
-
-    $books = $this->bookService->getBooks($search);
-
-    return BookCollectionResource::collection($books);
-}
-
-
-    // public function show(Book $book): JsonResponse
-    // {
-    //     return response()->json(new BookResource($book));
-    // }
+    {
+        $search = $request->query('search') ?? null;
+        $books = $this->bookService->getBooks($search);
+        return BookCollectionResource::collection($books);
+    }
 
     public function show(Book $book): JsonResponse
-{
-    $book->load('categories');
-
-    return response()->json(new BookResource($book));
-}
+    {
+        $book->load('categories');
+        return response()->json(new BookResource($book));
+    }
 
     public function store(StoreBookRequest $request): JsonResponse
     {

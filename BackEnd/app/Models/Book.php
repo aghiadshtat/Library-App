@@ -29,7 +29,7 @@ class Book extends Model
 
     #Added by Rabie
     public function categories(): BelongsToMany
-{
-    return $this->belongsToMany(Category::class);
-}
+    {
+        return $this->belongsToMany(Category::class);
+    }
 }

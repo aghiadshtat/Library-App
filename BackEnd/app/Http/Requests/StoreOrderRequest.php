@@ -15,7 +15,6 @@ class StoreOrderRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // Order items
             'items' => [
                 'required',
                 'array',
@@ -41,7 +40,6 @@ class StoreOrderRequest extends FormRequest
                 'min:1',
             ],
 
-            // Borrow duration
             'borrow_days' => [
                 'required',
                 'integer',
@@ -49,7 +47,6 @@ class StoreOrderRequest extends FormRequest
                 'max:30',
             ],
 
-            // Delivery address
             'address_type' => [
                 'required',
                 Rule::in(['saved', 'custom']),

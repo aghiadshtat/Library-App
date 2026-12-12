@@ -16,42 +16,36 @@ use App\Http\Controllers\CategoryController;
 Route::post('/register', [AuthController::class, 'register'])->name('register');
 Route::post('/login', [AuthController::class, 'login'])->name('login');
 Route::post('/admin', [AuthController::class, 'loginAdmin'])->name('admin');
+Route::get('/books', [BookController::class, 'index']);
+Route::get('/books/{book}', [BookController::class, 'show']);
+Route::get('/categories', [CategoryController::class, 'index']);
+Route::get('/categories/books', [CategoryController::class, 'getCategoriesWithBooks']);
+Route::get('/categories/{category}/books', [CategoryController::class, 'getBooksByCategory']);
 
 Route::middleware('auth:sanctum')->group(function () {
-
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/me', [AuthController::class, 'me'])->name('me');
 
-});
+    Route::post('/device-tokens', [DeviceTokenController::class,'store',]);
 
-Route::get('/books', [BookController::class, 'index']);
-Route::get('/books/{book}', [BookController::class, 'show']);
+    Route::prefix('notifications')->group(function () {
+        Route::get('/', [NotificationController::class, 'index']);
+        Route::get('/unread-count', [NotificationController::class, 'unreadCount']);
+        Route::patch('/{id}/read', [NotificationController::class, 'markAsRead']);
+        Route::patch('/read-all', [NotificationController::class, 'markAllAsRead']);
+    });
 
-Route::middleware('auth:sanctum')->prefix('notifications')->group(function () {
-    Route::get('/', [NotificationController::class, 'index']);
-    Route::get('/unread-count', [NotificationController::class, 'unreadCount']);
-    Route::patch('/{id}/read', [NotificationController::class, 'markAsRead']);
-    Route::patch('/read-all', [NotificationController::class, 'markAllAsRead']);
-});
+    Route::patch('/orders/{order}/cancel', [OrderController::class, 'cancel'])->can('cancel', 'order');
 
-Route::middleware('auth:sanctum')->group(function () {
-    Route::post('/device-tokens', [
-        DeviceTokenController::class,
-        'store',
-    ]);
-});
+    Route::get('/users/{user}/orders', [OrderController::class, 'getUserOrders'])->can('viewUserOrders', 'user');
+    Route::get('/orders/{order}', [OrderController::class, 'show'])->can('view', 'order');
 
-Route::get('/categories', [CategoryController::class, 'getCategoriesWithBooks']);
-Route::get('/categories/search', [CategoryController::class, 'searchCategories']);
-Route::get('/categories/{category}/books', [CategoryController::class, 'getBooksByCategory']);
-Route::middleware('auth:sanctum')->group(function () {
     //Admin
     Route::middleware(EnsureUserIsAdmin::class)->prefix('admin')->group(function () {
         Route::post('/books', [BookController::class, 'store']);
         Route::put('/books/{book}', [BookController::class, 'update']);
         Route::delete('/books/{book}', [BookController::class, 'destroy']);
 
-        // Admin: Get all borrowing orders
         Route::get('/orders', [OrderController::class, 'index']);
         Route::patch('/orders/{order}/send', [OrderController::class, 'send']);
         Route::patch('/orders/{order}/receive',[OrderController::class, 'receive']);
@@ -70,20 +64,5 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/orders', [OrderController::class, 'store']);
     });
 });
-
-Route::middleware('auth:sanctum')->group(function () {
-
-    // Shared: Admin and User
-    Route::patch('/orders/{order}/cancel', [OrderController::class, 'cancel'])
-        ->can('cancel', 'order');
-
-    Route::get('/users/{user}/orders', [OrderController::class, 'getUserOrders'])
-        ->can('viewUserOrders', 'user');
-
-    Route::get('/orders/{order}', [OrderController::class, 'show'])
-        ->can('view', 'order');
-
-});
-
 
 

@@ -198,7 +198,7 @@ NewBook _newBook() => const NewBook(
   descriptionAr: 'وصف باللغة العربية',
   totalCopies: 5,
   rentPrice: 2.5,
-  categoryIds: [3],
+  categoryId: 3,
 );
 
 class _BookFormAdapter implements HttpClientAdapter {
@@ -298,7 +298,7 @@ extension on NewBook {
     descriptionAr: descriptionAr,
     totalCopies: totalCopies,
     rentPrice: rentPrice,
-    categoryIds: categoryIds,
+    categoryId: categoryId,
     imageBytes: bytes,
     imageName: name,
   );

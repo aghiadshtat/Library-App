@@ -133,7 +133,7 @@ class _BookFormScreenState extends State<BookFormScreen> {
       descriptionAr: _descriptionArController.text.trim(),
       totalCopies: int.parse(_totalCopiesController.text.trim()),
       rentPrice: double.parse(_rentPriceController.text.trim()),
-      categoryIds: [categoryId],
+      categoryId: categoryId,
       imageBytes: _imageBytes,
       imageName: _imageName,
     );

@@ -34,10 +34,16 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m6(total) => "الإجمالي التقديري: ${total}";
 
-  static String m7(name) => "مرحباً، ${name}";
+  static String m7(current, last) => "الصفحة ${current} من ${last}";
+
+  static String m8(count) => "إجمالي الكتب: ${count}";
+
+  static String m9(name) => "مرحباً، ${name}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
+    "addEditBook": MessageLookupByLibrary.simpleMessage("إضافة / تعديل كتاب"),
+    "addNewBook": MessageLookupByLibrary.simpleMessage("إضافة كتاب جديد"),
     "addToCart": MessageLookupByLibrary.simpleMessage("أضف إلى السلة"),
     "addToFavorites": MessageLookupByLibrary.simpleMessage("أضف إلى المفضلة"),
     "adminAccessDenied": MessageLookupByLibrary.simpleMessage(
@@ -61,28 +67,105 @@ class MessageLookup extends MessageLookupByLibrary {
     "availableCopies": m0,
     "bookAddedToCart": m1,
     "bookAuthor": m2,
+    "bookAuthorName": MessageLookupByLibrary.simpleMessage("اسم المؤلف"),
+    "bookAuthorNameEnglish": MessageLookupByLibrary.simpleMessage(
+      "اسم المؤلف (بالإنجليزية)",
+    ),
+    "bookCategoriesHint": MessageLookupByLibrary.simpleMessage(
+      "اختر تصنيفاً واحداً، وسيُستخدم للتسميتين العربية والإنجليزية.",
+    ),
     "bookCategory": m3,
+    "bookCategoryLabel": MessageLookupByLibrary.simpleMessage("تصنيف الكتاب"),
+    "bookCreateFailed": MessageLookupByLibrary.simpleMessage(
+      "تعذّرت إضافة الكتاب. تحقق من البيانات وحاول مرة أخرى.",
+    ),
+    "bookCreated": MessageLookupByLibrary.simpleMessage(
+      "تمت إضافة الكتاب بنجاح.",
+    ),
+    "bookDescriptionAr": MessageLookupByLibrary.simpleMessage(
+      "وصف الكتاب بالعربية",
+    ),
+    "bookDescriptionEn": MessageLookupByLibrary.simpleMessage(
+      "وصف الكتاب بالإنجليزية",
+    ),
     "bookRentalFee": m4,
+    "bookTitleAr": MessageLookupByLibrary.simpleMessage(
+      "عنوان الكتاب بالعربية",
+    ),
+    "bookTitleEn": MessageLookupByLibrary.simpleMessage(
+      "عنوان الكتاب بالإنجليزية",
+    ),
     "bookUnavailable": MessageLookupByLibrary.simpleMessage("غير متوفر"),
+    "bookValidationFailed": MessageLookupByLibrary.simpleMessage(
+      "تحقق من بيانات الكتاب المدخلة.",
+    ),
+    "booksLoadFailed": MessageLookupByLibrary.simpleMessage(
+      "تعذّر تحميل الكتب. حاول مرة أخرى.",
+    ),
+    "booksSubtitle": MessageLookupByLibrary.simpleMessage(
+      "استعرض الكتب الموجودة في المكتبة.",
+    ),
+    "booksTitle": MessageLookupByLibrary.simpleMessage("فهرس الكتب"),
+    "borrowRequests": MessageLookupByLibrary.simpleMessage("طلبات الاستعارة"),
+    "cancel": MessageLookupByLibrary.simpleMessage("إلغاء"),
     "cart": MessageLookupByLibrary.simpleMessage("السلة"),
     "cartEmpty": MessageLookupByLibrary.simpleMessage("سلتك فارغة."),
+    "catalogManagement": MessageLookupByLibrary.simpleMessage("إدارة الفهرس"),
+    "categoriesLoadFailed": MessageLookupByLibrary.simpleMessage(
+      "تعذّر تحميل التصنيفات.",
+    ),
+    "categoryArabic": MessageLookupByLibrary.simpleMessage(
+      "التصنيف (بالعربية)",
+    ),
     "categoryBooksAddedLater": m5,
+    "categoryEnglish": MessageLookupByLibrary.simpleMessage(
+      "التصنيف (بالإنجليزية)",
+    ),
     "categoryFiction": MessageLookupByLibrary.simpleMessage("روايات"),
     "categoryHistory": MessageLookupByLibrary.simpleMessage("تاريخ"),
     "categoryLiterature": MessageLookupByLibrary.simpleMessage("أدب"),
     "categoryScience": MessageLookupByLibrary.simpleMessage("علوم"),
+    "chooseCoverImage": MessageLookupByLibrary.simpleMessage(
+      "اختيار صورة الغلاف",
+    ),
+    "clearSearch": MessageLookupByLibrary.simpleMessage("مسح البحث"),
     "confirmPassword": MessageLookupByLibrary.simpleMessage(
       "تأكيد كلمة المرور",
     ),
+    "coverImageOptional": MessageLookupByLibrary.simpleMessage(
+      "صورة الغلاف (اختيارية)",
+    ),
+    "coverImageTitle": MessageLookupByLibrary.simpleMessage("صورة غلاف الكتاب"),
+    "coverImageUploadHint": MessageLookupByLibrary.simpleMessage(
+      "اختر صورة للغلاف من جهازك",
+    ),
     "createAccount": MessageLookupByLibrary.simpleMessage("إنشاء حساب"),
+    "createBook": MessageLookupByLibrary.simpleMessage("حفظ الكتاب"),
+    "creatingBook": MessageLookupByLibrary.simpleMessage("جارٍ حفظ الكتاب..."),
+    "decreaseCopies": MessageLookupByLibrary.simpleMessage("إنقاص عدد النسخ"),
+    "emptyBooks": MessageLookupByLibrary.simpleMessage("لا توجد كتب لعرضها."),
     "estimatedTotal": m6,
     "favorites": MessageLookupByLibrary.simpleMessage("المفضلة"),
     "fullName": MessageLookupByLibrary.simpleMessage("الاسم الكامل"),
     "hidePassword": MessageLookupByLibrary.simpleMessage("إخفاء كلمة المرور"),
     "home": MessageLookupByLibrary.simpleMessage("الرئيسية"),
+    "imageReadFailed": MessageLookupByLibrary.simpleMessage(
+      "تعذّرت قراءة الصورة المحددة.",
+    ),
+    "imageTooLarge": MessageLookupByLibrary.simpleMessage(
+      "يجب ألا يتجاوز حجم الصورة 2 ميغابايت.",
+    ),
+    "increaseCopies": MessageLookupByLibrary.simpleMessage("زيادة عدد النسخ"),
+    "invalidCopies": MessageLookupByLibrary.simpleMessage(
+      "أدخل عدداً صحيحاً أكبر من صفر.",
+    ),
     "invalidCredentials": MessageLookupByLibrary.simpleMessage(
       "رقم الهاتف أو اسم المستخدم أو كلمة المرور غير صحيحة.",
     ),
+    "invalidRentPrice": MessageLookupByLibrary.simpleMessage(
+      "أدخل رسوماً صحيحة غير سالبة.",
+    ),
+    "loadingBooks": MessageLookupByLibrary.simpleMessage("جارٍ تحميل الكتب..."),
     "loginButton": MessageLookupByLibrary.simpleMessage("تسجيل الدخول"),
     "loginFailed": MessageLookupByLibrary.simpleMessage(
       "تعذّر تسجيل الدخول. حاول مرة أخرى.",
@@ -98,9 +181,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "networkError": MessageLookupByLibrary.simpleMessage(
       "تعذّر الاتصال. تحقق من الاتصال وعنوان الخادم.",
     ),
+    "nextPage": MessageLookupByLibrary.simpleMessage("الصفحة التالية"),
     "noAccount": MessageLookupByLibrary.simpleMessage("ليس لديك حساب؟"),
     "noBooksMatchSearch": MessageLookupByLibrary.simpleMessage(
       "لا توجد كتب تطابق بحثك.",
+    ),
+    "noCategoriesAvailable": MessageLookupByLibrary.simpleMessage(
+      "لا توجد تصنيفات متاحة.",
+    ),
+    "noMatchingCategories": MessageLookupByLibrary.simpleMessage(
+      "لا توجد تصنيفات مطابقة.",
     ),
     "noMoreCopiesAvailable": MessageLookupByLibrary.simpleMessage(
       "لا توجد نسخ إضافية متاحة من هذا الكتاب.",
@@ -111,9 +201,11 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "openCart": MessageLookupByLibrary.simpleMessage("فتح السلة"),
     "orders": MessageLookupByLibrary.simpleMessage("الطلبات"),
+    "outOfStock": MessageLookupByLibrary.simpleMessage("نفدت الكمية"),
     "pageAddedLater": MessageLookupByLibrary.simpleMessage(
       "ستتم إضافة هذه الصفحة في خطوة لاحقة.",
     ),
+    "pageIndicator": m7,
     "password": MessageLookupByLibrary.simpleMessage("كلمة المرور"),
     "passwordTooShort": MessageLookupByLibrary.simpleMessage(
       "يجب ألا تقل كلمة المرور عن 8 أحرف.",
@@ -125,6 +217,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "أدخل 10 أرقام بالضبط.",
     ),
     "phoneNumber": MessageLookupByLibrary.simpleMessage("رقم الهاتف"),
+    "previousPage": MessageLookupByLibrary.simpleMessage("الصفحة السابقة"),
     "profile": MessageLookupByLibrary.simpleMessage("الملف الشخصي"),
     "registerButton": MessageLookupByLibrary.simpleMessage("إنشاء حساب"),
     "registerSubtitle": MessageLookupByLibrary.simpleMessage(
@@ -134,13 +227,25 @@ class MessageLookup extends MessageLookupByLibrary {
     "registrationFailed": MessageLookupByLibrary.simpleMessage(
       "تعذّر إنشاء الحساب. تحقق من بياناتك وحاول مرة أخرى.",
     ),
+    "removeCoverImage": MessageLookupByLibrary.simpleMessage(
+      "إزالة صورة الغلاف",
+    ),
     "removeFromCart": MessageLookupByLibrary.simpleMessage("إزالة من السلة"),
     "removeFromFavorites": MessageLookupByLibrary.simpleMessage(
       "إزالة من المفضلة",
     ),
+    "rentPriceLabel": MessageLookupByLibrary.simpleMessage("رسوم الاستعارة"),
+    "rentPricePerDayLabel": MessageLookupByLibrary.simpleMessage(
+      "رسوم الاستعارة (لكل يوم)",
+    ),
     "requiredField": MessageLookupByLibrary.simpleMessage("هذا الحقل مطلوب."),
     "retry": MessageLookupByLibrary.simpleMessage("إعادة المحاولة"),
     "searchBooks": MessageLookupByLibrary.simpleMessage("ابحث عن الكتب"),
+    "searchCategories": MessageLookupByLibrary.simpleMessage("ابحث عن تصنيف"),
+    "selectBookCategory": MessageLookupByLibrary.simpleMessage(
+      "اختر تصنيفاً واحداً.",
+    ),
+    "selectCategory": MessageLookupByLibrary.simpleMessage("اختر تصنيفاً"),
     "serverError": MessageLookupByLibrary.simpleMessage(
       "الخادم غير متاح مؤقتاً. حاول مرة أخرى.",
     ),
@@ -153,8 +258,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "timeoutError": MessageLookupByLibrary.simpleMessage(
       "انتهت مهلة الطلب. حاول مرة أخرى.",
     ),
+    "totalBooks": m8,
+    "totalCopiesLabel": MessageLookupByLibrary.simpleMessage("عدد النسخ"),
     "unexpectedError": MessageLookupByLibrary.simpleMessage(
       "حدث خطأ. حاول مرة أخرى.",
+    ),
+    "userActivityReport": MessageLookupByLibrary.simpleMessage(
+      "تقارير نشاط المستخدمين",
     ),
     "username": MessageLookupByLibrary.simpleMessage("اسم المستخدم"),
     "usernameHelp": MessageLookupByLibrary.simpleMessage(
@@ -163,8 +273,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "usernameInvalid": MessageLookupByLibrary.simpleMessage(
       "استخدم من 3 إلى 30 حرفاً إنجليزياً صغيراً أو رقماً أو شرطة سفلية.",
     ),
+    "usersAndWallets": MessageLookupByLibrary.simpleMessage(
+      "إدارة المستخدمين والمحافظ",
+    ),
     "viewAll": MessageLookupByLibrary.simpleMessage("عرض الكل"),
     "walletBalance": MessageLookupByLibrary.simpleMessage("رصيد المحفظة"),
-    "welcomeAdmin": m7,
+    "welcomeAdmin": m9,
   };
 }

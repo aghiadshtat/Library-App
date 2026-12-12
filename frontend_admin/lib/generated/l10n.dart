@@ -1,7 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-
 import 'intl/messages_all.dart';
 
 // **************************************************************************
@@ -120,6 +119,501 @@ class S {
     );
   }
 
+  /// `Books Catalog`
+  String get booksTitle {
+    return Intl.message(
+      'Books Catalog',
+      name: 'booksTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Catalog Management`
+  String get catalogManagement {
+    return Intl.message(
+      'Catalog Management',
+      name: 'catalogManagement',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Browse the books in the library.`
+  String get booksSubtitle {
+    return Intl.message(
+      'Browse the books in the library.',
+      name: 'booksSubtitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Total books: {count}`
+  String totalBooks(Object count) {
+    return Intl.message(
+      'Total books: $count',
+      name: 'totalBooks',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Add / Edit Book`
+  String get addEditBook {
+    return Intl.message(
+      'Add / Edit Book',
+      name: 'addEditBook',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Borrow Requests`
+  String get borrowRequests {
+    return Intl.message(
+      'Borrow Requests',
+      name: 'borrowRequests',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `User Activity Report`
+  String get userActivityReport {
+    return Intl.message(
+      'User Activity Report',
+      name: 'userActivityReport',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Users & Wallets`
+  String get usersAndWallets {
+    return Intl.message(
+      'Users & Wallets',
+      name: 'usersAndWallets',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add New Book`
+  String get addNewBook {
+    return Intl.message('Add New Book', name: 'addNewBook', desc: '', args: []);
+  }
+
+  /// `Book title in English`
+  String get bookTitleEn {
+    return Intl.message(
+      'Book title in English',
+      name: 'bookTitleEn',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Book title in Arabic`
+  String get bookTitleAr {
+    return Intl.message(
+      'Book title in Arabic',
+      name: 'bookTitleAr',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Author name`
+  String get bookAuthorName {
+    return Intl.message(
+      'Author name',
+      name: 'bookAuthorName',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Author (English only)`
+  String get bookAuthorNameEnglish {
+    return Intl.message(
+      'Author (English only)',
+      name: 'bookAuthorNameEnglish',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Book description in English`
+  String get bookDescriptionEn {
+    return Intl.message(
+      'Book description in English',
+      name: 'bookDescriptionEn',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Book description in Arabic`
+  String get bookDescriptionAr {
+    return Intl.message(
+      'Book description in Arabic',
+      name: 'bookDescriptionAr',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Number of copies`
+  String get totalCopiesLabel {
+    return Intl.message(
+      'Number of copies',
+      name: 'totalCopiesLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rental fee`
+  String get rentPriceLabel {
+    return Intl.message(
+      'Rental fee',
+      name: 'rentPriceLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rental fee (per day)`
+  String get rentPricePerDayLabel {
+    return Intl.message(
+      'Rental fee (per day)',
+      name: 'rentPricePerDayLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Book category`
+  String get bookCategoryLabel {
+    return Intl.message(
+      'Book category',
+      name: 'bookCategoryLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Category (English)`
+  String get categoryEnglish {
+    return Intl.message(
+      'Category (English)',
+      name: 'categoryEnglish',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Category (Arabic)`
+  String get categoryArabic {
+    return Intl.message(
+      'Category (Arabic)',
+      name: 'categoryArabic',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose a category`
+  String get selectCategory {
+    return Intl.message(
+      'Choose a category',
+      name: 'selectCategory',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose one category. It will be shared by both language labels.`
+  String get bookCategoriesHint {
+    return Intl.message(
+      'Choose one category. It will be shared by both language labels.',
+      name: 'bookCategoriesHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `There are no categories available.`
+  String get noCategoriesAvailable {
+    return Intl.message(
+      'There are no categories available.',
+      name: 'noCategoriesAvailable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Search categories`
+  String get searchCategories {
+    return Intl.message(
+      'Search categories',
+      name: 'searchCategories',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No matching categories.`
+  String get noMatchingCategories {
+    return Intl.message(
+      'No matching categories.',
+      name: 'noMatchingCategories',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not load categories.`
+  String get categoriesLoadFailed {
+    return Intl.message(
+      'Could not load categories.',
+      name: 'categoriesLoadFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose one category.`
+  String get selectBookCategory {
+    return Intl.message(
+      'Choose one category.',
+      name: 'selectBookCategory',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter a whole number greater than zero.`
+  String get invalidCopies {
+    return Intl.message(
+      'Enter a whole number greater than zero.',
+      name: 'invalidCopies',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter a valid, non-negative rental fee.`
+  String get invalidRentPrice {
+    return Intl.message(
+      'Enter a valid, non-negative rental fee.',
+      name: 'invalidRentPrice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Cover image (optional)`
+  String get coverImageOptional {
+    return Intl.message(
+      'Cover image (optional)',
+      name: 'coverImageOptional',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Book cover image`
+  String get coverImageTitle {
+    return Intl.message(
+      'Book cover image',
+      name: 'coverImageTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose a cover image from your device`
+  String get coverImageUploadHint {
+    return Intl.message(
+      'Choose a cover image from your device',
+      name: 'coverImageUploadHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose cover image`
+  String get chooseCoverImage {
+    return Intl.message(
+      'Choose cover image',
+      name: 'chooseCoverImage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Remove cover image`
+  String get removeCoverImage {
+    return Intl.message(
+      'Remove cover image',
+      name: 'removeCoverImage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Increase number of copies`
+  String get increaseCopies {
+    return Intl.message(
+      'Increase number of copies',
+      name: 'increaseCopies',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Decrease number of copies`
+  String get decreaseCopies {
+    return Intl.message(
+      'Decrease number of copies',
+      name: 'decreaseCopies',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The image must not exceed 2 MB.`
+  String get imageTooLarge {
+    return Intl.message(
+      'The image must not exceed 2 MB.',
+      name: 'imageTooLarge',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not read the selected image.`
+  String get imageReadFailed {
+    return Intl.message(
+      'Could not read the selected image.',
+      name: 'imageReadFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Save book`
+  String get createBook {
+    return Intl.message('Save book', name: 'createBook', desc: '', args: []);
+  }
+
+  /// `Saving book...`
+  String get creatingBook {
+    return Intl.message(
+      'Saving book...',
+      name: 'creatingBook',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Book added successfully.`
+  String get bookCreated {
+    return Intl.message(
+      'Book added successfully.',
+      name: 'bookCreated',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not add the book. Check the details and try again.`
+  String get bookCreateFailed {
+    return Intl.message(
+      'Could not add the book. Check the details and try again.',
+      name: 'bookCreateFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Check the entered book details.`
+  String get bookValidationFailed {
+    return Intl.message(
+      'Check the entered book details.',
+      name: 'bookValidationFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Cancel`
+  String get cancel {
+    return Intl.message('Cancel', name: 'cancel', desc: '', args: []);
+  }
+
+  /// `Out of Stock`
+  String get outOfStock {
+    return Intl.message('Out of Stock', name: 'outOfStock', desc: '', args: []);
+  }
+
+  /// `Loading books...`
+  String get loadingBooks {
+    return Intl.message(
+      'Loading books...',
+      name: 'loadingBooks',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not load books. Please try again.`
+  String get booksLoadFailed {
+    return Intl.message(
+      'Could not load books. Please try again.',
+      name: 'booksLoadFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `There are no books to show.`
+  String get emptyBooks {
+    return Intl.message(
+      'There are no books to show.',
+      name: 'emptyBooks',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Previous page`
+  String get previousPage {
+    return Intl.message(
+      'Previous page',
+      name: 'previousPage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Next page`
+  String get nextPage {
+    return Intl.message('Next page', name: 'nextPage', desc: '', args: []);
+  }
+
+  /// `Page {current} of {last}`
+  String pageIndicator(Object current, Object last) {
+    return Intl.message(
+      'Page $current of $last',
+      name: 'pageIndicator',
+      desc: '',
+      args: [current, last],
+    );
+  }
+
   /// `Sign out`
   String get logoutButton {
     return Intl.message('Sign out', name: 'logoutButton', desc: '', args: []);
@@ -150,6 +644,16 @@ class S {
     return Intl.message(
       'Search books',
       name: 'searchBooks',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Clear search`
+  String get clearSearch {
+    return Intl.message(
+      'Clear search',
+      name: 'clearSearch',
       desc: '',
       args: [],
     );

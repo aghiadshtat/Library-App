@@ -70,6 +70,8 @@ class StoreBookRequest extends FormRequest
                 'numeric',
                 'min:0',
             ],
+            'category_ids' => ['required', 'array', 'min:1','max:3'],
+            'category_ids.*' => ['required', 'integer', 'distinct', 'exists:categories,id'],
         ];
     }
 }

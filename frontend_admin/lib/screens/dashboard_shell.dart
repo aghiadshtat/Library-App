@@ -68,6 +68,13 @@ class _DashboardShellState extends State<DashboardShell> {
     });
   }
 
+  void _onBookCreated() {
+    _searchDebounce?.cancel();
+    _searchController.clear();
+    context.read<BooksProvider>().refresh();
+    _selectPage(DashboardPage.booksCatalog);
+  }
+
   Future<void> _logout() async {
     try {
       await context.read<AuthProvider>().logout();
@@ -89,7 +96,11 @@ class _DashboardShellState extends State<DashboardShell> {
         onAddBook: () => _openBookForm(null),
         onEditBook: _openBookForm,
       ),
-      DashboardPage.bookForm => BookFormScreen(book: _selectedBook),
+      DashboardPage.bookForm => BookFormScreen(
+        book: _selectedBook,
+        onBookCreated: _onBookCreated,
+        onCancel: () => _selectPage(DashboardPage.booksCatalog),
+      ),
       DashboardPage.borrowRequests => DashboardPlaceholderScreen(
         title: localizations.borrowRequests,
         message: localizations.pageAddedLater,

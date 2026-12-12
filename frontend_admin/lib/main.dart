@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import 'generated/l10n.dart';
 import 'providers/auth_provider.dart';
+import 'providers/book_form_provider.dart';
 import 'providers/books_provider.dart';
 import 'providers/locale_provider.dart';
 import 'routing/auth_gate.dart';
@@ -43,6 +44,7 @@ class MyApp extends StatelessWidget {
           },
         ),
         ChangeNotifierProvider(create: (_) => BooksProvider(booksService)),
+        ChangeNotifierProvider(create: (_) => BookFormProvider(booksService)),
       ],
       child: const _AdminApplication(),
     );

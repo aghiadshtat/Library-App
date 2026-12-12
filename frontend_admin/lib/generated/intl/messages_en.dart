@@ -67,9 +67,36 @@ class MessageLookup extends MessageLookupByLibrary {
     "availableCopies": m0,
     "bookAddedToCart": m1,
     "bookAuthor": m2,
+    "bookAuthorName": MessageLookupByLibrary.simpleMessage("Author name"),
+    "bookAuthorNameEnglish": MessageLookupByLibrary.simpleMessage(
+      "Author (English only)",
+    ),
+    "bookCategoriesHint": MessageLookupByLibrary.simpleMessage(
+      "Choose one category. It will be shared by both language labels.",
+    ),
     "bookCategory": m3,
+    "bookCategoryLabel": MessageLookupByLibrary.simpleMessage("Book category"),
+    "bookCreateFailed": MessageLookupByLibrary.simpleMessage(
+      "Could not add the book. Check the details and try again.",
+    ),
+    "bookCreated": MessageLookupByLibrary.simpleMessage(
+      "Book added successfully.",
+    ),
+    "bookDescriptionAr": MessageLookupByLibrary.simpleMessage(
+      "Book description in Arabic",
+    ),
+    "bookDescriptionEn": MessageLookupByLibrary.simpleMessage(
+      "Book description in English",
+    ),
     "bookRentalFee": m4,
+    "bookTitleAr": MessageLookupByLibrary.simpleMessage("Book title in Arabic"),
+    "bookTitleEn": MessageLookupByLibrary.simpleMessage(
+      "Book title in English",
+    ),
     "bookUnavailable": MessageLookupByLibrary.simpleMessage("Unavailable"),
+    "bookValidationFailed": MessageLookupByLibrary.simpleMessage(
+      "Check the entered book details.",
+    ),
     "booksLoadFailed": MessageLookupByLibrary.simpleMessage(
       "Could not load books. Please try again.",
     ),
@@ -78,19 +105,42 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "booksTitle": MessageLookupByLibrary.simpleMessage("Books Catalog"),
     "borrowRequests": MessageLookupByLibrary.simpleMessage("Borrow Requests"),
+    "cancel": MessageLookupByLibrary.simpleMessage("Cancel"),
     "cart": MessageLookupByLibrary.simpleMessage("Cart"),
     "cartEmpty": MessageLookupByLibrary.simpleMessage("Your cart is empty."),
     "catalogManagement": MessageLookupByLibrary.simpleMessage(
       "Catalog Management",
     ),
+    "categoriesLoadFailed": MessageLookupByLibrary.simpleMessage(
+      "Could not load categories.",
+    ),
+    "categoryArabic": MessageLookupByLibrary.simpleMessage("Category (Arabic)"),
     "categoryBooksAddedLater": m5,
+    "categoryEnglish": MessageLookupByLibrary.simpleMessage(
+      "Category (English)",
+    ),
     "categoryFiction": MessageLookupByLibrary.simpleMessage("Fiction"),
     "categoryHistory": MessageLookupByLibrary.simpleMessage("History"),
     "categoryLiterature": MessageLookupByLibrary.simpleMessage("Literature"),
     "categoryScience": MessageLookupByLibrary.simpleMessage("Science"),
+    "chooseCoverImage": MessageLookupByLibrary.simpleMessage(
+      "Choose cover image",
+    ),
     "clearSearch": MessageLookupByLibrary.simpleMessage("Clear search"),
     "confirmPassword": MessageLookupByLibrary.simpleMessage("Confirm password"),
+    "coverImageOptional": MessageLookupByLibrary.simpleMessage(
+      "Cover image (optional)",
+    ),
+    "coverImageTitle": MessageLookupByLibrary.simpleMessage("Book cover image"),
+    "coverImageUploadHint": MessageLookupByLibrary.simpleMessage(
+      "Choose a cover image from your device",
+    ),
     "createAccount": MessageLookupByLibrary.simpleMessage("Create account"),
+    "createBook": MessageLookupByLibrary.simpleMessage("Save book"),
+    "creatingBook": MessageLookupByLibrary.simpleMessage("Saving book..."),
+    "decreaseCopies": MessageLookupByLibrary.simpleMessage(
+      "Decrease number of copies",
+    ),
     "emptyBooks": MessageLookupByLibrary.simpleMessage(
       "There are no books to show.",
     ),
@@ -99,8 +149,23 @@ class MessageLookup extends MessageLookupByLibrary {
     "fullName": MessageLookupByLibrary.simpleMessage("Full name"),
     "hidePassword": MessageLookupByLibrary.simpleMessage("Hide password"),
     "home": MessageLookupByLibrary.simpleMessage("Home"),
+    "imageReadFailed": MessageLookupByLibrary.simpleMessage(
+      "Could not read the selected image.",
+    ),
+    "imageTooLarge": MessageLookupByLibrary.simpleMessage(
+      "The image must not exceed 2 MB.",
+    ),
+    "increaseCopies": MessageLookupByLibrary.simpleMessage(
+      "Increase number of copies",
+    ),
+    "invalidCopies": MessageLookupByLibrary.simpleMessage(
+      "Enter a whole number greater than zero.",
+    ),
     "invalidCredentials": MessageLookupByLibrary.simpleMessage(
       "The phone number/username or password is incorrect.",
+    ),
+    "invalidRentPrice": MessageLookupByLibrary.simpleMessage(
+      "Enter a valid, non-negative rental fee.",
     ),
     "loadingBooks": MessageLookupByLibrary.simpleMessage("Loading books..."),
     "loginButton": MessageLookupByLibrary.simpleMessage("Log in"),
@@ -124,6 +189,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "noBooksMatchSearch": MessageLookupByLibrary.simpleMessage(
       "No books match your search.",
+    ),
+    "noCategoriesAvailable": MessageLookupByLibrary.simpleMessage(
+      "There are no categories available.",
+    ),
+    "noMatchingCategories": MessageLookupByLibrary.simpleMessage(
+      "No matching categories.",
     ),
     "noMoreCopiesAvailable": MessageLookupByLibrary.simpleMessage(
       "No more copies of this book are available.",
@@ -162,16 +233,29 @@ class MessageLookup extends MessageLookupByLibrary {
     "registrationFailed": MessageLookupByLibrary.simpleMessage(
       "Could not create your account. Check your details and try again.",
     ),
+    "removeCoverImage": MessageLookupByLibrary.simpleMessage(
+      "Remove cover image",
+    ),
     "removeFromCart": MessageLookupByLibrary.simpleMessage("Remove from cart"),
     "removeFromFavorites": MessageLookupByLibrary.simpleMessage(
       "Remove from favorites",
     ),
     "rentPriceLabel": MessageLookupByLibrary.simpleMessage("Rental fee"),
+    "rentPricePerDayLabel": MessageLookupByLibrary.simpleMessage(
+      "Rental fee (per day)",
+    ),
     "requiredField": MessageLookupByLibrary.simpleMessage(
       "This field is required.",
     ),
     "retry": MessageLookupByLibrary.simpleMessage("Retry"),
     "searchBooks": MessageLookupByLibrary.simpleMessage("Search books"),
+    "searchCategories": MessageLookupByLibrary.simpleMessage(
+      "Search categories",
+    ),
+    "selectBookCategory": MessageLookupByLibrary.simpleMessage(
+      "Choose one category.",
+    ),
+    "selectCategory": MessageLookupByLibrary.simpleMessage("Choose a category"),
     "serverError": MessageLookupByLibrary.simpleMessage(
       "The server is temporarily unavailable. Please try again.",
     ),
@@ -185,6 +269,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "The request timed out. Please try again.",
     ),
     "totalBooks": m8,
+    "totalCopiesLabel": MessageLookupByLibrary.simpleMessage(
+      "Number of copies",
+    ),
     "unexpectedError": MessageLookupByLibrary.simpleMessage(
       "Something went wrong. Please try again.",
     ),

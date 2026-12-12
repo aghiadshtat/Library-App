@@ -60,6 +60,11 @@ class BooksProvider extends ChangeNotifier {
     await _loadBooks(page: 1, search: searchTerm);
   }
 
+  Future<void> refresh() async {
+    _searchQuery = '';
+    await _loadBooks(page: 1, search: '');
+  }
+
   Future<void> _loadBooks({required int page, required String search}) async {
     final requestGeneration = ++_requestGeneration;
     _requestedPage = page;

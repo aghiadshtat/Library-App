@@ -22,7 +22,7 @@ class DashboardTopBar extends StatelessWidget {
     return Container(
       height: 76,
       decoration: const BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.cardBackground,
         border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 24),

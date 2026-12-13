@@ -5,6 +5,7 @@ import '../models/auth_user.dart';
 import '../models/borrowing_order.dart';
 import 'secure_storage_service.dart';
 import '../models/app_notification.dart';
+import '../models/book.dart';
 import '../models/notifications_page.dart';
 
 class ApiService {
@@ -113,7 +114,10 @@ class ApiService {
 
   Future<void> registerDeviceToken(String token) async {
     print(token);
-    await _dio.post('/device-tokens', data: {'token': token,'platform': 'android'});
+    await _dio.post(
+      '/device-tokens',
+      data: {'token': token, 'platform': 'android'},
+    );
   }
 
   String _formatDate(DateTime date) {
@@ -177,18 +181,26 @@ class ApiService {
     return Map<String, dynamic>.from(response.data as Map);
   }
 
+  Future<NotificationsPage> getNotifications({required int page}) async {
+    final response = await _dio.get(
+      '/notifications',
+      queryParameters: {'page': page},
+    );
 
-Future<NotificationsPage> getNotifications({
-  required int page,
-}) async {
-  final response = await _dio.get(
-    '/notifications',
-    queryParameters: {'page': page},
-  );
+    return NotificationsPage.fromJson(
+      Map<String, dynamic>.from(response.data as Map),
+    );
+  }
 
-  return NotificationsPage.fromJson(
-    Map<String, dynamic>.from(response.data as Map),
-  );
-}
+  Future<List<BookCategory>> getHomeCategories() async {
+    final response = await _dio.get('/categories/books');
 
+    final categories = response.data['categories'] as List;
+
+    return categories
+        .map(
+          (category) => BookCategory.fromJson(category as Map<String, dynamic>),
+        )
+        .toList();
+  }
 }

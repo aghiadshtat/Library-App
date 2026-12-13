@@ -87,7 +87,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    if ((provider.status == OrdersStatus.error || provider.error != null) &&
+    if (provider.error != null && orders.isEmpty &&
         orders.isEmpty) {
       return Center(
         child: Padding(

@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../models/auth_user.dart';
 import '../../services/api_service.dart';
 
-import '../../data/demo_home_data.dart';
 import '../../models/book.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/home/cart_bottom_sheet.dart';
@@ -33,17 +32,36 @@ class _HomeScreenState extends State<HomeScreen> {
   double? _walletBalance;
   bool _isLoadingWallet = true;
 
+  // for categories
+  List<BookCategory> _categories = [];
+  bool _isLoadingCategories = true;
+  String? _categoriesError;
+
   int get _cartItemCount =>
-      _cart.values.fold(0, (total, quantity) => total + quantity);
+      _cart.values.fold(0, (total, quantity) => total + 1);
 
   List<Book> _booksFor(BookCategory category) {
-    return demoHomeBooks.where((book) {
-      final matchesCategory =
-          _selectedCategories.isEmpty ||
-          _selectedCategories.contains(category.id);
+    final matchesCategory =
+        _selectedCategories.isEmpty ||
+        _selectedCategories.contains(category.id);
 
-      return matchesCategory && book.categoryId == category.id;
-    }).toList();
+    if (!matchesCategory) {
+      return [];
+    }
+
+    return category.books;
+  }
+
+  List<Book> get _allBooks {
+    final booksById = <int, Book>{};
+
+    for (final category in _categories) {
+      for (final book in category.books) {
+        booksById[book.id] = book;
+      }
+    }
+
+    return booksById.values.toList();
   }
 
   Future<void> _loadWalletBalance() async {
@@ -69,14 +87,119 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Future<void> _loadHomeCategories() async {
+    setState(() {
+      _isLoadingCategories = true;
+      _categoriesError = null;
+    });
+
+    try {
+      final apiService = context.read<ApiService>();
+      final categories = await apiService.getHomeCategories();
+
+      if (!mounted) return;
+
+      setState(() {
+        _categories = categories;
+        _isLoadingCategories = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        _categoriesError = context.read<ApiService>().getErrorMessage(error);
+        _isLoadingCategories = false;
+      });
+    }
+  }
+
   bool get _hasVisibleBooks =>
-      demoHomeCategories.any((category) => _booksFor(category).isNotEmpty);
+      _categories.any((category) => _booksFor(category).isNotEmpty);
+
+  Widget _buildCategoriesContent() {
+    if (_isLoadingCategories) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    // when there is error the error isn't null it is
+    if (_categoriesError != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.wifi_off_rounded,
+                size: 48,
+                color: AppColors.textSecondary,
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Could not load books and categories.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                _categoriesError!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AppColors.textSecondary),
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton.icon(
+                onPressed: _loadHomeCategories,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Try again'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (_categories.isEmpty) {
+      return const Center(child: Text('No categories available yet.'));
+    }
+
+    return _buildCategoriesList();
+  }
+
+  Widget _buildCategoriesList() {
+    final visibleCategories = _categories
+        .where((category) => _booksFor(category).isNotEmpty)
+        .toList();
+
+    if (visibleCategories.isEmpty) {
+      return const Center(
+        child: Text('No books available in the selected categories.'),
+      );
+    }
+
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 24),
+      children: [
+        for (final category in visibleCategories)
+          CategoryBooksSection(
+            category: category,
+            books: _booksFor(category).take(7).toList(),
+            favoriteBookIds: _favoriteBookIds,
+            cartQuantities: _cart,
+            onViewAll: () => _showMessage(
+              'All ${category.name.toLowerCase()} books will be shown later.',
+            ),
+            onBookPressed: _showBookDetails,
+            onFavoritePressed: _toggleFavorite,
+            onAddToCart: _addToCart,
+          ),
+      ],
+    );
+  }
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadWalletBalance();
+      _loadHomeCategories();
     });
   }
 
@@ -87,70 +210,49 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   @override
+  @override
   Widget build(BuildContext context) {
-    final categories = demoHomeCategories;
+    final categories = _categories;
 
     return Scaffold(
       appBar: HomeSearchAppBar(
         controller: _searchController,
         onSearchChanged: (_) => {},
-        onNotificationsPressed: () =>
-            context.push(AppRoutes.notifications)
+        onNotificationsPressed: () => context.push(AppRoutes.notifications),
       ),
       body: SafeArea(
         top: false,
         child: Column(
           children: [
-            CategoryFilterBar(
-              categories: categories,
-              selectedCategoryIds: _selectedCategories,
-              onClear: () => setState(_selectedCategories.clear),
-              onCategoryToggled: _toggleCategory,
-            ),
+            // Wallet
+            if (_isLoadingWallet)
+              const Padding(
+                padding: EdgeInsets.all(24),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (_walletBalance != null)
+              WalletCard(balance: _walletBalance!)
+            else
+              const Padding(
+                padding: EdgeInsets.all(24),
+                child: Text('Wallet balance is unavailable.'),
+              ),
+
+            // Categories and books
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.only(bottom: 24),
+              child: Column(
                 children: [
-                  if (_isLoadingWallet)
-                    const Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Center(child: CircularProgressIndicator()),
-                    )
-                  else if (_walletBalance != null)
-                    WalletCard(balance: _walletBalance!)
-                  else
-                    const Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Text('Wallet balance is unavailable.'),
+                  if (!_isLoadingCategories &&
+                      _categoriesError == null &&
+                      categories.isNotEmpty)
+                    CategoryFilterBar(
+                      categories: categories,
+                      selectedCategoryIds: _selectedCategories,
+                      onClear: () => setState(_selectedCategories.clear),
+                      onCategoryToggled: _toggleCategory,
                     ),
-                  if (!_hasVisibleBooks)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 48, 24, 0),
-                      child: Center(
-                        child: Text(
-                          'No books match your search.',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ),
-                    )
-                  else
-                    for (final category in categories)
-                      if (_booksFor(category).isNotEmpty)
-                        CategoryBooksSection(
-                          category: category,
-                          books: _booksFor(category),
-                          favoriteBookIds: _favoriteBookIds,
-                          cartQuantities: _cart,
-                          onViewAll: () => _showMessage(
-                            'All ${category.name.toLowerCase()} books will be shown later.',
-                          ),
-                          onBookPressed: _showBookDetails,
-                          onFavoritePressed: _toggleFavorite,
-                          onAddToCart: _addToCart,
-                        ),
+
+                  Expanded(child: _buildCategoriesContent()),
                 ],
               ),
             ),
@@ -184,7 +286,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _addToCart(Book book) {
     final currentQuantity = _cart[book.id] ?? 0;
-    if (currentQuantity >= book.availableCopies) {
+    final availableCopies = book.availableCopies;
+
+    if (availableCopies != null && currentQuantity >= availableCopies) {
       _showMessage('No more copies of this book are available.');
       return;
     }
@@ -194,7 +298,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _showBookDetails(Book book) {
-    final category = demoHomeCategories.firstWhere(
+    final category = _categories.firstWhere(
       (category) => category.id == book.categoryId,
     );
 
@@ -228,12 +332,14 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _showCart() {
+    final allBooks = _allBooks;
+
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (sheetContext) => CartBottomSheet(
-        books: demoHomeBooks,
+        books: allBooks,
         quantities: Map<int, int>.of(_cart),
 
         onQuantityChanged: (bookId, quantity) {
@@ -245,36 +351,37 @@ class _HomeScreenState extends State<HomeScreen> {
             }
           });
         },
+
         onClearCart: () {
           setState(() {
             _cart.clear();
           });
         },
 
-onCheckout: () {
-  final selectedBooks = demoHomeBooks
-      .where((book) => _cart.containsKey(book.id))
-      .toList();
+        onCheckout: () {
+          final selectedBooks = allBooks
+              .where((book) => _cart.containsKey(book.id))
+              .toList();
 
-  final selectedQuantities = Map<int, int>.of(_cart);
+          final selectedQuantities = Map<int, int>.of(_cart);
 
-  Navigator.pop(sheetContext);
+          Navigator.pop(sheetContext);
 
-  Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (_) => CheckoutScreen(
-        books: selectedBooks,
-        quantities: selectedQuantities,
-        onOrderCreated: () {
-          setState(() {
-            _cart.clear();
-          });
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => CheckoutScreen(
+                books: selectedBooks,
+                quantities: selectedQuantities,
+                onOrderCreated: () {
+                  setState(() {
+                    _cart.clear();
+                  });
+                },
+              ),
+            ),
+          );
         },
-      ),
-    ),
-  );
-},
       ),
     );
   }

@@ -13,6 +13,8 @@ class BooksProvider extends ChangeNotifier {
   List<Book> _books = [];
   BooksStatus _status = BooksStatus.idle;
   AppException? _error;
+  AppException? _deleteError;
+  bool _isDeletingBook = false;
   int _currentPage = 1;
   int _lastPage = 1;
   int _total = 0;
@@ -26,6 +28,8 @@ class BooksProvider extends ChangeNotifier {
   List<Book> get books => List.unmodifiable(_books);
   BooksStatus get status => _status;
   AppException? get error => _error;
+  AppException? get deleteError => _deleteError;
+  bool get isDeletingBook => _isDeletingBook;
   int get currentPage => _currentPage;
   int get lastPage => _lastPage;
   int get total => _total;
@@ -63,6 +67,37 @@ class BooksProvider extends ChangeNotifier {
   Future<void> refresh() async {
     _searchQuery = '';
     await _loadBooks(page: 1, search: '');
+  }
+
+  Future<bool> deleteBook(int id) async {
+    if (_isDeletingBook) {
+      return false;
+    }
+
+    _isDeletingBook = true;
+    _deleteError = null;
+    notifyListeners();
+
+    var deleted = false;
+    try {
+      await _booksService.deleteBook(id);
+      deleted = true;
+    } on AppException catch (error) {
+      _deleteError = error;
+    } catch (error) {
+      _deleteError = AppException(
+        type: AppExceptionType.unknown,
+        message: error.toString(),
+      );
+    }
+
+    _isDeletingBook = false;
+    notifyListeners();
+
+    if (deleted) {
+      await _loadBooks(page: _currentPage, search: _searchQuery);
+    }
+    return deleted;
   }
 
   Future<void> _loadBooks({required int page, required String search}) async {

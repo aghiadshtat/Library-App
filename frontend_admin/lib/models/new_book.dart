@@ -9,7 +9,7 @@ class NewBook {
     required this.descriptionAr,
     required this.totalCopies,
     required this.rentPrice,
-    required this.categoryId,
+    required this.categoryIds,
     this.imageBytes,
     this.imageName,
   });
@@ -21,9 +21,9 @@ class NewBook {
   final String descriptionAr;
   final int totalCopies;
   final double rentPrice;
-  final int categoryId;
+  final List<int> categoryIds;
   final Uint8List? imageBytes;
-  final String? imageName; // على ما اتوقع مو ذات اهمية 
+  final String? imageName; // على ما اتوقع مو ذات اهمية
 
   Map<String, dynamic> toJson() => {
     'title_en': titleEn,
@@ -33,6 +33,6 @@ class NewBook {
     'description_ar': descriptionAr,
     'total_copies': totalCopies,
     'rent_price': rentPrice,
-    'category_ids': categoryId,
+    'category_ids': categoryIds,
   };
 }

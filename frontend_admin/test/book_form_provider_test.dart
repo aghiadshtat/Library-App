@@ -6,7 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frontend_admin/generated/l10n.dart';
+import 'package:frontend_admin/models/Book.dart';
 import 'package:frontend_admin/models/app_exception.dart';
+import 'package:frontend_admin/models/book_update.dart';
 import 'package:frontend_admin/models/new_book.dart';
 import 'package:frontend_admin/providers/book_form_provider.dart';
 import 'package:frontend_admin/screens/book_form_screen.dart';
@@ -80,6 +82,111 @@ void main() {
     ]);
   });
 
+  test(
+    'loads book details and sends copy additions as copies_change',
+    () async {
+      final adapter = _BookFormAdapter();
+      final provider = _createProvider(adapter);
+      await provider.loadCategories();
+      await provider.loadBookDetails(25);
+
+      expect(provider.bookDetails?.titleEn, 'A New Book');
+      expect(provider.bookDetails?.categoryIds, [3]);
+      expect(
+        await provider.updateBook(
+          25,
+          const BookUpdate(
+            titleEn: 'A New Book',
+            titleAr: 'كتاب جديد',
+            author: 'An Author',
+            descriptionEn: 'English description',
+            descriptionAr: 'وصف باللغة العربية',
+            copiesChange: 0,
+            rentPrice: 2.5,
+            categoryIds: [3],
+          ),
+        ),
+        isTrue,
+      );
+
+      expect(adapter.requestedMethods, ['GET', 'GET', 'PUT']);
+      expect(adapter.requestedPaths, [
+        '/api/categories',
+        '/api/books/25',
+        '/api/admin/books/25',
+      ]);
+      expect(adapter.putJson?['copies_change'], 0);
+      expect(adapter.putJson?['category_ids'], [3]);
+    },
+  );
+
+  testWidgets('prefills the edit form and defaults added copies to zero', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final adapter = _BookFormAdapter();
+    final provider = _createProvider(adapter);
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: provider,
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: const [
+            S.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: S.delegate.supportedLocales,
+          home: Scaffold(
+            body: BookFormScreen(
+              book: const Book(
+                id: 25,
+                titleEn: '',
+                titleAr: '',
+                author: '',
+                rentPrice: 0,
+                availableCopies: 0,
+                imageUrl: null,
+              ),
+              onBookSaved: _doNothing,
+              onCancel: _doNothing,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Edit Book'), findsOneWidget);
+    expect(find.text('Choose cover image'), findsOneWidget);
+    expect(
+      tester
+          .widget<TextFormField>(find.byKey(const ValueKey('copies-input')))
+          .controller!
+          .text,
+      '0',
+    );
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is TextFormField && widget.controller?.text == 'A New Book',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('History • تاريخ'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const ValueKey('copies-input')), '2');
+    await tester.ensureVisible(find.text('Update book'));
+    await tester.tap(find.text('Update book'));
+    await tester.pumpAndSettle();
+    expect(adapter.putJson?['copies_change'], 2);
+  });
+
   testWidgets(
     'searches and selects a bilingual category and edits the copy count',
     (tester) async {
@@ -105,7 +212,7 @@ void main() {
             home: Scaffold(
               body: BookFormScreen(
                 book: null,
-                onBookCreated: _doNothing,
+                onBookSaved: _doNothing,
                 onCancel: _doNothing,
               ),
             ),
@@ -198,7 +305,7 @@ NewBook _newBook() => const NewBook(
   descriptionAr: 'وصف باللغة العربية',
   totalCopies: 5,
   rentPrice: 2.5,
-  categoryId: 3,
+  categoryIds: [3],
 );
 
 class _BookFormAdapter implements HttpClientAdapter {
@@ -207,6 +314,7 @@ class _BookFormAdapter implements HttpClientAdapter {
   String postContentType = '';
   String postBody = '';
   Map<String, dynamic>? postJson;
+  Map<String, dynamic>? putJson;
   bool returnValidationError = false;
 
   @override
@@ -218,6 +326,23 @@ class _BookFormAdapter implements HttpClientAdapter {
     requestedMethods.add(options.method);
     requestedPaths.add(options.uri.path);
     if (options.method == 'GET') {
+      if (options.uri.path == '/api/books/25') {
+        return _jsonResponse({
+          'id': 25,
+          'title_en': 'A New Book',
+          'title_ar': 'كتاب جديد',
+          'author': 'An Author',
+          'description_en': 'English description',
+          'description_ar': 'وصف باللغة العربية',
+          'total_copies': 5,
+          'rent_price': '2.50',
+          'available_copies': 5,
+          'image_url': null,
+          'categories': [
+            {'id': 3, 'name_en': 'History', 'name_ar': 'تاريخ'},
+          ],
+        });
+      }
       return _jsonResponse({
         'categories': [
           {'id': 3, 'name_en': 'History', 'name_ar': 'تاريخ', 'books': []},
@@ -225,7 +350,12 @@ class _BookFormAdapter implements HttpClientAdapter {
       });
     }
 
-    postContentType = options.headers[Headers.contentTypeHeader].toString();
+    final isUpdate = options.method == 'PUT';
+    if (isUpdate) {
+      postContentType = options.headers[Headers.contentTypeHeader].toString();
+    } else {
+      postContentType = options.headers[Headers.contentTypeHeader].toString();
+    }
     if (requestStream != null) {
       final bytes = await requestStream.fold<BytesBuilder>(
         BytesBuilder(),
@@ -234,7 +364,12 @@ class _BookFormAdapter implements HttpClientAdapter {
       final bodyBytes = bytes.takeBytes();
       postBody = utf8.decode(bodyBytes, allowMalformed: true);
       if (postContentType.contains('application/json')) {
-        postJson = Map<String, dynamic>.from(jsonDecode(postBody) as Map);
+        final decoded = Map<String, dynamic>.from(jsonDecode(postBody) as Map);
+        if (isUpdate) {
+          putJson = decoded;
+        } else {
+          postJson = decoded;
+        }
       }
     }
 
@@ -258,7 +393,7 @@ class _BookFormAdapter implements HttpClientAdapter {
         'available_copies': 5,
         'image_url': null,
       },
-    }, statusCode: 201);
+    }, statusCode: isUpdate ? 200 : 201);
   }
 
   ResponseBody _jsonResponse(
@@ -298,7 +433,7 @@ extension on NewBook {
     descriptionAr: descriptionAr,
     totalCopies: totalCopies,
     rentPrice: rentPrice,
-    categoryId: categoryId,
+    categoryIds: categoryIds,
     imageBytes: bytes,
     imageName: name,
   );

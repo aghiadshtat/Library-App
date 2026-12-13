@@ -1,11 +1,13 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:frontend_admin/config/api_config.dart';
 import 'package:provider/provider.dart';
 
 import '../generated/l10n.dart';
 import '../models/app_exception.dart';
 import '../models/Book.dart';
+import '../models/book_update.dart';
 import '../models/book_category.dart';
 import '../models/new_book.dart';
 import '../providers/book_form_provider.dart';
@@ -14,13 +16,13 @@ import '../theme/app_colors.dart';
 class BookFormScreen extends StatefulWidget {
   const BookFormScreen({
     required this.book,
-    required this.onBookCreated,
+    required this.onBookSaved,
     required this.onCancel,
     super.key,
   });
 
   final Book? book;
-  final VoidCallback onBookCreated;
+  final VoidCallback onBookSaved;
   final VoidCallback onCancel;
 
   @override
@@ -39,16 +41,57 @@ class _BookFormScreenState extends State<BookFormScreen> {
 
   Uint8List? _imageBytes;
   String? _imageName;
+  String? _existingImageUrl;
   int? _selectedCategoryId;
+  List<int> _originalCategoryIds = const [];
+  bool _isEditFormReady = false;
   final _categoryFieldKey = GlobalKey<FormFieldState<int>>();
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && widget.book == null) {
-        context.read<BookFormProvider>().loadCategories();
+      if (mounted) {
+        _loadFormData();
       }
+    });
+  }
+
+  Future<void> _loadFormData() async {
+    final provider = context.read<BookFormProvider>();
+    final book = widget.book;
+    if (book == null) {
+      await provider.loadCategories();
+      return;
+    }
+
+    await Future.wait([
+      provider.loadCategories(),
+      provider.loadBookDetails(book.id),
+    ]);
+    if (!mounted) {
+      return;
+    }
+
+    final details = provider.bookDetails;
+    if (details == null) {
+      return;
+    }
+
+    setState(() {
+      _titleEnController.text = details.titleEn;
+      _titleArController.text = details.titleAr;
+      _authorController.text = details.author;
+      _descriptionEnController.text = details.descriptionEn;
+      _descriptionArController.text = details.descriptionAr;
+      _totalCopiesController.text = '0';
+      _rentPriceController.text = details.rentPrice.toString();
+      _selectedCategoryId = details.categoryIds.isEmpty
+          ? null
+          : details.categoryIds.first;
+      _originalCategoryIds = details.categoryIds;
+      _existingImageUrl = details.imageUrl;
+      _isEditFormReady = true;
     });
   }
 
@@ -125,27 +168,51 @@ class _BookFormScreenState extends State<BookFormScreen> {
       return;
     }
 
-    final book = NewBook(
-      titleEn: _titleEnController.text.trim(),
-      titleAr: _titleArController.text.trim(),
-      author: _authorController.text.trim(),
-      descriptionEn: _descriptionEnController.text.trim(),
-      descriptionAr: _descriptionArController.text.trim(),
-      totalCopies: int.parse(_totalCopiesController.text.trim()),
-      rentPrice: double.parse(_rentPriceController.text.trim()),
-      categoryId: categoryId,
-      imageBytes: _imageBytes,
-      imageName: _imageName,
-    );
-
     final provider = context.read<BookFormProvider>();
-    final created = await provider.createBook(book);
+    final isEditing = widget.book != null;
+    final copies = int.parse(_totalCopiesController.text.trim());
+    final saved = isEditing
+        ? await provider.updateBook(
+            widget.book!.id,
+            BookUpdate(
+              titleEn: _titleEnController.text.trim(),
+              titleAr: _titleArController.text.trim(),
+              author: _authorController.text.trim(),
+              descriptionEn: _descriptionEnController.text.trim(),
+              descriptionAr: _descriptionArController.text.trim(),
+              copiesChange: copies,
+              rentPrice: double.parse(_rentPriceController.text.trim()),
+              categoryIds:
+                  _originalCategoryIds.isNotEmpty &&
+                      categoryId == _originalCategoryIds.first
+                  ? _originalCategoryIds
+                  : [categoryId],
+              imageBytes: _imageBytes,
+              imageName: _imageName,
+            ),
+          )
+        : await provider.createBook(
+            NewBook(
+              titleEn: _titleEnController.text.trim(),
+              titleAr: _titleArController.text.trim(),
+              author: _authorController.text.trim(),
+              descriptionEn: _descriptionEnController.text.trim(),
+              descriptionAr: _descriptionArController.text.trim(),
+              totalCopies: copies,
+              rentPrice: double.parse(_rentPriceController.text.trim()),
+              categoryIds: [categoryId],
+              imageBytes: _imageBytes,
+              imageName: _imageName,
+            ),
+          );
     if (!mounted) {
       return;
     }
-    if (created) {
-      _showMessage(localizations.bookCreated);
-      widget.onBookCreated();
+    if (saved) {
+      _showMessage(
+        isEditing ? localizations.bookUpdated : localizations.bookCreated,
+      );
+      widget.onBookSaved();
     }
   }
 
@@ -163,11 +230,15 @@ class _BookFormScreenState extends State<BookFormScreen> {
       AppExceptionType.unauthorized ||
       AppExceptionType.sessionExpired => localizations.sessionExpired,
       AppExceptionType.forbidden => localizations.adminAccessDenied,
+      AppExceptionType.conflict => localizations.copyReductionFailed,
       AppExceptionType.network => localizations.networkError,
       AppExceptionType.timeout => localizations.timeoutError,
       AppExceptionType.server => localizations.serverError,
       AppExceptionType.validation => localizations.bookValidationFailed,
-      AppExceptionType.unknown => localizations.bookCreateFailed,
+      AppExceptionType.unknown =>
+        widget.book == null
+            ? localizations.bookCreateFailed
+            : localizations.bookUpdateFailed,
     };
   }
 
@@ -240,6 +311,7 @@ class _BookFormScreenState extends State<BookFormScreen> {
 
     return FormField<int>(
       key: _categoryFieldKey,
+      initialValue: _selectedCategoryId,
       validator: (value) =>
           value == null ? localizations.selectBookCategory : null,
       builder: (field) {
@@ -304,9 +376,11 @@ class _BookFormScreenState extends State<BookFormScreen> {
   }
 
   void _changeCopies(int change) {
-    final currentCopies = int.tryParse(_totalCopiesController.text) ?? 1;
+    final minimumCopies = widget.book == null ? 1 : null;
+    final currentCopies =
+        int.tryParse(_totalCopiesController.text) ?? minimumCopies ?? 0;
     final newCopies = currentCopies + change;
-    if (newCopies < 1) {
+    if (minimumCopies != null && newCopies < minimumCopies) {
       return;
     }
 
@@ -318,12 +392,14 @@ class _BookFormScreenState extends State<BookFormScreen> {
     });
   }
 
-  Widget _buildCopiesCounter(S localizations) {
+  Widget _buildCopiesCounter(S localizations, {required bool isEditing}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          localizations.totalCopiesLabel,
+          isEditing
+              ? localizations.copiesChangeLabel
+              : localizations.totalCopiesLabel,
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: 8),
@@ -342,14 +418,21 @@ class _BookFormScreenState extends State<BookFormScreen> {
                 controller: _totalCopiesController,
                 textAlign: TextAlign.center,
                 keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                inputFormatters: [
+                  if (isEditing)
+                    FilteringTextInputFormatter.allow(RegExp(r'^-?\d*'))
+                  else
+                    FilteringTextInputFormatter.digitsOnly,
+                ],
                 decoration: const InputDecoration(
                   contentPadding: EdgeInsets.symmetric(vertical: 12),
                 ),
                 validator: (value) {
                   final copies = int.tryParse(value?.trim() ?? '');
-                  if (copies == null || copies < 1) {
-                    return localizations.invalidCopies;
+                  if (copies == null || (!isEditing && copies < 1)) {
+                    return isEditing
+                        ? localizations.invalidCopiesChange
+                        : localizations.invalidCopies;
                   }
                   return null;
                 },
@@ -382,24 +465,35 @@ class _BookFormScreenState extends State<BookFormScreen> {
             border: Border.all(color: AppColors.border),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: _imageBytes == null
-              ? Column(
+          child: _imageBytes != null
+              ? ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.memory(_imageBytes!, fit: BoxFit.contain),
+                )
+              : _existingImageUrl != null && _existingImageUrl!.isNotEmpty
+              ? ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.network(
+                    ApiConfig.normalizeImageUrl(_existingImageUrl!),
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, _, _) => const Center(
+                      child: Icon(Icons.broken_image_outlined, size: 40),
+                    ),
+                  ),
+                )
+              : Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     const Icon(Icons.cloud_upload_outlined, size: 40),
                     const SizedBox(height: 8),
                     Text(localizations.coverImageUploadHint),
-                    const SizedBox(height: 8),
-                    OutlinedButton(
-                      onPressed: _pickCoverImage,
-                      child: Text(localizations.chooseCoverImage),
-                    ),
                   ],
-                )
-              : ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.memory(_imageBytes!, fit: BoxFit.contain),
                 ),
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton(
+          onPressed: _pickCoverImage,
+          child: Text(localizations.chooseCoverImage),
         ),
         if (_imageName != null) ...[
           const SizedBox(height: 8),
@@ -422,7 +516,7 @@ class _BookFormScreenState extends State<BookFormScreen> {
           ),
         ],
         const SizedBox(height: 24),
-        _buildCopiesCounter(localizations),
+        _buildCopiesCounter(localizations, isEditing: widget.book != null),
         const SizedBox(height: 20),
         TextFormField(
           controller: _rentPriceController,
@@ -497,18 +591,31 @@ class _BookFormScreenState extends State<BookFormScreen> {
   Widget build(BuildContext context) {
     final localizations = S.of(context);
     final book = widget.book;
-    if (book != null) {
-      final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-      return DashboardPlaceholderScreen(
-        title: localizations.addEditBook,
-        message: localizations.pageAddedLater,
-        icon: Icons.edit_note_outlined,
-        detail: isArabic ? book.titleAr : book.titleEn,
+    final provider = context.watch<BookFormProvider>();
+    if (book != null && provider.bookDetailsError != null) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(localizations.bookDetailsLoadFailed),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: _loadFormData,
+              child: Text(localizations.retry),
+            ),
+            TextButton(
+              onPressed: widget.onCancel,
+              child: Text(localizations.cancel),
+            ),
+          ],
+        ),
       );
     }
-
-    final provider = context.watch<BookFormProvider>();
+    if (book != null && !_isEditFormReady) {
+      return const Center(child: CircularProgressIndicator());
+    }
     final submitError = provider.submitError;
+    final isEditing = book != null;
 
     return Center(
       child: ConstrainedBox(
@@ -521,14 +628,17 @@ class _BookFormScreenState extends State<BookFormScreen> {
             side: const BorderSide(color: AppColors.border),
           ),
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(28),
+            // padding: const EdgeInsets.all(29),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 9),
             child: Form(
               key: _formKey,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    localizations.addNewBook,
+                    isEditing
+                        ? localizations.editBook
+                        : localizations.addNewBook,
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
                   const SizedBox(height: 24),
@@ -606,7 +716,11 @@ class _BookFormScreenState extends State<BookFormScreen> {
                             : const Icon(Icons.save_outlined),
                         label: Text(
                           provider.isSubmitting
-                              ? localizations.creatingBook
+                              ? isEditing
+                                    ? localizations.updatingBook
+                                    : localizations.creatingBook
+                              : isEditing
+                              ? localizations.updateBook
                               : localizations.createBook,
                         ),
                       ),

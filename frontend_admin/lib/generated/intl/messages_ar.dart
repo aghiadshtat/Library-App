@@ -32,13 +32,16 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m5(category) => "ستظهر جميع كتب ${category} لاحقاً.";
 
-  static String m6(total) => "الإجمالي التقديري: ${total}";
+  static String m6(bookTitle) =>
+      "سيتم تصفير أعداد نسخ كتاب \"${bookTitle}\". لا يمكن حذف الكتب التي لديها نسخ مستعارة.";
 
-  static String m7(current, last) => "الصفحة ${current} من ${last}";
+  static String m7(total) => "الإجمالي التقديري: ${total}";
 
-  static String m8(count) => "إجمالي الكتب: ${count}";
+  static String m8(current, last) => "الصفحة ${current} من ${last}";
 
-  static String m9(name) => "مرحباً، ${name}";
+  static String m9(count) => "إجمالي الكتب: ${count}";
+
+  static String m10(name) => "مرحباً، ${name}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -82,11 +85,23 @@ class MessageLookup extends MessageLookupByLibrary {
     "bookCreated": MessageLookupByLibrary.simpleMessage(
       "تمت إضافة الكتاب بنجاح.",
     ),
+    "bookDeleteFailed": MessageLookupByLibrary.simpleMessage(
+      "تعذّر حذف الكتاب. حاول مرة أخرى.",
+    ),
+    "bookDeleteHasBorrowedCopies": MessageLookupByLibrary.simpleMessage(
+      "لا يمكن حذف هذا الكتاب ما دامت لديه نسخ مستعارة.",
+    ),
+    "bookDeleted": MessageLookupByLibrary.simpleMessage(
+      "تم تصفير أعداد نسخ الكتاب.",
+    ),
     "bookDescriptionAr": MessageLookupByLibrary.simpleMessage(
       "وصف الكتاب بالعربية",
     ),
     "bookDescriptionEn": MessageLookupByLibrary.simpleMessage(
       "وصف الكتاب بالإنجليزية",
+    ),
+    "bookDetailsLoadFailed": MessageLookupByLibrary.simpleMessage(
+      "تعذّر تحميل بيانات الكتاب. حاول مرة أخرى.",
     ),
     "bookRentalFee": m4,
     "bookTitleAr": MessageLookupByLibrary.simpleMessage(
@@ -96,6 +111,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "عنوان الكتاب بالإنجليزية",
     ),
     "bookUnavailable": MessageLookupByLibrary.simpleMessage("غير متوفر"),
+    "bookUpdateFailed": MessageLookupByLibrary.simpleMessage(
+      "تعذّر تحديث الكتاب. تحقق من البيانات وحاول مرة أخرى.",
+    ),
+    "bookUpdated": MessageLookupByLibrary.simpleMessage(
+      "تم تحديث الكتاب بنجاح.",
+    ),
     "bookValidationFailed": MessageLookupByLibrary.simpleMessage(
       "تحقق من بيانات الكتاب المدخلة.",
     ),
@@ -132,6 +153,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "confirmPassword": MessageLookupByLibrary.simpleMessage(
       "تأكيد كلمة المرور",
     ),
+    "copiesChangeLabel": MessageLookupByLibrary.simpleMessage(
+      "تغيير عدد النسخ (+/-)",
+    ),
+    "copyReductionFailed": MessageLookupByLibrary.simpleMessage(
+      "لا يمكن تقليل النسخ إلى أقل من عدد النسخ المستعارة حالياً.",
+    ),
     "coverImageOptional": MessageLookupByLibrary.simpleMessage(
       "صورة الغلاف (اختيارية)",
     ),
@@ -143,8 +170,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "createBook": MessageLookupByLibrary.simpleMessage("حفظ الكتاب"),
     "creatingBook": MessageLookupByLibrary.simpleMessage("جارٍ حفظ الكتاب..."),
     "decreaseCopies": MessageLookupByLibrary.simpleMessage("إنقاص عدد النسخ"),
+    "deleteBookAction": MessageLookupByLibrary.simpleMessage("حذف"),
+    "deleteBookConfirmation": m6,
+    "deleteBookTitle": MessageLookupByLibrary.simpleMessage("حذف الكتاب؟"),
+    "editBook": MessageLookupByLibrary.simpleMessage("تعديل الكتاب"),
     "emptyBooks": MessageLookupByLibrary.simpleMessage("لا توجد كتب لعرضها."),
-    "estimatedTotal": m6,
+    "estimatedTotal": m7,
     "favorites": MessageLookupByLibrary.simpleMessage("المفضلة"),
     "fullName": MessageLookupByLibrary.simpleMessage("الاسم الكامل"),
     "hidePassword": MessageLookupByLibrary.simpleMessage("إخفاء كلمة المرور"),
@@ -158,6 +189,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "increaseCopies": MessageLookupByLibrary.simpleMessage("زيادة عدد النسخ"),
     "invalidCopies": MessageLookupByLibrary.simpleMessage(
       "أدخل عدداً صحيحاً أكبر من صفر.",
+    ),
+    "invalidCopiesChange": MessageLookupByLibrary.simpleMessage(
+      "أدخل عدداً صحيحاً.",
     ),
     "invalidCredentials": MessageLookupByLibrary.simpleMessage(
       "رقم الهاتف أو اسم المستخدم أو كلمة المرور غير صحيحة.",
@@ -205,7 +239,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "pageAddedLater": MessageLookupByLibrary.simpleMessage(
       "ستتم إضافة هذه الصفحة في خطوة لاحقة.",
     ),
-    "pageIndicator": m7,
+    "pageIndicator": m8,
     "password": MessageLookupByLibrary.simpleMessage("كلمة المرور"),
     "passwordTooShort": MessageLookupByLibrary.simpleMessage(
       "يجب ألا تقل كلمة المرور عن 8 أحرف.",
@@ -258,10 +292,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "timeoutError": MessageLookupByLibrary.simpleMessage(
       "انتهت مهلة الطلب. حاول مرة أخرى.",
     ),
-    "totalBooks": m8,
+    "totalBooks": m9,
     "totalCopiesLabel": MessageLookupByLibrary.simpleMessage("عدد النسخ"),
     "unexpectedError": MessageLookupByLibrary.simpleMessage(
       "حدث خطأ. حاول مرة أخرى.",
+    ),
+    "updateBook": MessageLookupByLibrary.simpleMessage("تحديث الكتاب"),
+    "updatingBook": MessageLookupByLibrary.simpleMessage(
+      "جارٍ تحديث الكتاب...",
     ),
     "userActivityReport": MessageLookupByLibrary.simpleMessage(
       "تقارير نشاط المستخدمين",
@@ -278,6 +316,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "viewAll": MessageLookupByLibrary.simpleMessage("عرض الكل"),
     "walletBalance": MessageLookupByLibrary.simpleMessage("رصيد المحفظة"),
-    "welcomeAdmin": m9,
+    "welcomeAdmin": m10,
   };
 }

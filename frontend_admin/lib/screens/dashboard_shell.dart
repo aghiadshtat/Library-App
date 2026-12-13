@@ -68,11 +68,72 @@ class _DashboardShellState extends State<DashboardShell> {
     });
   }
 
-  void _onBookCreated() {
+  void _onBookSaved() {
     _searchDebounce?.cancel();
     _searchController.clear();
     context.read<BooksProvider>().refresh();
     _selectPage(DashboardPage.booksCatalog);
+  }
+
+  Future<void> _confirmBookDeletion(Book book) async {
+    if (context.read<BooksProvider>().isDeletingBook) {
+      return;
+    }
+
+    final localizations = S.of(context);
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final bookTitle = isArabic ? book.titleAr : book.titleEn;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(localizations.deleteBookTitle),
+        content: Text(localizations.deleteBookConfirmation(bookTitle)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(localizations.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(localizations.deleteBookAction),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) {
+      return;
+    }
+
+    final provider = context.read<BooksProvider>();
+    final deleted = await provider.deleteBook(book.id);
+    if (!mounted) {
+      return;
+    }
+
+    final message = deleted
+        ? S.of(context).bookDeleted
+        : _deleteErrorMessage(S.of(context), provider.deleteError);
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  String _deleteErrorMessage(S localizations, AppException? error) {
+    if (error == null) {
+      return localizations.bookDeleteFailed;
+    }
+
+    return switch (error.type) {
+      AppExceptionType.conflict => localizations.bookDeleteHasBorrowedCopies,
+      AppExceptionType.unauthorized ||
+      AppExceptionType.sessionExpired => localizations.sessionExpired,
+      AppExceptionType.forbidden => localizations.adminAccessDenied,
+      AppExceptionType.network => localizations.networkError,
+      AppExceptionType.timeout => localizations.timeoutError,
+      AppExceptionType.server => localizations.serverError,
+      AppExceptionType.validation ||
+      AppExceptionType.unknown => localizations.bookDeleteFailed,
+    };
   }
 
   Future<void> _logout() async {
@@ -95,10 +156,12 @@ class _DashboardShellState extends State<DashboardShell> {
       DashboardPage.booksCatalog => BooksCatalogScreen(
         onAddBook: () => _openBookForm(null),
         onEditBook: _openBookForm,
+        onDeleteBook: _confirmBookDeletion,
       ),
+
       DashboardPage.bookForm => BookFormScreen(
         book: _selectedBook,
-        onBookCreated: _onBookCreated,
+        onBookSaved: _onBookSaved,
         onCancel: () => _selectPage(DashboardPage.booksCatalog),
       ),
       DashboardPage.borrowRequests => DashboardPlaceholderScreen(

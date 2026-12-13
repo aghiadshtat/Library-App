@@ -17,7 +17,6 @@ class OrderController extends Controller
         private OrderService $orderService,
     ) {}
 
-    // Get all borrowing orders (Admin only)
     public function index(FilterAdminOrdersRequest $request)
     {
         return $this->orderService->getAllOrders(
@@ -25,7 +24,6 @@ class OrderController extends Controller
         );
     }
 
-    // Create a borrowing order (We will implement this later)
     public function store(StoreOrderRequest $request)
     {
         $order = $this->orderService->createOrder(
@@ -44,7 +42,6 @@ class OrderController extends Controller
         );
     }
 
-    // Get borrowing orders for a specific user
     public function getUserOrders(User $user)
     {
         return $user->orders()
@@ -62,26 +59,21 @@ class OrderController extends Controller
     public function receive(Order $order)
     {
         $order = $this->orderService->receiveOrder($order);
-
         return new OrderResource($order);
     }
+
     public function returnOrder(Order $order)
     {
         $order = $this->orderService->returnOrder($order);
-
         return new OrderResource($order);
     }
+
     public function cancel(Order $order)
     {
         $order = $this->orderService->cancelOrder($order);
-
         return new OrderResource($order);
     }
 
-
-
-
-    // Get one borrowing order
     public function show(Order $order)
     {
         return $order->load([

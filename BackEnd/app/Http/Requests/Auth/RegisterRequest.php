@@ -49,19 +49,19 @@ class RegisterRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'الاسم مطلوب.',
+            'name.required' => 'name is required.',
 
-            'username.regex' => 'اسم المستخدم يجب أن يحتوي فقط على أحرف إنجليزية وأرقام وشرطة سفلية (_).',
-            'username.required' => 'اسم المستخدم مطلوب.',
-            'username.unique' => 'اسم المستخدم مسبقاً.',
+            'username.regex' => 'username must contain only English letters, numbers, and underscores (_).',
+            'username.required' => 'username is required.',
+            'username.unique' => 'username is already taken.',
 
-            'phone.required' => 'رقم الهاتف مطلوب.',
-            'phone.digits' => 'رقم الهاتف يجب أن يتكون من 10 أرقام.',
-            'phone.unique' => 'رقم الهاتف مستخدم مسبقاً.',
+            'phone.required' => 'phone is required.',
+            'phone.digits' => 'phone must be 10 digits.',
+            'phone.unique' => 'phone is already taken.',
 
-            'password.required' => 'كلمة المرور مطلوبة.',
-            'password.min' => 'كلمة المرور يجب أن تتكون من 8 أحرف على الأقل.',
-            'password.confirmed' => 'تأكيد كلمة المرور غير متطابق.',
+            'password.required' => 'password is required.',
+            'password.min' => 'password must be at least 8 characters.',
+            'password.confirmed' => 'password confirmation does not match.',
         ];
     }
 }

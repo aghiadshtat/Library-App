@@ -12,12 +12,10 @@ class DeviceTokenService
     {
         DB::transaction(function () use ($user, $data) {
 
-            // Remove the token if it belongs to another user.
             DeviceToken::where('token', $data['token'])
                 ->where('user_id', '!=', $user->id)
                 ->delete();
 
-            // Create or update the user's device token.
             $user->deviceToken()->updateOrCreate(
                 [],
                 [

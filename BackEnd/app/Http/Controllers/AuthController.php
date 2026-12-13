@@ -21,7 +21,7 @@ class AuthController extends Controller
         );
 
         return response()->json([
-            'message' => 'تم إنشاء الحساب بنجاح.',
+            'message' => 'Registration successful.',
             'user' => $result['user'],
             'token' => $result['token'],
             'token_type' => 'Bearer',
@@ -35,7 +35,7 @@ class AuthController extends Controller
         );
 
         return response()->json([
-            'message' => 'تم تسجيل الدخول بنجاح.',
+            'message' => 'Login successful.',
             'user' => $result['user'],
             'token' => $result['token'],
             'token_type' => 'Bearer',
@@ -49,7 +49,7 @@ class AuthController extends Controller
         );
 
         return response()->json([
-            'message' => 'تم تسجيل الدخول بنجاح.',
+            'message' => 'Login successful.',
             'user' => $result['user'],
             'token' => $result['token'],
             'token_type' => 'Bearer',
@@ -61,7 +61,7 @@ class AuthController extends Controller
         $this->authService->logout($request->user());
 
         return response()->json([
-            'message' => 'تم تسجيل الخروج بنجاح.',
+            'message' => 'Logout successful.',
         ]);
     }
 

@@ -14,20 +14,11 @@ public function up(): void
 {
     Schema::create('device_tokens', function (Blueprint $table) {
         $table->id();
-
-        $table->foreignId('user_id')
-        ->unique()
-        ->constrained()
-        ->cascadeOnDelete();
-
+        $table->foreignId('user_id')->unique()->constrained()->cascadeOnDelete();
         $table->string('token', 512)->unique();
-
         $table->string('platform', 20);
-
         $table->timestamp('last_used_at')->nullable();
-
         $table->timestamps();
-
     });
 }
 

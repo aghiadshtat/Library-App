@@ -24,7 +24,6 @@ class SendReturnReminders extends Command
             ->whereDate('due_date', $tomorrow)
             ->whereNull('reminder_sent_at')
             ->whereIn('status', [
-                OrderStatus::Sent->value,
                 OrderStatus::Received->value,
             ])
             ->with('user.deviceToken')

@@ -13,6 +13,8 @@ import '../../widgets/home/category_books_section.dart';
 import '../../widgets/home/category_filter_bar.dart';
 import '../../widgets/home/home_search_app_bar.dart';
 import '../../widgets/home/wallet_card.dart';
+import 'package:go_router/go_router.dart';
+import '../../routing/routes.dart';
 import '../../widgets/main/bottom_navigation_bar.dart';
 import '../checkout/checkout_screen.dart';
 
@@ -93,7 +95,7 @@ class _HomeScreenState extends State<HomeScreen> {
         controller: _searchController,
         onSearchChanged: (_) => {},
         onNotificationsPressed: () =>
-            _showMessage('Notifications will be added later.'),
+            context.push(AppRoutes.notifications)
       ),
       body: SafeArea(
         top: false,

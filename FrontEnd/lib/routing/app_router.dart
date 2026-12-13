@@ -6,6 +6,7 @@ import '../screens/auth/register_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/orders/orders_screen.dart';
 import '../screens/profile/profile_screen.dart';
+import '../screens/notifications/notifications_page.dart';
 import '../screens/splash_screen.dart';
 import 'routes.dart';
 
@@ -55,6 +56,10 @@ GoRouter createAppRouter(AuthProvider authProvider) {
       GoRoute(
         path: AppRoutes.profile,
         builder: (context, state) => const ProfileScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.notifications,
+        builder: (context, state) => const NotificationsPage(),
       ),
     ],
   );

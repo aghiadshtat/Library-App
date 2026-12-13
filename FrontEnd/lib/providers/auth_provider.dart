@@ -1,27 +1,27 @@
 import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
-
+import 'dart:async';
 import '../models/auth_user.dart';
 import '../services/api_service.dart';
 import '../services/secure_storage_service.dart';
 
 import '../services/notification_service.dart';
 
-
 enum AuthStatus { initializing, idle, loading, authenticated, error }
 
 class AuthProvider extends ChangeNotifier {
   AuthProvider({
     required ApiService apiService,
-    required SecureStorageService secureStorage, 
+    required SecureStorageService secureStorage,
     required NotificationService notificationService,
   }) : _apiService = apiService,
        _secureStorage = secureStorage,
-        _notificationService = notificationService;
+       _notificationService = notificationService;
 
   final ApiService _apiService;
   final SecureStorageService _secureStorage;
   final NotificationService _notificationService;
+  StreamSubscription<String>? _tokenRefreshSubscription;
 
   AuthStatus _status = AuthStatus.initializing;
   AuthUser? _user;
@@ -52,6 +52,7 @@ class AuthProvider extends ChangeNotifier {
       _user = await _apiService.getCurrentUser();
       _status = AuthStatus.authenticated;
       _isInitialized = true;
+      await _registerDevice();
     } on DioException catch (error) {
       if (error.response?.statusCode == 401) {
         await _secureStorage.clearToken();
@@ -59,7 +60,6 @@ class AuthProvider extends ChangeNotifier {
         _error = null;
         _status = AuthStatus.idle;
         _isInitialized = true;
-        await _registerDevice();
       } else {
         _error = _apiService.getErrorMessage(error);
         _status = AuthStatus.error;
@@ -122,6 +122,8 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    await _tokenRefreshSubscription?.cancel();
+    _tokenRefreshSubscription = null;
     try {
       await _apiService.logout();
     } finally {
@@ -134,19 +136,30 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-Future<void> _registerDevice() async {
-  try {
-    final fcmToken = await _notificationService.initialize();
+  Future<void> _registerDevice() async {
+    try {
+      debugPrint('Device registration: Started');
 
-    if (fcmToken == null) {
-      return;
+      final fcmToken = await _notificationService.initialize();
+
+      if (fcmToken == null) {
+        debugPrint('Device registration: No token received');
+        return;
+      }
+
+      // Start listening for future token changes.
+      _listenForTokenRefresh();
+
+      debugPrint('Device registration: Sending token to Laravel...');
+
+      await _apiService.registerDeviceToken(fcmToken);
+
+      debugPrint('Device registration: Successfully sent to Laravel');
+    } catch (error, stackTrace) {
+      debugPrint('Device registration error: $error');
+      debugPrintStack(stackTrace: stackTrace);
     }
-
-    await _apiService.registerDeviceToken(fcmToken);
-  } catch (error) {
-    debugPrint('Device registration failed: $error');
   }
-}
 
   void clearError() {
     if (_error == null) {
@@ -155,5 +168,28 @@ Future<void> _registerDevice() async {
     _error = null;
     _status = _user == null ? AuthStatus.idle : AuthStatus.authenticated;
     notifyListeners();
+  }
+
+  void _listenForTokenRefresh() {
+    // Prevent multiple listeners.
+    if (_tokenRefreshSubscription != null) return;
+
+    _tokenRefreshSubscription = _notificationService.onTokenRefresh.listen(
+      (newToken) async {
+        try {
+          debugPrint('FCM: Token refreshed');
+
+          await _apiService.registerDeviceToken(newToken);
+
+          debugPrint('FCM: New token sent to Laravel');
+        } catch (error, stackTrace) {
+          debugPrint('FCM token refresh error: $error');
+          debugPrintStack(stackTrace: stackTrace);
+        }
+      },
+      onError: (error) {
+        debugPrint('FCM token refresh stream error: $error');
+      },
+    );
   }
 }

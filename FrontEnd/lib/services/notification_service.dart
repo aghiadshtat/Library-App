@@ -1,7 +1,7 @@
-
-import 'dart:async';
-
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
+
+import 'local_notification_service.dart';
 
 class NotificationService {
   final FirebaseMessaging _messaging = FirebaseMessaging.instance;
@@ -9,51 +9,69 @@ class NotificationService {
   String? _fcmToken;
 
   String? get fcmToken => _fcmToken;
+  Stream<String> get onTokenRefresh => _messaging.onTokenRefresh;
 
   Future<String?> initialize() async {
-    final settings = await _messaging.requestPermission(
-      alert: true,
-      badge: true,
-      sound: true,
-    );
-
-    if (settings.authorizationStatus == AuthorizationStatus.denied) {
-      print('Notification permission denied');
-      return null;
-    }
-
-    final completer = Completer<String?>();
-
-    late final StreamSubscription<String> subscription;
-
-    // Listen before registering.
-    subscription = _messaging.onRegistered.listen(
-      (token) {
-        _fcmToken = token;
-
-        if (!completer.isCompleted) {
-          completer.complete(token);
-        }
-      },
-      onError: (error) {
-        if (!completer.isCompleted) {
-          completer.completeError(error);
-        }
-      },
-    );
-
     try {
-      await _messaging.register();
+      debugPrint('FCM: Requesting permission...');
 
-      final token = await completer.future.timeout(
-        const Duration(seconds: 20),
+      final settings = await _messaging.requestPermission(
+        alert: true,
+        badge: true,
+        sound: true,
       );
 
-      print('FCM Token: $token');
+      debugPrint('FCM Permission: ${settings.authorizationStatus}');
 
-      return token;
-    } finally {
-      await subscription.cancel();
+      if (settings.authorizationStatus == AuthorizationStatus.denied) {
+        debugPrint('FCM: Permission denied');
+        return null;
+      }
+
+      debugPrint('FCM: Getting registration token...');
+
+      _fcmToken = await _messaging.getToken();
+
+      if (_fcmToken == null) {
+        debugPrint('FCM: Token is null');
+        return null;
+      }
+
+      debugPrint('FCM TOKEN: $_fcmToken');
+
+      return _fcmToken;
+    } catch (error, stackTrace) {
+      debugPrint('FCM initialization error: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      return null;
     }
+  }
+
+  void listenToForegroundMessages(LocalNotificationService localNotifications) {
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
+      debugPrint('FCM: Foreground message received');
+
+      if (message.data['type'] != 'return_reminder') {
+        debugPrint('FCM: Ignored notification type');
+        return;
+      }
+
+      final notification = message.notification;
+
+      if (notification == null) {
+        debugPrint('FCM: Notification content is missing');
+        return;
+      }
+
+      final orderId = message.data['order_id'];
+
+      debugPrint('FCM: Showing return reminder for order $orderId');
+
+      await localNotifications.showNotification(
+        id: int.tryParse(orderId?.toString() ?? '') ?? 100,
+        title: notification.title ?? 'Return Reminder',
+        body: notification.body ?? 'Your borrowed books are due tomorrow.',
+      );
+    });
   }
 }

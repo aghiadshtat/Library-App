@@ -7,33 +7,54 @@ import 'app.dart';
 import 'providers/auth_provider.dart';
 import 'providers/orders_provider.dart';
 import 'services/api_service.dart';
+import 'services/notification_service.dart';
+import 'services/local_notification_service.dart';
 import 'services/secure_storage_service.dart';
+import 'providers/notifications_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   final secureStorage = SecureStorageService();
   final apiService = ApiService(secureStorage: secureStorage);
+  final ordersProvider = OrdersProvider(apiService: apiService);
+
+  final notificationService = NotificationService();
+  final localNotificationService = LocalNotificationService();
+
+  await localNotificationService.initialize();
+
+  notificationService.listenToForegroundMessages(localNotificationService);
+
   final authProvider = AuthProvider(
     apiService: apiService,
     secureStorage: secureStorage,
+    notificationService: notificationService,
   );
-
-  final ordersProvider = OrdersProvider(apiService: apiService);
 
   runApp(
     MultiProvider(
       providers: [
+        Provider<ApiService>.value(value: apiService),
+
         ChangeNotifierProvider.value(value: authProvider),
         ChangeNotifierProvider.value(value: ordersProvider),
-        Provider<ApiService>.value(value: apiService),
+
+        ChangeNotifierProvider(
+          create: (context) =>
+              NotificationsProvider(apiService: context.read<ApiService>()),
+        ),
+
+        Provider<NotificationService>.value(value: notificationService),
+        Provider<LocalNotificationService>.value(
+          value: localNotificationService,
+        ),
       ],
       child: const MyApp(),
     ),
   );
+
   authProvider.restoreSession();
 }

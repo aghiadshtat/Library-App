@@ -4,6 +4,8 @@ import '../config/api_config.dart';
 import '../models/auth_user.dart';
 import '../models/borrowing_order.dart';
 import 'secure_storage_service.dart';
+import '../models/app_notification.dart';
+import '../models/notifications_page.dart';
 
 class ApiService {
   ApiService({required SecureStorageService secureStorage})
@@ -109,6 +111,11 @@ class ApiService {
     await _dio.post('/logout');
   }
 
+  Future<void> registerDeviceToken(String token) async {
+    print(token);
+    await _dio.post('/device-tokens', data: {'token': token,'platform': 'android'});
+  }
+
   String _formatDate(DateTime date) {
     final year = date.year.toString().padLeft(4, '0');
     final month = date.month.toString().padLeft(2, '0');
@@ -125,12 +132,16 @@ class ApiService {
     final queryParameters = <String, dynamic>{'page': page};
 
     if (from != null) {
-      queryParameters['from'] = _formatDate(from).split(' ').first.split('.').join('-');
+      queryParameters['from'] = _formatDate(
+        from,
+      ).split(' ').first.split('.').join('-');
       print('from: ${queryParameters['from']}');
     }
 
     if (to != null) {
-      queryParameters['to'] = _formatDate(to).split(' ').first.split('.').join('-');
+      queryParameters['to'] = _formatDate(
+        to,
+      ).split(' ').first.split('.').join('-');
       print('to: ${queryParameters['to']}');
     }
 
@@ -165,4 +176,19 @@ class ApiService {
 
     return Map<String, dynamic>.from(response.data as Map);
   }
+
+
+Future<NotificationsPage> getNotifications({
+  required int page,
+}) async {
+  final response = await _dio.get(
+    '/notifications',
+    queryParameters: {'page': page},
+  );
+
+  return NotificationsPage.fromJson(
+    Map<String, dynamic>.from(response.data as Map),
+  );
+}
+
 }

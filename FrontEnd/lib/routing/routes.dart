@@ -5,4 +5,5 @@ abstract final class AppRoutes {
   static const home = '/home';
   static const orders = '/orders';
   static const profile = '/profile';
+  static const notifications = '/notifications';
 }

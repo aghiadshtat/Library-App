@@ -18,12 +18,16 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _loginController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _loginFocusNode = FocusNode();
+  final _passwordFocusNode = FocusNode();
   bool _hidePassword = true;
 
   @override
   void dispose() {
     _loginController.dispose();
     _passwordController.dispose();
+    _loginFocusNode.dispose();
+    _passwordFocusNode.dispose();
     super.dispose();
   }
 
@@ -32,7 +36,6 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
       return;
     }
 
-    FocusScope.of(context).unfocus();
     await context.read<AuthProvider>().login(
       login: _loginController.text.trim(),
       password: _passwordController.text,
@@ -66,9 +69,9 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Align(
+                        const Align(
                           alignment: AlignmentDirectional.centerEnd,
-                          child: const LanguageToggleButton(),
+                          child: LanguageToggleButton(),
                         ),
                         const SizedBox(height: 12),
                         Card(
@@ -122,12 +125,20 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                                   const SizedBox(height: 28),
                                   TextFormField(
                                     controller: _loginController,
-                                    enabled: !authProvider.isLoading,
+                                    focusNode: _loginFocusNode,
+                                    readOnly: authProvider.isLoading,
                                     keyboardType: TextInputType.text,
                                     textInputAction: TextInputAction.next,
-                                    autofillHints: const [
-                                      AutofillHints.username,
-                                    ],
+                                    onChanged: (_) {
+                                      if (authProvider.error != null) {
+                                        context
+                                            .read<AuthProvider>()
+                                            .clearError();
+                                      }
+                                    },
+                                    onFieldSubmitted: (_) {
+                                      _passwordFocusNode.requestFocus();
+                                    },
                                     decoration: InputDecoration(
                                       labelText: localizations.loginIdentifier,
                                       prefixIcon: const Icon(
@@ -146,12 +157,17 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                                   const SizedBox(height: 18),
                                   TextFormField(
                                     controller: _passwordController,
-                                    enabled: !authProvider.isLoading,
+                                    focusNode: _passwordFocusNode,
+                                    readOnly: authProvider.isLoading,
                                     obscureText: _hidePassword,
                                     textInputAction: TextInputAction.done,
-                                    autofillHints: const [
-                                      AutofillHints.password,
-                                    ],
+                                    onChanged: (_) {
+                                      if (authProvider.error != null) {
+                                        context
+                                            .read<AuthProvider>()
+                                            .clearError();
+                                      }
+                                    },
                                     onFieldSubmitted: (_) => _submit(),
                                     decoration: InputDecoration(
                                       labelText: localizations.password,
@@ -159,19 +175,22 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                                         Icons.lock_outline,
                                       ),
                                       border: const OutlineInputBorder(),
-                                      suffixIcon: IconButton(
-                                        tooltip: _hidePassword
-                                            ? localizations.showPassword
-                                            : localizations.hidePassword,
-                                        onPressed: () {
-                                          setState(() {
-                                            _hidePassword = !_hidePassword;
-                                          });
-                                        },
-                                        icon: Icon(
-                                          _hidePassword
-                                              ? Icons.visibility_outlined
-                                              : Icons.visibility_off_outlined,
+                                      suffixIcon: ExcludeFocus(
+                                        child: IconButton(
+                                          tooltip: _hidePassword
+                                              ? localizations.showPassword
+                                              : localizations.hidePassword,
+                                          onPressed: () {
+                                            setState(() {
+                                              _hidePassword = !_hidePassword;
+                                            });
+                                          },
+                                          icon: Icon(
+                                            _hidePassword
+                                                ? Icons.visibility_outlined
+                                                : Icons
+                                                      .visibility_off_outlined,
+                                          ),
                                         ),
                                       ),
                                     ),

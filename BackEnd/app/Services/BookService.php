@@ -27,7 +27,7 @@ class BookService
         return $query->orderBy('id')->get();
     }
 
-    return $query->orderBy('id')->paginate(30);
+    return $query->orderBy('id')->paginate(10);
 }
 
     public function getBookById(int $id): Book

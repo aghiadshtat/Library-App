@@ -1,5 +1,3 @@
-import 'package:frontend_admin/models/Book.dart';
-
 class BookCategory {
   const BookCategory({
     required this.id,

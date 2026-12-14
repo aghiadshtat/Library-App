@@ -6,10 +6,16 @@ import '../models/Book.dart';
 import '../theme/app_colors.dart';
 
 class AdminBookCard extends StatelessWidget {
-  const AdminBookCard({required this.book, required this.onTap, super.key});
+  const AdminBookCard({
+    required this.book,
+    required this.onTap,
+    required this.onLongPress,
+    super.key,
+  });
 
   final Book book;
   final VoidCallback onTap;
+  final VoidCallback onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +35,7 @@ class AdminBookCard extends StatelessWidget {
       ),
       child: InkWell(
         onTap: onTap,
+        onLongPress: onLongPress,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

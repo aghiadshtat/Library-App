@@ -58,6 +58,18 @@ class ApiClient {
     Options? options,
   }) => _send(() => _dio.post(path, data: data, options: options));
 
+  Future<Response<dynamic>> put(
+    String path, {
+    Object? data,
+    Options? options,
+  }) => _send(() => _dio.put(path, data: data, options: options));
+
+  Future<Response<dynamic>> delete(
+    String path, {
+    Object? data,
+    Options? options,
+  }) => _send(() => _dio.delete(path, data: data, options: options));
+
   Future<Response<dynamic>> _send(
     Future<Response<dynamic>> Function() request,
   ) async {
@@ -98,6 +110,14 @@ class ApiClient {
         type: AppExceptionType.validation,
         message: serverMessage ?? 'Validation failed',
         fieldErrors: fieldErrors,
+      );
+    }
+    if (statusCode == 409) {
+      return AppException(
+        type: AppExceptionType.conflict,
+        message:
+            serverMessage ??
+            'The requested change conflicts with current data.',
       );
     }
     if (statusCode != null && statusCode >= 500) {

@@ -7,6 +7,7 @@ String authErrorMessage(S localizations, AppException error) {
     AppExceptionType.unauthorized => localizations.invalidCredentials,
     AppExceptionType.sessionExpired => localizations.sessionExpired,
     AppExceptionType.forbidden => localizations.adminAccessDenied,
+    AppExceptionType.conflict => localizations.loginFailed,
     AppExceptionType.network => localizations.networkError,
     AppExceptionType.timeout => localizations.timeoutError,
     AppExceptionType.server => localizations.serverError,

@@ -204,6 +204,11 @@ class S {
     return Intl.message('Add New Book', name: 'addNewBook', desc: '', args: []);
   }
 
+  /// `Edit Book`
+  String get editBook {
+    return Intl.message('Edit Book', name: 'editBook', desc: '', args: []);
+  }
+
   /// `Book title in English`
   String get bookTitleEn {
     return Intl.message(
@@ -269,6 +274,16 @@ class S {
     return Intl.message(
       'Number of copies',
       name: 'totalCopiesLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Copies change (+/-)`
+  String get copiesChangeLabel {
+    return Intl.message(
+      'Copies change (+/-)',
+      name: 'copiesChangeLabel',
       desc: '',
       args: [],
     );
@@ -404,6 +419,36 @@ class S {
     );
   }
 
+  /// `Enter a whole number.`
+  String get invalidCopiesChange {
+    return Intl.message(
+      'Enter a whole number.',
+      name: 'invalidCopiesChange',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Cannot reduce copies below the number currently borrowed.`
+  String get copyReductionFailed {
+    return Intl.message(
+      'Cannot reduce copies below the number currently borrowed.',
+      name: 'copyReductionFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not load this book. Please try again.`
+  String get bookDetailsLoadFailed {
+    return Intl.message(
+      'Could not load this book. Please try again.',
+      name: 'bookDetailsLoadFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Enter a valid, non-negative rental fee.`
   String get invalidRentPrice {
     return Intl.message(
@@ -534,6 +579,96 @@ class S {
     return Intl.message(
       'Could not add the book. Check the details and try again.',
       name: 'bookCreateFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Update book`
+  String get updateBook {
+    return Intl.message('Update book', name: 'updateBook', desc: '', args: []);
+  }
+
+  /// `Updating book...`
+  String get updatingBook {
+    return Intl.message(
+      'Updating book...',
+      name: 'updatingBook',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Book updated successfully.`
+  String get bookUpdated {
+    return Intl.message(
+      'Book updated successfully.',
+      name: 'bookUpdated',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not update the book. Check the details and try again.`
+  String get bookUpdateFailed {
+    return Intl.message(
+      'Could not update the book. Check the details and try again.',
+      name: 'bookUpdateFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Delete book?`
+  String get deleteBookTitle {
+    return Intl.message(
+      'Delete book?',
+      name: 'deleteBookTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Delete "{bookTitle}" by setting its copy counts to zero? Books with borrowed copies cannot be deleted.`
+  String deleteBookConfirmation(Object bookTitle) {
+    return Intl.message(
+     'Are you sure you want to take the book? $bookTitle ',
+      name: 'deleteBookConfirmation',
+      desc: '',
+      args: [bookTitle],
+    );
+  }
+
+  /// `Delete`
+  String get deleteBookAction {
+    return Intl.message('Delete', name: 'deleteBookAction', desc: '', args: []);
+  }
+
+  /// `Book copy counts were set to zero.`
+  String get bookDeleted {
+    return Intl.message(
+      'Book copy counts were set to zero.',
+      name: 'bookDeleted',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not delete the book. Please try again.`
+  String get bookDeleteFailed {
+    return Intl.message(
+      'Could not delete the book. Please try again.',
+      name: 'bookDeleteFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This book cannot be deleted while copies are borrowed.`
+  String get bookDeleteHasBorrowedCopies {
+    return Intl.message(
+      'This book cannot be deleted while copies are borrowed.',
+      name: 'bookDeleteHasBorrowedCopies',
       desc: '',
       args: [],
     );

@@ -3,6 +3,7 @@ enum AppExceptionType {
   unauthorized,
   sessionExpired,
   forbidden,
+  conflict,
   server,
   timeout,
   network,

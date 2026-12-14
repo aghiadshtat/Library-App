@@ -6,4 +6,7 @@ abstract final class AppRoutes {
   static const orders = '/orders';
   static const profile = '/profile';
   static const notifications = '/notifications';
+
+  static String categoryBooks(int categoryId) =>
+      '/categories/$categoryId/books';
 }

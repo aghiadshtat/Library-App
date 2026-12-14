@@ -203,4 +203,20 @@ class ApiService {
         )
         .toList();
   }
+
+  Future<List<Book>> getBooksByCategory(int categoryId) async {
+    final response = await _dio.get(
+      '/categories/$categoryId/books',
+    );
+    final books = response.data['data'] as List;
+
+    return books
+        .map(
+          (book) => Book.fromJson(
+            book as Map<String, dynamic>,
+            categoryId: categoryId,
+          ),
+        )
+        .toList();
+  }
 }

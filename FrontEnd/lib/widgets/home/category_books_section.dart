@@ -56,7 +56,7 @@ class CategoryBooksSection extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           SizedBox(
-            height: 166,
+            height: 230,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 24),

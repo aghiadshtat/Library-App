@@ -27,8 +27,16 @@ class BookCard extends StatelessWidget {
     final reachedStockLimit = quantityInCart >= book.availableCopies;
     final cannotAdd = isUnavailable || reachedStockLimit;
 
+    Widget _buildImagePlaceholder({IconData icon = Icons.menu_book_rounded}) {
+      return Container(
+        color: AppColors.background,
+        alignment: Alignment.center,
+        child: Icon(icon, size: 38, color: AppColors.textSecondary),
+      );
+    }
+
     return SizedBox(
-      width: 126,
+      width: 140,
       child: Material(
         color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(15),
@@ -40,12 +48,44 @@ class BookCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Book image
                 Expanded(
+                  flex: 4,
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: book.imageUrl != null && book.imageUrl!.isNotEmpty
+                          ? Image.network(
+                              book.imageUrl!,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) {
+                                return _buildImagePlaceholder();
+                              },
+                              loadingBuilder:
+                                  (context, child, loadingProgress) {
+                                    if (loadingProgress == null) return child;
+
+                                    return _buildImagePlaceholder(
+                                      icon: Icons.hourglass_empty,
+                                    );
+                                  },
+                            )
+                          : _buildImagePlaceholder(),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 8),
+
+                // Book title
+                Expanded(
+                  flex: 2,
                   child: Align(
                     alignment: Alignment.topLeft,
                     child: Text(
                       book.title,
-                      maxLines: 3,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: AppColors.textPrimary,
@@ -55,6 +95,8 @@ class BookCard extends StatelessWidget {
                     ),
                   ),
                 ),
+
+                // Book price
                 Text(
                   isUnavailable
                       ? 'Unavailable'
@@ -69,7 +111,10 @@ class BookCard extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
+
                 const SizedBox(height: 2),
+
+                // Action buttons
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [

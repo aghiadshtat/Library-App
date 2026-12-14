@@ -180,11 +180,12 @@ class _HomeScreenState extends State<HomeScreen> {
         for (final category in visibleCategories)
           CategoryBooksSection(
             category: category,
-            books: _booksFor(category).take(7).toList(),
+            books: _booksFor(category).take(20).toList(),
             favoriteBookIds: _favoriteBookIds,
             cartQuantities: _cart,
-            onViewAll: () => _showMessage(
-              'All ${category.name.toLowerCase()} books will be shown later.',
+            onViewAll: () => context.push(
+              '${AppRoutes.categoryBooks(category.id)}'
+              '?name=${Uri.encodeQueryComponent(category.name)}',
             ),
             onBookPressed: _showBookDetails,
             onFavoritePressed: _toggleFavorite,
@@ -304,28 +305,88 @@ class _HomeScreenState extends State<HomeScreen> {
 
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
       showDragHandle: true,
-      builder: (context) => Padding(
-        padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              book.title,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w700,
+      constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width),
+      builder: (context) => SizedBox(
+        width: double.infinity,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: SizedBox(
+                    width: 150,
+                    height: 190,
+                    child: book.imageUrl == null || book.imageUrl!.isEmpty
+                        ? const ColoredBox(
+                            color: AppColors.background,
+                            child: Icon(
+                              Icons.menu_book_rounded,
+                              size: 52,
+                              color: AppColors.textSecondary,
+                            ),
+                          )
+                        : Image.network(
+                            book.imageUrl!,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) =>
+                                const ColoredBox(
+                                  color: AppColors.background,
+                                  child: Icon(
+                                    Icons.menu_book_rounded,
+                                    size: 52,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                          ),
+                  ),
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-            Text('Author: ${book.author}'),
-            Text('Category: ${category.name}'),
-            Text('Rental fee: ${book.rentalFee.toStringAsFixed(2)}'),
-            Text('Available copies: ${book.availableCopies}'),
-            const SizedBox(height: 12),
-            Text(book.description),
-          ],
+              const SizedBox(height: 20),
+              Center(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Text(
+                      book.title,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text('Author: ${book.author}'),
+                    const SizedBox(height: 6),
+                    Text('Category: ${category.name}'),
+                    const SizedBox(height: 6),
+                    Text('Rental fee: ${book.rentalFee.toStringAsFixed(2)}'),
+                    const SizedBox(height: 6),
+                    Text('Available copies: ${book.availableCopies}'),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Description',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      book.description.isEmpty
+                          ? 'No description available.'
+                          : book.description,
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -12,6 +12,7 @@ use App\Enums\UserRole;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
@@ -69,4 +70,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Notification::class);
     }
+    public function favorites(): BelongsToMany
+{
+    return $this->belongsToMany(Book::class, 'favorites')
+        ->withTimestamps();
+}
 }

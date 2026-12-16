@@ -9,7 +9,7 @@ use App\Http\Middleware\EnsureUserIsBorrower;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DeviceTokenController;
 use App\Http\Controllers\NotificationController;
-
+use App\Http\Controllers\FavoriteController;
 
 use App\Http\Controllers\CategoryController;
 
@@ -34,6 +34,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('/{id}/read', [NotificationController::class, 'markAsRead']);
         Route::patch('/read-all', [NotificationController::class, 'markAllAsRead']);
     });
+
 
     Route::patch('/orders/{order}/cancel', [OrderController::class, 'cancel'])->can('cancel', 'order');
 
@@ -62,7 +63,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware(EnsureUserIsBorrower::class)->group(function () {
         Route::get('/my-orders', [OrderController::class,'getMyOrders']);
         Route::post('/orders', [OrderController::class, 'store']);
+    // Favorites
+    Route::get('/favorites', [FavoriteController::class, 'index']);
+    Route::post('/favorites/{book}', [FavoriteController::class, 'store']);
+    Route::delete('/favorites/{book}', [FavoriteController::class, 'destroy']);
     });
+
+
 });
 
 

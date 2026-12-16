@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+
 class Book extends Model
 {
 
@@ -32,4 +33,10 @@ class Book extends Model
     {
         return $this->belongsToMany(Category::class);
     }
+    
+    public function favoritedBy(): BelongsToMany
+{
+    return $this->belongsToMany(User::class, 'favorites')
+        ->withTimestamps();
+}
 }

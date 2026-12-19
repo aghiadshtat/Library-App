@@ -84,6 +84,7 @@ class NotificationService
             ]
         );
     }
+    
 
     public function sendToAllAdmins(
         string $title,

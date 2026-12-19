@@ -35,6 +35,7 @@ class RegisterRequest extends FormRequest
                 'required',
                 'string',
                 'digits:10',
+                'regex:/^09/',
                 'unique:users,phone',
             ],
 

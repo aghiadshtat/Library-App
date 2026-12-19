@@ -110,7 +110,7 @@ public function createOrder(User $user, array $data): Order
 
     public function sendOrder(Order $order): Order
     {
-        return DB::transaction(function () use ($order) {
+        $order = DB::transaction(function () use ($order) {
 
             $order = Order::whereKey($order->id)
                 ->lockForUpdate()
@@ -180,10 +180,13 @@ public function createOrder(User $user, array $data): Order
 
             return $order->refresh()->load('orderItems.book');
         });
+
+        $this->notifyOrderStatusChangedSafely($order);
+        return $order;
     }
     public function receiveOrder(Order $order): Order
     {
-        return DB::transaction(function () use ($order) {
+        $order = DB::transaction(function () use ($order) {
 
             $order = Order::whereKey($order->id)
                 ->lockForUpdate()
@@ -201,10 +204,13 @@ public function createOrder(User $user, array $data): Order
 
             return $order->refresh()->load('orderItems.book');
         });
+
+        $this->notifyOrderStatusChangedSafely($order);
+        return $order;
     }
     public function returnOrder(Order $order): Order
     {
-        return DB::transaction(function () use ($order) {
+        $order = DB::transaction(function () use ($order) {
 
             $order = Order::whereKey($order->id)
                 ->lockForUpdate()
@@ -245,6 +251,9 @@ public function createOrder(User $user, array $data): Order
 
             return $order->refresh()->load('orderItems.book');
         });
+
+        $this->notifyOrderStatusChangedSafely($order);
+        return $order;
     }
     public function cancelOrder(Order $order): Order
     {
@@ -288,6 +297,10 @@ public function createOrder(User $user, array $data): Order
                     Carbon::parse($to)->endOfDay()
                 )
             )
+            ->when(
+                $filters['status'] ?? null,
+                fn ($query, $status) => $query->where('status', $status)
+            )
             ->latest()
             ->paginate(30);
     }
@@ -315,7 +328,24 @@ public function createOrder(User $user, array $data): Order
                 )
             )
             ->latest()
+            ->when(
+                $filters['status'] ?? null,
+                fn ($query, $status) => $query->where('status', $status)
+            )
             ->paginate(30);
+    }
+
+    private function notifyOrderStatusChangedSafely(Order $order): void
+    {
+        try {
+            $this->notificationService->notifyOrderStatusChanged($order);
+        } catch (Throwable $e) {
+            Log::error('Failed to send order status notification.', [
+                'order_id' => $order->id,
+                'status' => $order->status->value,
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 
 }

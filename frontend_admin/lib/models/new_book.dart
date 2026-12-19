@@ -23,7 +23,7 @@ class NewBook {
   final double rentPrice;
   final List<int> categoryIds;
   final Uint8List? imageBytes;
-  final String? imageName;
+  final String? imageName; // على ما اتوقع مو ذات اهمية
 
   Map<String, dynamic> toJson() => {
     'title_en': titleEn,

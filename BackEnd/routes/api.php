@@ -9,20 +9,22 @@ use App\Http\Middleware\EnsureUserIsBorrower;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DeviceTokenController;
 use App\Http\Controllers\NotificationController;
-
+use App\Http\Controllers\FavoriteController;
 
 use App\Http\Controllers\CategoryController;
 
 Route::post('/register', [AuthController::class, 'register'])->name('register');
 Route::post('/login', [AuthController::class, 'login'])->name('login');
 Route::post('/admin', [AuthController::class, 'loginAdmin'])->name('admin');
-Route::get('/books', [BookController::class, 'index']);
-Route::get('/books/{book}', [BookController::class, 'show']);
-Route::get('/categories', [CategoryController::class, 'index']);
-Route::get('/categories/books', [CategoryController::class, 'getCategoriesWithBooks']);
-Route::get('/categories/{category}/books', [CategoryController::class, 'getBooksByCategory']);
+
 
 Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/books', [BookController::class, 'index']);
+    Route::get('/books/{book}', [BookController::class, 'show']);
+    Route::get('/categories', [CategoryController::class, 'index']);
+    Route::get('/categories/books', [CategoryController::class, 'getCategoriesWithBooks']);
+    Route::get('/categories/{category}/books', [CategoryController::class, 'getBooksByCategory']);
+
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/me', [AuthController::class, 'me'])->name('me');
 
@@ -34,6 +36,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('/{id}/read', [NotificationController::class, 'markAsRead']);
         Route::patch('/read-all', [NotificationController::class, 'markAllAsRead']);
     });
+
 
     Route::patch('/orders/{order}/cancel', [OrderController::class, 'cancel'])->can('cancel', 'order');
 
@@ -62,7 +65,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware(EnsureUserIsBorrower::class)->group(function () {
         Route::get('/my-orders', [OrderController::class,'getMyOrders']);
         Route::post('/orders', [OrderController::class, 'store']);
+    // Favorites
+    Route::get('/favorites', [FavoriteController::class, 'index']);
+    Route::post('/books/{book}/favorite', [FavoriteController::class, 'store']);
+    Route::delete('/books/{book}/favorite', [FavoriteController::class, 'destroy']);
     });
+
+
 });
 
 

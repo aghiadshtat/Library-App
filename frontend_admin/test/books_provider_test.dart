@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:frontend_admin/generated/l10n.dart';
 import 'package:frontend_admin/models/app_exception.dart';
 import 'package:frontend_admin/models/Book.dart';
+import 'package:frontend_admin/providers/book_form_provider.dart';
 import 'package:frontend_admin/providers/books_provider.dart';
 import 'package:frontend_admin/providers/auth_provider.dart';
 import 'package:frontend_admin/providers/locale_provider.dart';
@@ -118,6 +119,23 @@ void main() {
     provider.dispose();
   });
 
+  test('deletes a book through the API and refreshes its copy count', () async {
+    final adapter = _BooksAdapter();
+    final provider = _createProvider(adapter);
+    await provider.loadPage(1);
+
+    expect(await provider.deleteBook(1), isTrue);
+    expect(adapter.requestedMethods, ['GET', 'DELETE', 'GET']);
+    expect(adapter.requestedPaths, [
+      '/api/books',
+      '/api/admin/books/1',
+      '/api/books',
+    ]);
+    expect(provider.books.single.availableCopies, 0);
+    expect(provider.deleteError, isNull);
+    provider.dispose();
+  });
+
   testWidgets('shows catalog cards and moves to the next page', (tester) async {
     final adapter = _BooksAdapter();
     final provider = _createProvider(adapter);
@@ -138,6 +156,7 @@ void main() {
             body: BooksCatalogScreen(
               onAddBook: _doNothing,
               onEditBook: _doNothingWithBook,
+              onDeleteBook: _doNothingWithBook,
             ),
           ),
         ),
@@ -179,6 +198,7 @@ void main() {
       secureStorage: storage,
     );
     final booksProvider = BooksProvider(BooksService(apiClient));
+    final bookFormProvider = BookFormProvider(BooksService(apiClient));
     final localeProvider = LocaleProvider();
 
     await tester.pumpWidget(
@@ -186,6 +206,7 @@ void main() {
         providers: [
           ChangeNotifierProvider.value(value: authProvider),
           ChangeNotifierProvider.value(value: booksProvider),
+          ChangeNotifierProvider.value(value: bookFormProvider),
           ChangeNotifierProvider.value(value: localeProvider),
         ],
         child: MaterialApp(
@@ -206,6 +227,21 @@ void main() {
     expect(find.text('Catalog Management'), findsOneWidget);
     expect(find.text('First book'), findsOneWidget);
 
+    await tester.longPress(find.byType(AdminBookCard));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete book?'), findsOneWidget);
+    expect(
+      find.text(
+        'Delete "First book" by setting its copy counts to zero? '
+        'Books with borrowed copies cannot be deleted.',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('Book copy counts were set to zero.'), findsOneWidget);
+    expect(find.text('Out of Stock'), findsOneWidget);
+
     await tester.enterText(find.byType(TextField), 'Sample');
     await tester.pump(const Duration(milliseconds: 801));
     await tester.pumpAndSettle();
@@ -222,8 +258,14 @@ void main() {
 
     await tester.tap(find.byType(AdminBookCard));
     await tester.pumpAndSettle();
-    expect(find.text('Add / Edit Book'), findsOneWidget);
-    expect(find.text('First book'), findsOneWidget);
+    expect(find.text('Edit Book'), findsOneWidget);
+    expect(
+      tester
+          .widget<TextFormField>(find.byKey(const ValueKey('copies-input')))
+          .controller!
+          .text,
+      '0',
+    );
 
     await tester.tap(find.byIcon(Icons.notifications_none_outlined));
     await tester.pumpAndSettle();
@@ -231,6 +273,7 @@ void main() {
     expect(find.text('Notifications will be added later.'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
+    bookFormProvider.dispose();
     booksProvider.dispose();
     authProvider.dispose();
     localeProvider.dispose();
@@ -260,6 +303,7 @@ class _BooksAdapter implements HttpClientAdapter {
   final List<String> requestedMethods = [];
   final List<String> requestedPaths = [];
   final List<Map<String, dynamic>> requestedParameters = [];
+  final Set<int> deletedBookIds = {};
   final Completer<void> requestStarted = Completer<void>();
   Completer<void>? requestGate;
   bool shouldFail = false;
@@ -272,6 +316,17 @@ class _BooksAdapter implements HttpClientAdapter {
   ) async {
     requestedMethods.add(options.method);
     requestedPaths.add(options.uri.path);
+    if (options.method == 'DELETE') {
+      deletedBookIds.add(int.parse(options.uri.path.split('/').last));
+      return ResponseBody.fromString(
+        '',
+        204,
+        headers: {
+          Headers.contentTypeHeader: ['application/json'],
+        },
+      );
+    }
+
     final parameters = Map<String, dynamic>.from(options.queryParameters);
     requestedParameters.add(parameters);
     final page = int.tryParse(parameters['page']?.toString() ?? '') ?? 1;
@@ -295,6 +350,44 @@ class _BooksAdapter implements HttpClientAdapter {
       );
     }
 
+    if (options.uri.path == '/api/categories') {
+      return ResponseBody.fromString(
+        jsonEncode({
+          'categories': [
+            {'id': 3, 'name_en': 'History', 'name_ar': 'تاريخ'},
+          ],
+        }),
+        200,
+        headers: {
+          Headers.contentTypeHeader: ['application/json'],
+        },
+      );
+    }
+
+    if (options.uri.path == '/api/books/1') {
+      return ResponseBody.fromString(
+        jsonEncode({
+          'id': 1,
+          'title_en': 'First book',
+          'title_ar': 'الكتاب الأول',
+          'author': 'Author 1',
+          'description_en': 'First book description',
+          'description_ar': 'وصف الكتاب الأول',
+          'total_copies': 8,
+          'rent_price': '12.50',
+          'available_copies': deletedBookIds.contains(page) ? 0 : 8,
+          'image_url': null,
+          'categories': [
+            {'id': 3, 'name_en': 'History', 'name_ar': 'تاريخ'},
+          ],
+        }),
+        200,
+        headers: {
+          Headers.contentTypeHeader: ['application/json'],
+        },
+      );
+    }
+
     final title = search == null
         ? page == 1
               ? 'First book'
@@ -308,7 +401,7 @@ class _BooksAdapter implements HttpClientAdapter {
           'title_ar': 'الكتاب $page',
           'author': 'Author $page',
           'rent_price': '12.50',
-          'available_copies': 8,
+          'available_copies': deletedBookIds.contains(page) ? 0 : 8,
           'image_url': null,
         },
       ],

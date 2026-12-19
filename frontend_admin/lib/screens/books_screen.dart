@@ -12,11 +12,13 @@ class BooksCatalogScreen extends StatefulWidget {
   const BooksCatalogScreen({
     required this.onAddBook,
     required this.onEditBook,
+    required this.onDeleteBook,
     super.key,
   });
 
   final VoidCallback onAddBook;
   final ValueChanged<Book> onEditBook;
+  final ValueChanged<Book> onDeleteBook;
 
   @override
   State<BooksCatalogScreen> createState() => _BooksCatalogScreenState();
@@ -73,11 +75,11 @@ class _BooksCatalogScreenState extends State<BooksCatalogScreen> {
                       message: _errorMessage(localizations, provider.error!),
                       onRetry: provider.retry,
                     ),
-                  //pagination عرض شريط التقدم أثناء تحميل الكتب عند الانتقال عبر 
+                  //pagination عرض شريط التقدم أثناء تحميل الكتب عند الانتقال عبر
                   if (provider.isLoading && provider.books.isNotEmpty)
                     const LinearProgressIndicator(),
-                  
-                  // loading حالة تحميل الكتب أو حالة عدم وجود كتب محملة مسبقاً  
+
+                  // loading حالة تحميل الكتب أو حالة عدم وجود كتب محملة مسبقاً
                   if ((provider.isLoading ||
                           provider.status == BooksStatus.idle) &&
                       provider.books.isEmpty)
@@ -121,6 +123,7 @@ class _BooksCatalogScreenState extends State<BooksCatalogScreen> {
                           return AdminBookCard(
                             book: book,
                             onTap: () => widget.onEditBook(book),
+                            onLongPress: () => widget.onDeleteBook(book),
                           );
                         },
                       ),
@@ -142,6 +145,7 @@ class _BooksCatalogScreenState extends State<BooksCatalogScreen> {
       AppExceptionType.unauthorized ||
       AppExceptionType.sessionExpired => localizations.sessionExpired,
       AppExceptionType.forbidden => localizations.adminAccessDenied,
+      AppExceptionType.conflict => localizations.booksLoadFailed,
       AppExceptionType.network => localizations.networkError,
       AppExceptionType.timeout => localizations.timeoutError,
       AppExceptionType.server => localizations.serverError,

@@ -22,6 +22,10 @@ This document describes every route currently registered in `BackEnd/routes/api.
   - [Get Unread Notification Count](#get-unread-notification-count)
   - [Mark a Notification as Read](#mark-a-notification-as-read)
   - [Mark All Notifications as Read](#mark-all-notifications-as-read)
+- [Favorites](#favorites)
+  - [List Favorite Books](#list-favorite-books)
+  - [Add a Book to Favorites](#add-a-book-to-favorites)
+  - [Remove a Book from Favorites](#remove-a-book-from-favorites)
 - [Books](#books)
   - [List Books](#list-books)
   - [Get a Book](#get-a-book)
@@ -799,6 +803,193 @@ The endpoint returns a raw Laravel paginator. Each notification contains `id`, `
 - Notifications are changed only for the authenticated user.
 - Repeating either read action is safe; already-read notifications remain read.
 
+# Favorites
+
+The favorites routes are available only to authenticated borrowers under `auth:sanctum` and `EnsureUserIsBorrower`.
+
+## List Favorite Books
+
+### Endpoint Overview
+
+- **Method:** `GET`
+- **Full path:** `/api/favorites`
+- **Purpose:** Return the authenticated user's favorite books.
+- **Success status:** `200 OK`
+
+### Access Permissions
+
+- **Role:** User
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`, `EnsureUserIsBorrower`
+
+### Request Headers
+
+- `Authorization: Bearer <user-token>`
+- `Accept: application/json`
+
+### URL Parameters
+
+None.
+
+### Query Parameters
+
+None.
+
+### Request Body
+
+None.
+
+### Successful Response
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "title_en": "A Sample Book",
+      "title_ar": "كتاب تجريبي",
+      "author": "Alex Author",
+      "description_en": "A sample English description.",
+      "description_ar": "هذا وصف تجريبي باللغة العربية.",
+      "total_copies": 5,
+      "rent_price": "12.50",
+      "categories": [],
+      "image_url": "http://localhost/storage/books/sample.jpg",
+      "available_copies": 4,
+      "is_favorited": true,
+      "created_at": "2026-12-06T00:00:00.000000Z",
+      "updated_at": "2026-12-06T00:00:00.000000Z"
+    }
+  ]
+}
+```
+
+The response is a Laravel API resource collection. Each book uses `BookResource`.
+
+### Error Responses
+
+- `401 Unauthenticated`
+- `403 Forbidden`
+  - The authenticated account is not a borrower.
+
+## Add a Book to Favorites
+
+### Endpoint Overview
+
+- **Method:** `POST`
+- **Full path:** `/api/books/{book}/favorite`
+- **Purpose:** Add one book to the authenticated user's favorites.
+- **Success status:** `201 Created`
+
+### Access Permissions
+
+- **Role:** User
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`, `EnsureUserIsBorrower`
+- **Ownership:** The favorite is added to the authenticated user.
+
+### Request Headers
+
+- `Authorization: Bearer <user-token>`
+- `Accept: application/json`
+- `Content-Type` — Not required
+
+### URL Parameters
+
+**`book`**
+
+- Type: `integer`
+- Required: Yes
+- Source: Route model binding
+- Purpose: Existing book ID.
+
+### Query Parameters
+
+None.
+
+### Request Body
+
+None.
+
+### Successful Response
+
+```json
+{
+  "message": "Book added to favorites successfully."
+}
+```
+
+### Error Responses
+
+- `401 Unauthenticated`
+- `403 Forbidden`
+  - The authenticated account is not a borrower.
+- `404 Not Found`
+  - No book matches `{book}`.
+
+### Business Logic / Notes
+
+- The action is idempotent; adding an already-favorite book does not create a duplicate.
+
+## Remove a Book from Favorites
+
+### Endpoint Overview
+
+- **Method:** `DELETE`
+- **Full path:** `/api/books/{book}/favorite`
+- **Purpose:** Remove one book from the authenticated user's favorites.
+- **Success status:** `200 OK`
+
+### Access Permissions
+
+- **Role:** User
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`, `EnsureUserIsBorrower`
+- **Ownership:** The favorite is removed from the authenticated user.
+
+### Request Headers
+
+- `Authorization: Bearer <user-token>`
+- `Accept: application/json`
+- `Content-Type` — Not required
+
+### URL Parameters
+
+**`book`**
+
+- Type: `integer`
+- Required: Yes
+- Source: Route model binding
+- Purpose: Existing book ID.
+
+### Query Parameters
+
+None.
+
+### Request Body
+
+None.
+
+### Successful Response
+
+```json
+{
+  "message": "Book removed from favorites successfully."
+}
+```
+
+### Error Responses
+
+- `401 Unauthenticated`
+- `403 Forbidden`
+  - The authenticated account is not a borrower.
+- `404 Not Found`
+  - No book matches `{book}`.
+
+### Business Logic / Notes
+
+- The action is idempotent; removing a book that is not currently a favorite does not return an error.
+
 # Books
 
 ## List Books
@@ -807,20 +998,20 @@ The endpoint returns a raw Laravel paginator. Each notification contains `id`, `
 
 - **Method:** `GET`
 - **Full path:** `/api/books`
-- **Purpose:** List books in pages of 10.
+- **Purpose:** List books in pages of 30.
 - **Success status:** `200 OK`
 
 ### Access Permissions
 
-- **Role:** Public/Guest
-- **Authentication:** Not required
-- **Middleware:** None
+- **Role:** User or Admin
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`
 - **Ownership:** Not applicable
 
 ### Request Headers
 
 - `Accept: application/json`
-- `Authorization` — Not required
+- `Authorization: Bearer <token>`
 
 ### URL Parameters
 
@@ -866,7 +1057,9 @@ The response is a paginated `BookCollectionResource`.
       "title_en": "A Sample Book",
       "author": "Alex Author",
       "rent_price": "12.50",
-      "image_url": "http://localhost/storage/books/sample.jpg"
+      "available_copies": 4,
+      "image_url": "http://localhost/storage/books/sample.jpg",
+      "is_favorited": true
     }
   ],
   "links": {
@@ -896,6 +1089,8 @@ Each item field:
 - `author`: `string`
 - `rent_price`: decimal value
 - `image_url`: public URL string or `null`
+- `available_copies`: `integer`
+- `is_favorited`: `boolean|null`
 
 Pagination fields:
 
@@ -932,15 +1127,15 @@ Pagination fields:
 
 ### Access Permissions
 
-- **Role:** Public/Guest
-- **Authentication:** Not required
-- **Middleware:** None
+- **Role:** User or Admin
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`
 - **Ownership:** Not applicable
 
 ### Request Headers
 
 - `Accept: application/json`
-- `Authorization` — Not required
+- `Authorization: Bearer <token>`
 
 ### URL Parameters
 
@@ -1430,15 +1625,15 @@ The controller's `"message": "Book deleted successfully."` is not returned as a 
 
 ### Access Permissions
 
-- **Role:** Public/Guest
-- **Authentication:** Not required
-- **Middleware:** None
+- **Role:** User or Admin
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`
 - **Ownership:** Not applicable
 
 ### Request Headers
 
 - `Accept: application/json`
-- `Authorization` — Not required
+- `Authorization: Bearer <token>`
 
 ### URL Parameters
 
@@ -1503,15 +1698,15 @@ Each category field:
 
 ### Access Permissions
 
-- **Role:** Public/Guest
-- **Authentication:** Not required
-- **Middleware:** None
+- **Role:** User or Admin
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`
 - **Ownership:** Not applicable
 
 ### Request Headers
 
 - `Accept: application/json`
-- `Authorization` — Not required
+- `Authorization: Bearer <token>`
 
 ### URL Parameters
 
@@ -1570,14 +1765,15 @@ An empty match set returns `{"data":[]}`.
 
 ### Access Permissions
 
-- **Role:** Public/Guest
-- **Authentication:** Not required
-- **Middleware:** None
+- **Role:** User or Admin
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`
 - **Ownership:** Not applicable
 
 ### Request Headers
 
 - `Accept: application/json`
+- `Authorization: Bearer <token>`
 
 ### URL Parameters
 
@@ -1641,15 +1837,15 @@ None.
 
 ### Access Permissions
 
-- **Role:** Public/Guest
-- **Authentication:** Not required
-- **Middleware:** None
+- **Role:** User or Admin
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`
 - **Ownership:** Not applicable
 
 ### Request Headers
 
 - `Accept: application/json`
-- `Authorization` — Not required
+- `Authorization: Bearer <token>`
 
 ### URL Parameters
 

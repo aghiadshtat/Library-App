@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\OrderStatus;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class FilterMyOrdersRequest extends FormRequest
 {
@@ -27,6 +29,11 @@ class FilterMyOrdersRequest extends FormRequest
                 ...($this->filled('from')
                     ? ['after_or_equal:from']
                     : []),
+            ],
+            'status' => [
+                'sometimes',
+                'nullable',
+                Rule::enum(OrderStatus::class),
             ],
         ];
     }

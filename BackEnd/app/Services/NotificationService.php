@@ -8,6 +8,7 @@ use Kreait\Firebase\Contract\Messaging;
 use Kreait\Firebase\Messaging\CloudMessage;
 use Kreait\Firebase\Messaging\Notification as FirebaseNotification;
 use App\Models\Notification as NotificationModel;
+use App\Models\Order;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class NotificationService
@@ -47,6 +48,41 @@ class NotificationService
         $this->messaging->send($message);
 
         return true;
+    }
+    public function notifyOrderStatusChanged(Order $order): void
+    {
+        $notification = match ($order->status->value) {
+            'sent' => [
+                'title' => 'Order Shipped',
+                'body' => 'Your order is on its way to you.',
+            ],
+
+            'received' => [
+                'title' => 'Order Received',
+                'body' => 'Your order receipt has been confirmed.',
+            ],
+
+            'returned' => [
+                'title' => 'Order Returned',
+                'body' => 'Your books have been successfully returned.',
+            ],
+
+            default => null,
+        };
+
+        if (!$notification) {
+            return;
+        }
+
+        $this->sendToUser(
+            $order->user,
+            $notification['title'],
+            $notification['body'],
+            [
+                'type' => 'order has been '.$order->status->value.'.',
+                'order_id' => (string) $order->id,
+            ]
+        );
     }
 
     public function sendToAllAdmins(

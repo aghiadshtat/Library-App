@@ -11,6 +11,7 @@ class BookCard extends StatelessWidget {
     required this.onTap,
     required this.onFavoritePressed,
     required this.onAddToCart,
+    this.width = 140,
     super.key,
   });
 
@@ -20,6 +21,7 @@ class BookCard extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onFavoritePressed;
   final VoidCallback onAddToCart;
+  final double width;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +29,7 @@ class BookCard extends StatelessWidget {
     final reachedStockLimit = quantityInCart >= book.availableCopies;
     final cannotAdd = isUnavailable || reachedStockLimit;
 
-    Widget _buildImagePlaceholder({IconData icon = Icons.menu_book_rounded}) {
+    Widget buildImagePlaceholder({IconData icon = Icons.menu_book_rounded}) {
       return Container(
         color: AppColors.background,
         alignment: Alignment.center,
@@ -36,7 +38,7 @@ class BookCard extends StatelessWidget {
     }
 
     return SizedBox(
-      width: 140,
+      width: width,
       child: Material(
         color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(15),
@@ -44,11 +46,27 @@ class BookCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(15),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(11, 12, 9, 8),
+            padding: const EdgeInsets.fromLTRB(11, 12, 11, 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Book image
+                Expanded(
+                  flex: 1,
+                  child: Align(
+                    alignment: Alignment.topLeft,
+                    child: Text(
+                      book.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      softWrap: false,
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
+                ),
                 Expanded(
                   flex: 4,
                   child: SizedBox(
@@ -60,61 +78,43 @@ class BookCard extends StatelessWidget {
                               book.imageUrl!,
                               fit: BoxFit.cover,
                               errorBuilder: (context, error, stackTrace) {
-                                return _buildImagePlaceholder();
+                                return buildImagePlaceholder();
                               },
                               loadingBuilder:
                                   (context, child, loadingProgress) {
                                     if (loadingProgress == null) return child;
 
-                                    return _buildImagePlaceholder(
+                                    return buildImagePlaceholder(
                                       icon: Icons.hourglass_empty,
                                     );
                                   },
                             )
-                          : _buildImagePlaceholder(),
+                          : buildImagePlaceholder(),
                     ),
                   ),
                 ),
 
-                const SizedBox(height: 8),
-
-                // Book title
-                Expanded(
-                  flex: 2,
-                  child: Align(
-                    alignment: Alignment.topLeft,
-                    child: Text(
-                      book.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 14,
-                      ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(0.0, 4.0, 0.0, 0.0),
+                  child: Text(
+                    
+                    isUnavailable
+                        ? 'Unavailable'
+                        : book.rentalFee.toStringAsFixed(2),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: isUnavailable
+                          ? AppColors.error
+                          : AppColors.primaryDark,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
                     ),
-                  ),
-                ),
-
-                // Book price
-                Text(
-                  isUnavailable
-                      ? 'Unavailable'
-                      : book.rentalFee.toStringAsFixed(2),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: isUnavailable
-                        ? AppColors.error
-                        : AppColors.primaryDark,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
                   ),
                 ),
 
                 const SizedBox(height: 2),
 
-                // Action buttons
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [

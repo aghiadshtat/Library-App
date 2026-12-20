@@ -4,7 +4,6 @@ import '../config/api_config.dart';
 import '../models/auth_user.dart';
 import '../models/borrowing_order.dart';
 import 'secure_storage_service.dart';
-import '../models/app_notification.dart';
 import '../models/book.dart';
 import '../models/notifications_page.dart';
 
@@ -219,4 +218,21 @@ class ApiService {
         )
         .toList();
   }
+Future<List<Book>> getFavorites() async {
+  final response = await _dio.get('/favorites');
+
+  final favorites = response.data['data'] as List;
+
+  return favorites
+      .map(
+        (book) => Book.fromJson(book as Map<String, dynamic>),
+      )
+      .toList();
+}
+Future<void> addFavorite(int bookId) async {
+  await _dio.post('/books/$bookId/favorite');
+}
+Future<void> deleteFavorite(int bookId) async {
+  await _dio.delete('/books/$bookId/favorite');
+}
 }

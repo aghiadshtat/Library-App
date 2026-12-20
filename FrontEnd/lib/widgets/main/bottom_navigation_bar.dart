@@ -4,10 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../routing/routes.dart';
 
 class MainBottomNavigationBar extends StatelessWidget {
-  const MainBottomNavigationBar({
-    required this.selectedIndex,
-    super.key,
-  });
+  const MainBottomNavigationBar({required this.selectedIndex, super.key});
 
   final int selectedIndex;
 
@@ -22,7 +19,7 @@ class MainBottomNavigationBar extends StatelessWidget {
         } else if (index == 1) {
           context.go(AppRoutes.orders);
         } else if (index == 2) {
-          _showMessage(context, 'Favorites will be added in a later step.');
+          context.go(AppRoutes.favorites);
         } else if (index == 3) {
           context.go(AppRoutes.profile);
         }

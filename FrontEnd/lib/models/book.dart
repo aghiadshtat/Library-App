@@ -10,6 +10,7 @@ class Book {
     this.description = '',
     this.totalCopies,
     this.imageUrl,
+    this.isFavorited = false,
   });
 
   final int id;
@@ -21,6 +22,7 @@ class Book {
   final int? totalCopies;
   final int availableCopies;
   final String? imageUrl;
+  final bool isFavorited;
 
   factory Book.fromJson(
     Map<String, dynamic> json, {
@@ -36,6 +38,7 @@ class Book {
       totalCopies: json['total_copies'],
       availableCopies: (json['available_copies'] as num).toInt(),
       imageUrl: json['image_url'],
+      isFavorited: json['is_favorited'] == true,
     );
   }
 }

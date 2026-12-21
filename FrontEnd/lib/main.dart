@@ -11,6 +11,7 @@ import 'services/notification_service.dart';
 import 'services/local_notification_service.dart';
 import 'services/secure_storage_service.dart';
 import 'providers/notifications_provider.dart';
+import 'providers/cart_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -41,7 +42,7 @@ Future<void> main() async {
 
         ChangeNotifierProvider.value(value: authProvider),
         ChangeNotifierProvider.value(value: ordersProvider),
-
+        ChangeNotifierProvider.value(value: CartProvider()),
         ChangeNotifierProvider(
           create: (context) =>
               NotificationsProvider(apiService: context.read<ApiService>()),

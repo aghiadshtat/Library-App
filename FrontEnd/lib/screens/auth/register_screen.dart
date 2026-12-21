@@ -56,7 +56,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final error = auth.error;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Create account')),
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: const Text('Create account'),
+        backgroundColor: AppColors.background,
+        foregroundColor: AppColors.textPrimary,
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -71,13 +76,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     Text(
                       'Create your account',
                       textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.headlineSmall,
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 26,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       'Enter your details to join the library.',
                       textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyLarge,
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 16,
+                        height: 1.5,
+                      ),
                     ),
                     const SizedBox(height: 28),
                     AuthTextField(
@@ -199,6 +212,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     const SizedBox(height: 24),
                     FilledButton(
                       onPressed: auth.isLoading ? null : _submit,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: AppColors.surface,
+                        disabledBackgroundColor: AppColors.border,
+                        disabledForegroundColor: AppColors.textSecondary,
+                      ),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         child: auth.isLoading

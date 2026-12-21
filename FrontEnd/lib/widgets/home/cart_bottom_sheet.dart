@@ -166,7 +166,7 @@ class _CartBottomSheetState extends State<CartBottomSheet> {
                 ),
               ),
               const SizedBox(height: 12),
-              
+
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(

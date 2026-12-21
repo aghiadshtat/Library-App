@@ -17,7 +17,7 @@ class CartFloatingActionButton extends StatelessWidget {
     return FloatingActionButton(
       tooltip: 'Open cart',
       onPressed: onPressed,
-      backgroundColor: AppColors.primary,
+      backgroundColor: AppColors.accent,
       foregroundColor: AppColors.surface,
       child: Stack(
         clipBehavior: Clip.none,

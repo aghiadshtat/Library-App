@@ -151,7 +151,6 @@ class _UnusedAuthService extends AuthService {
         name: 'Admin',
         username: 'admin',
         phone: '123',
-        role: 'admin',
       ),
       token: 'admin-token',
     );

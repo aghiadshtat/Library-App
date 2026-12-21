@@ -632,7 +632,7 @@ class S {
   /// `Delete "{bookTitle}" by setting its copy counts to zero? Books with borrowed copies cannot be deleted.`
   String deleteBookConfirmation(Object bookTitle) {
     return Intl.message(
-     'Are you sure you want to take the book? $bookTitle ',
+      'Delete "$bookTitle" by setting its copy counts to zero? Books with borrowed copies cannot be deleted.',
       name: 'deleteBookConfirmation',
       desc: '',
       args: [bookTitle],
@@ -1312,6 +1312,406 @@ class S {
       desc: '',
       args: [],
     );
+  }
+
+  /// `Review and manage current book borrow requests.`
+  String get borrowRequestsSubtitle {
+    return Intl.message(
+      'Review and manage current book borrow requests.',
+      name: 'borrowRequestsSubtitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Currently borrowed books`
+  String get currentlyBorrowedBooks {
+    return Intl.message(
+      'Currently borrowed books',
+      name: 'currentlyBorrowedBooks',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Total books borrowed this month`
+  String get borrowedBooksThisMonth {
+    return Intl.message(
+      'Total books borrowed this month',
+      name: 'borrowedBooksThisMonth',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Most borrowed books this month`
+  String get topBorrowedBooksThisMonth {
+    return Intl.message(
+      'Most borrowed books this month',
+      name: 'topBorrowedBooksThisMonth',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `There are no borrowing records this month.`
+  String get noBorrowedBooksThisMonth {
+    return Intl.message(
+      'There are no borrowing records this month.',
+      name: 'noBorrowedBooksThisMonth',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Loading borrowing statistics...`
+  String get loadingBorrowStatistics {
+    return Intl.message(
+      'Loading borrowing statistics...',
+      name: 'loadingBorrowStatistics',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not load borrowing statistics.`
+  String get borrowStatisticsLoadFailed {
+    return Intl.message(
+      'Could not load borrowing statistics.',
+      name: 'borrowStatisticsLoadFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count} borrows`
+  String borrowedCount(Object count) {
+    return Intl.message(
+      '$count borrows',
+      name: 'borrowedCount',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Loaded requests`
+  String get loadedRequests {
+    return Intl.message(
+      'Loaded requests',
+      name: 'loadedRequests',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Preparing`
+  String get preparing {
+    return Intl.message('Preparing', name: 'preparing', desc: '', args: []);
+  }
+
+  /// `Sent`
+  String get sent {
+    return Intl.message('Sent', name: 'sent', desc: '', args: []);
+  }
+
+  /// `Received`
+  String get received {
+    return Intl.message('Received', name: 'received', desc: '', args: []);
+  }
+
+  /// `Returned`
+  String get returned {
+    return Intl.message('Returned', name: 'returned', desc: '', args: []);
+  }
+
+  /// `Canceled`
+  String get canceled {
+    return Intl.message('Canceled', name: 'canceled', desc: '', args: []);
+  }
+
+  /// `From`
+  String get fromDate {
+    return Intl.message('From', name: 'fromDate', desc: '', args: []);
+  }
+
+  /// `To`
+  String get toDate {
+    return Intl.message('To', name: 'toDate', desc: '', args: []);
+  }
+
+  /// `Clear`
+  String get clear {
+    return Intl.message('Clear', name: 'clear', desc: '', args: []);
+  }
+
+  /// `Loading borrow requests...`
+  String get loadingOrders {
+    return Intl.message(
+      'Loading borrow requests...',
+      name: 'loadingOrders',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `There are no requests to show.`
+  String get noOrdersToShow {
+    return Intl.message(
+      'There are no requests to show.',
+      name: 'noOrdersToShow',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Books`
+  String get books {
+    return Intl.message('Books', name: 'books', desc: '', args: []);
+  }
+
+  /// `Borrower`
+  String get borrower {
+    return Intl.message('Borrower', name: 'borrower', desc: '', args: []);
+  }
+
+  /// `Order #{id}`
+  String orderNumber(Object id) {
+    return Intl.message(
+      'Order #$id',
+      name: 'orderNumber',
+      desc: '',
+      args: [id],
+    );
+  }
+
+  /// `Borrow duration`
+  String get borrowDuration {
+    return Intl.message(
+      'Borrow duration',
+      name: 'borrowDuration',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count} days`
+  String daysCount(Object count) {
+    return Intl.message(
+      '$count days',
+      name: 'daysCount',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Due date`
+  String get dueDate {
+    return Intl.message('Due date', name: 'dueDate', desc: '', args: []);
+  }
+
+  /// `Not available`
+  String get notAvailable {
+    return Intl.message(
+      'Not available',
+      name: 'notAvailable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Total`
+  String get total {
+    return Intl.message('Total', name: 'total', desc: '', args: []);
+  }
+
+  /// `Send`
+  String get send {
+    return Intl.message('Send', name: 'send', desc: '', args: []);
+  }
+
+  /// `Cancel order`
+  String get cancelOrderAction {
+    return Intl.message(
+      'Cancel order',
+      name: 'cancelOrderAction',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Cancel this request?`
+  String get cancelOrderTitle {
+    return Intl.message(
+      'Cancel this request?',
+      name: 'cancelOrderTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Are you sure you want to cancel order #{id}?`
+  String cancelOrderConfirmation(Object id) {
+    return Intl.message(
+      'Are you sure you want to cancel order #$id?',
+      name: 'cancelOrderConfirmation',
+      desc: '',
+      args: [id],
+    );
+  }
+
+  /// `Send this request?`
+  String get sendOrderTitle {
+    return Intl.message(
+      'Send this request?',
+      name: 'sendOrderTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Send order #{id}? The borrower's wallet will be charged and the copies will be reserved.`
+  String sendOrderConfirmation(Object id) {
+    return Intl.message(
+      'Send order #$id? The borrower\'s wallet will be charged and the copies will be reserved.',
+      name: 'sendOrderConfirmation',
+      desc: '',
+      args: [id],
+    );
+  }
+
+  /// `Confirm receipt?`
+  String get markReceivedTitle {
+    return Intl.message(
+      'Confirm receipt?',
+      name: 'markReceivedTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Mark order #{id} as received?`
+  String markReceivedConfirmation(Object id) {
+    return Intl.message(
+      'Mark order #$id as received?',
+      name: 'markReceivedConfirmation',
+      desc: '',
+      args: [id],
+    );
+  }
+
+  /// `Mark as received`
+  String get markReceived {
+    return Intl.message(
+      'Mark as received',
+      name: 'markReceived',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Confirm return?`
+  String get markReturnedTitle {
+    return Intl.message(
+      'Confirm return?',
+      name: 'markReturnedTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Mark order #{id} as returned and make its copies available again?`
+  String markReturnedConfirmation(Object id) {
+    return Intl.message(
+      'Mark order #$id as returned and make its copies available again?',
+      name: 'markReturnedConfirmation',
+      desc: '',
+      args: [id],
+    );
+  }
+
+  /// `Mark as returned`
+  String get markReturned {
+    return Intl.message(
+      'Mark as returned',
+      name: 'markReturned',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Request sent successfully.`
+  String get orderSent {
+    return Intl.message(
+      'Request sent successfully.',
+      name: 'orderSent',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Request canceled successfully.`
+  String get orderCanceled {
+    return Intl.message(
+      'Request canceled successfully.',
+      name: 'orderCanceled',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Request marked as received.`
+  String get orderMarkedReceived {
+    return Intl.message(
+      'Request marked as received.',
+      name: 'orderMarkedReceived',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Request marked as returned.`
+  String get orderMarkedReturned {
+    return Intl.message(
+      'Request marked as returned.',
+      name: 'orderMarkedReturned',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unknown book`
+  String get unknownBook {
+    return Intl.message(
+      'Unknown book',
+      name: 'unknownBook',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not load borrow requests. Please try again.`
+  String get ordersLoadFailed {
+    return Intl.message(
+      'Could not load borrow requests. Please try again.',
+      name: 'ordersLoadFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not update this request. Please try again.`
+  String get orderUpdateFailed {
+    return Intl.message(
+      'Could not update this request. Please try again.',
+      name: 'orderUpdateFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Dismiss`
+  String get dismiss {
+    return Intl.message('Dismiss', name: 'dismiss', desc: '', args: []);
   }
 
   /// `Something went wrong. Please try again.`

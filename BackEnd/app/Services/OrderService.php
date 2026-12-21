@@ -14,6 +14,10 @@ use Throwable;
 
 class OrderService
 {
+    public function __construct(
+    private NotificationService $notificationService
+    ) {}
+
 public function createOrder(User $user, array $data): Order
 {
     $order = DB::transaction(function () use ($user, $data) {

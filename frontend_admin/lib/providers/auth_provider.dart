@@ -24,7 +24,8 @@ class AuthProvider extends ChangeNotifier {
   AuthUser? get user => _user;
   AppException? get error => _error;
 
-  bool get isAuthenticated => _user?.isAdmin ?? false;
+  // bool get isAuthenticated => _user?.isAdmin ?? false;
+  bool get isAuthenticated => _user != null;
   bool get isInitialized => _isInitialized;
   bool get isLoading => _status == AuthStatus.loading;
 
@@ -41,19 +42,19 @@ class AuthProvider extends ChangeNotifier {
       }
 
       final user = await authService.me();
-      if (!user.isAdmin) {
-        try {
-          await authService.logout(token: token);
-        } finally {
-          await secureStorage.clearToken();
-        }
-        _error = const AppException(
-          type: AppExceptionType.forbidden,
-          message: 'This account does not have administrator access.',
-        );
-        _status = AuthStatus.error;
-        return;
-      }
+      // if (!user.isAdmin) {
+      //   try {
+      //     await authService.logout(token: token);
+      //   } finally {
+      //     await secureStorage.clearToken();
+      //   }
+      //   _error = const AppException(
+      //     type: AppExceptionType.forbidden,
+      //     message: 'This account does not have administrator access.',
+      //   );
+      //   _status = AuthStatus.error;
+      //   return;
+      // }
 
       _user = user;
       _status = AuthStatus.authenticated;
@@ -89,17 +90,17 @@ class AuthProvider extends ChangeNotifier {
 
     try {
       final session = await authService.login(login: login, password: password);
-      if (!session.user.isAdmin) {
-        await authService.logout(token: session.token);
-        _error = const AppException(
-          type: AppExceptionType.forbidden,
-          message: 'This account does not have administrator access.',
-        );
-        _status = AuthStatus.error;
-        _isInitialized = true;
-        notifyListeners();
-        return false;
-      }
+      // if (!session.user.isAdmin) {
+      //   await authService.logout(token: session.token);
+      //   _error = const AppException(
+      //     type: AppExceptionType.forbidden,
+      //     message: 'This account does not have administrator access.',
+      //   );
+      //   _status = AuthStatus.error;
+      //   _isInitialized = true;
+      //   notifyListeners();
+      //   return false;
+      // }
 
       await secureStorage.saveToken(session.token);
       _user = session.user;

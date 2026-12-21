@@ -25,7 +25,8 @@ class BookCollectionResource extends JsonResource
             'description_en' => $this->description_en,
             'rent_price' => $this->rent_price,
             'available_copies' => $this->available_copies,
-
+            'description_ar' => $this->description_ar,
+            'description_en' => $this->description_en,
             'image_url' => $this->image_url
                 ? Storage::disk('public')->url($this->image_url)
                 : null,

@@ -4,16 +4,16 @@ class AuthUser {
     required this.name,
     required this.username,
     required this.phone,
-    required this.role,
+    // required this.role,
   });
 
   final int id;
   final String name;
   final String username;
   final String phone;
-  final String role;
+  // final String role;
 
-  bool get isAdmin => role == 'admin';
+  // bool get isAdmin => role == 'admin';
 
   factory AuthUser.fromJson(Map<String, dynamic> json) {
     final rawId = json['id'];
@@ -27,7 +27,7 @@ class AuthUser {
       name: json['name']?.toString() ?? '',
       username: json['username']?.toString() ?? '',
       phone: json['phone']?.toString() ?? '',
-      role: json['role']?.toString() ?? '',
+      // role: json['role']?.toString() ?? '',
     );
   }
 

@@ -13,6 +13,7 @@ import '../widgets/auth_error_message.dart';
 import '../widgets/dashboard_sidebar.dart';
 import '../widgets/dashboard_top_bar.dart';
 import 'book_form_screen.dart';
+import 'borrow_requests_screen.dart';
 import 'books_screen.dart';
 
 class DashboardShell extends StatefulWidget {
@@ -164,11 +165,7 @@ class _DashboardShellState extends State<DashboardShell> {
         onBookSaved: _onBookSaved,
         onCancel: () => _selectPage(DashboardPage.booksCatalog),
       ),
-      DashboardPage.borrowRequests => DashboardPlaceholderScreen(
-        title: localizations.borrowRequests,
-        message: localizations.pageAddedLater,
-        icon: Icons.assignment_outlined,
-      ),
+      DashboardPage.borrowRequests => const BorrowRequestsScreen(),
       DashboardPage.activityReport => DashboardPlaceholderScreen(
         title: localizations.userActivityReport,
         message: localizations.pageAddedLater,

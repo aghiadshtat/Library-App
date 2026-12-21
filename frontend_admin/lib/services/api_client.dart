@@ -64,6 +64,12 @@ class ApiClient {
     Options? options,
   }) => _send(() => _dio.put(path, data: data, options: options));
 
+  Future<Response<dynamic>> patch(
+    String path, {
+    Object? data,
+    Options? options,
+  }) => _send(() => _dio.patch(path, data: data, options: options));
+
   Future<Response<dynamic>> delete(
     String path, {
     Object? data,

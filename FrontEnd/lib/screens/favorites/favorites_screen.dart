@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/book.dart';
 import '../../providers/cart_provider.dart';
+import '../../routing/routes.dart';
 import '../../services/api_service.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/books/book_card.dart';
@@ -192,7 +194,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                   });
                   _loadFavorites();
                 },
-                icon: const Icon(Icons.refresh),
+                icon: const Icon(Icons.refresh, color: AppColors.primary),
                 label: const Text('Try again'),
               ),
             ],
@@ -261,8 +263,29 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     final cartProvider = context.watch<CartProvider>();
 
     return Scaffold(
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('My Favorite'),
+        title: const Text(
+          'My Favorite',
+          style: TextStyle(
+            color: AppColors.primary,
+            fontSize: 23,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(0, 0, 4, 0),
+            child: IconButton(
+              tooltip: 'Notifications',
+              onPressed: () => context.push(AppRoutes.notifications),
+              icon: const Icon(
+                Icons.notifications_none_rounded,
+                color: AppColors.primary,
+              ),
+            ),
+          ),
+        ],
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,

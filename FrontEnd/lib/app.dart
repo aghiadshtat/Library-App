@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'providers/auth_provider.dart';
 import 'routing/app_router.dart';
+import 'theme/app_colors.dart';
 import 'theme/app_theme.dart';
 
 class MyApp extends StatefulWidget {
@@ -34,6 +35,10 @@ class _MyAppState extends State<MyApp> {
       title: 'Book Library',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
+      builder: (context, child) => DefaultTextStyle(
+        style: const TextStyle(color: AppColors.textPrimary),
+        child: child ?? const SizedBox.shrink(),
+      ),
       routerConfig: _router,
     );
   }

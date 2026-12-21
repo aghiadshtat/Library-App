@@ -76,9 +76,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(apiService.getErrorMessage(error))),
       );
     }
@@ -87,7 +85,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Checkout'), centerTitle: true),
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: const Text('Checkout'),
+        centerTitle: true,
+        backgroundColor: AppColors.background,
+        foregroundColor: AppColors.textPrimary,
+      ),
 
       body: SafeArea(
         child: ListView(
@@ -124,10 +128,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: widget.books.isEmpty ? null : _confirmOrder,
                 style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor:
+                      AppColors.surface, // لون النص فوق اللون الأساسي
                   padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
+                onPressed: widget.books.isEmpty ? null : _confirmOrder,
                 child: const Text('Confirm Order'),
               ),
             ),
@@ -177,7 +187,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         Text(
                           '$quantity × \$${book.rentalFee.toStringAsFixed(2)}',
                           style: const TextStyle(
-                            color: Colors.grey,
+                            color: AppColors.textSecondary,
                             fontSize: 13,
                           ),
                         ),
@@ -318,8 +328,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             TextField(
               controller: _addressController,
               maxLines: 3,
+              cursorColor: AppColors.primary,
+              style: const TextStyle(color: AppColors.textPrimary),
               decoration: const InputDecoration(
                 hintText: 'Enter your delivery address',
+                hintStyle: TextStyle(color: AppColors.textSecondary),
                 border: OutlineInputBorder(),
                 alignLabelWithHint: true,
               ),

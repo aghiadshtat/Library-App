@@ -50,7 +50,13 @@ class CategoryBooksSection extends StatelessWidget {
                     ),
                   ),
                 ),
-                TextButton(onPressed: onViewAll, child: const Text('View all')),
+                TextButton(
+                  onPressed: onViewAll,
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                  ),
+                  child: const Text('View all'),
+                ),
               ],
             ),
           ),

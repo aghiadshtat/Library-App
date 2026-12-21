@@ -28,7 +28,6 @@ class BookCard extends StatelessWidget {
     final isUnavailable = book.availableCopies == 0;
     final reachedStockLimit = quantityInCart >= book.availableCopies;
     final cannotAdd = isUnavailable || reachedStockLimit;
-
     Widget buildImagePlaceholder({IconData icon = Icons.menu_book_rounded}) {
       return Container(
         color: AppColors.background,
@@ -67,6 +66,7 @@ class BookCard extends StatelessWidget {
                     ),
                   ),
                 ),
+
                 Expanded(
                   flex: 4,
                   child: SizedBox(
@@ -97,7 +97,6 @@ class BookCard extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(0.0, 4.0, 0.0, 0.0),
                   child: Text(
-                    
                     isUnavailable
                         ? 'Unavailable'
                         : book.rentalFee.toStringAsFixed(2),

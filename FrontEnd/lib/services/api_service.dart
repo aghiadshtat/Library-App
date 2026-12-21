@@ -204,9 +204,7 @@ class ApiService {
   }
 
   Future<List<Book>> getBooksByCategory(int categoryId) async {
-    final response = await _dio.get(
-      '/categories/$categoryId/books',
-    );
+    final response = await _dio.get('/categories/$categoryId/books');
     final books = response.data['data'] as List;
 
     return books
@@ -218,21 +216,37 @@ class ApiService {
         )
         .toList();
   }
-Future<List<Book>> getFavorites() async {
-  final response = await _dio.get('/favorites');
 
-  final favorites = response.data['data'] as List;
+  Future<List<Book>> getFavorites() async {
+    final response = await _dio.get('/favorites');
 
-  return favorites
-      .map(
-        (book) => Book.fromJson(book as Map<String, dynamic>),
-      )
-      .toList();
-}
-Future<void> addFavorite(int bookId) async {
-  await _dio.post('/books/$bookId/favorite');
-}
-Future<void> deleteFavorite(int bookId) async {
-  await _dio.delete('/books/$bookId/favorite');
-}
+    final favorites = response.data['data'] as List;
+
+    return favorites
+        .map((book) => Book.fromJson(book as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<void> addFavorite(int bookId) async {
+    await _dio.post('/books/$bookId/favorite');
+  }
+
+  Future<void> deleteFavorite(int bookId) async {
+    await _dio.delete('/books/$bookId/favorite');
+  }
+
+  Future<List<Book>> searchBooks(String query) async {
+    final response = await _dio.get(
+      '/books',
+      queryParameters: {'search': query},
+    );
+
+    print(response.data);
+
+final books = response.data['data'] as List;
+
+    return books
+        .map((book) => Book.fromJson(book as Map<String, dynamic>))
+        .toList();
+  }
 }

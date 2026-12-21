@@ -16,13 +16,15 @@ use App\Http\Controllers\CategoryController;
 Route::post('/register', [AuthController::class, 'register'])->name('register');
 Route::post('/login', [AuthController::class, 'login'])->name('login');
 Route::post('/admin', [AuthController::class, 'loginAdmin'])->name('admin');
-Route::get('/books', [BookController::class, 'index']);
-Route::get('/books/{book}', [BookController::class, 'show']);
-Route::get('/categories', [CategoryController::class, 'index']);
-Route::get('/categories/books', [CategoryController::class, 'getCategoriesWithBooks']);
-Route::get('/categories/{category}/books', [CategoryController::class, 'getBooksByCategory']);
+
 
 Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/books', [BookController::class, 'index']);
+    Route::get('/books/{book}', [BookController::class, 'show']);
+    Route::get('/categories', [CategoryController::class, 'index']);
+    Route::get('/categories/books', [CategoryController::class, 'getCategoriesWithBooks']);
+    Route::get('/categories/{category}/books', [CategoryController::class, 'getBooksByCategory']);
+
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/me', [AuthController::class, 'me'])->name('me');
 
@@ -65,8 +67,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/orders', [OrderController::class, 'store']);
     // Favorites
     Route::get('/favorites', [FavoriteController::class, 'index']);
-    Route::post('/favorites/{book}', [FavoriteController::class, 'store']);
-    Route::delete('/favorites/{book}', [FavoriteController::class, 'destroy']);
+    Route::post('/books/{book}/favorite', [FavoriteController::class, 'store']);
+    Route::delete('/books/{book}/favorite', [FavoriteController::class, 'destroy']);
     });
 
 

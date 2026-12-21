@@ -35,7 +35,7 @@ class AuthService
 
         if (!$user || !Hash::check($data['password'], $user->password ) || $user->role===UserRole::Admin) {
             throw ValidationException::withMessages([
-                'phone' => ['رقم الهاتف أو كلمة المرور غير صحيحة.'],
+                'phone' => ['phone or username or password is incorrect.'],
             ]);
         }
 
@@ -60,7 +60,7 @@ class AuthService
             $user->role !== UserRole::Admin
         ) {
             throw ValidationException::withMessages([
-                'login' => ['بيانات تسجيل الدخول غير صحيحة.'],
+                'login' => ['phone or username or password is incorrect.'],
             ]);
         }
 

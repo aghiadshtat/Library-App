@@ -1,0 +1,60 @@
+import '../models/borrowing_dashboard_statistics.dart';
+import '../models/paginated_orders.dart';
+import 'api_client.dart';
+
+class OrdersService {
+  const OrdersService(this._apiClient);
+
+  final ApiClient _apiClient;
+
+  Future<BorrowingDashboardStatistics> getDashboardStatistics() async {
+    final response = await _apiClient.get('/admin/dashboard');
+    final body = response.data;
+    if (body is! Map) {
+      throw const FormatException('Dashboard statistics response is invalid.');
+    }
+    return BorrowingDashboardStatistics.fromJson(
+      Map<String, dynamic>.from(body),
+    );
+  }
+
+  Future<PaginatedOrders> getOrders({
+    int page = 1,
+    String? from,
+    String? to,
+  }) async {
+    final queryParameters = <String, dynamic>{'page': page};
+    if (from != null) {
+      queryParameters['from'] = from;
+    }
+    if (to != null) {
+      queryParameters['to'] = to;
+    }
+
+    final response = await _apiClient.get(
+      '/admin/orders',
+      queryParameters: queryParameters,
+    );
+    final body = response.data;
+    if (body is! Map) {
+      throw const FormatException('Orders response is invalid.');
+    }
+    return PaginatedOrders.fromJson(Map<String, dynamic>.from(body));
+  }
+
+  Future<void> sendOrder(int id) async {
+    await _apiClient.patch('/admin/orders/$id/send');
+  }
+
+  Future<void> receiveOrder(int id) async {
+    await _apiClient.patch('/admin/orders/$id/receive');
+  }
+
+  Future<void> returnOrder(int id) async {
+    await _apiClient.patch('/admin/orders/$id/return');
+  }
+
+  Future<void> cancelOrder(int id) async {
+    await _apiClient.patch('/orders/$id/cancel');
+  }
+}

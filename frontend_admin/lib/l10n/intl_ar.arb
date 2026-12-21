@@ -36,7 +36,7 @@
   "categoryEnglish": "التصنيف (بالإنجليزية)",
   "categoryArabic": "التصنيف (بالعربية)",
   "selectCategory": "اختر تصنيفاً",
-  "bookCategoriesHint": "اختر تصنيفاً واحداً فقط.",
+  "bookCategoriesHint": "اختر تصنيفاً واحداً، وسيُستخدم للتسميتين العربية والإنجليزية.",
   "noCategoriesAvailable": "لا توجد تصنيفات متاحة.",
   "searchCategories": "ابحث عن تصنيف",
   "noMatchingCategories": "لا توجد تصنيفات مطابقة.",
@@ -65,7 +65,7 @@
   "bookUpdated": "تم تحديث الكتاب بنجاح.",
   "bookUpdateFailed": "تعذّر تحديث الكتاب. تحقق من البيانات وحاول مرة أخرى.",
   "deleteBookTitle": "حذف الكتاب؟",
-  "deleteBookConfirmation": "سيتم تصفير أعداد نسخ كتاب \"{bookTitle}\".",
+  "deleteBookConfirmation": "سيتم تصفير أعداد نسخ كتاب \"{bookTitle}\". لا يمكن حذف الكتب التي لديها نسخ مستعارة.",
   "@deleteBookConfirmation": {
     "placeholders": {
       "bookTitle": {}
@@ -197,5 +197,87 @@
   "networkError": "تعذّر الاتصال. تحقق من الاتصال وعنوان الخادم.",
   "timeoutError": "انتهت مهلة الطلب. حاول مرة أخرى.",
   "serverError": "الخادم غير متاح مؤقتاً. حاول مرة أخرى.",
+  "borrowRequestsSubtitle": "راجع طلبات استعارة الكتب وأدرها.",
+  "currentlyBorrowedBooks": "الكتب المستعارة حالياً",
+  "borrowedBooksThisMonth": "إجمالي كتب هذا الشهر",
+  "topBorrowedBooksThisMonth": "الكتب الأكثر استعارة هذا الشهر",
+  "noBorrowedBooksThisMonth": "لا توجد بيانات استعارة لهذا الشهر.",
+  "loadingBorrowStatistics": "جارٍ تحميل إحصاءات الاستعارة...",
+  "borrowStatisticsLoadFailed": "تعذّر تحميل إحصاءات الاستعارة.",
+  "borrowedCount": "عدد مرات الاستعارة: {count}",
+  "@borrowedCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "loadedRequests": "الطلبات المحمّلة",
+  "preparing": "قيد التحضير",
+  "sent": "مرسل",
+  "received": "مستلم",
+  "returned": "مرجع",
+  "canceled": "ملغى",
+  "fromDate": "من",
+  "toDate": "إلى",
+  "clear": "مسح",
+  "loadingOrders": "جارٍ تحميل طلبات الاستعارة...",
+  "noOrdersToShow": "لا توجد طلبات لعرضها.",
+  "books": "الكتب",
+  "borrower": "المستعير",
+  "orderNumber": "الطلب رقم {id}",
+  "@orderNumber": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "borrowDuration": "مدة الاستعارة",
+  "daysCount": "{count} أيام",
+  "@daysCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "dueDate": "تاريخ الاستحقاق",
+  "notAvailable": "غير متوفر",
+  "total": "الإجمالي",
+  "send": "إرسال",
+  "cancelOrderAction": "إلغاء الطلب",
+  "cancelOrderTitle": "إلغاء هذا الطلب؟",
+  "cancelOrderConfirmation": "هل أنت متأكد من إلغاء الطلب رقم {id}؟",
+  "@cancelOrderConfirmation": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "sendOrderTitle": "إرسال هذا الطلب؟",
+  "sendOrderConfirmation": "إرسال الطلب رقم {id}؟ سيتم خصم المبلغ من محفظة المستعير وحجز النسخ.",
+  "@sendOrderConfirmation": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "markReceivedTitle": "تأكيد الاستلام؟",
+  "markReceivedConfirmation": "تأكيد استلام الطلب رقم {id}؟",
+  "@markReceivedConfirmation": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "markReceived": "تأكيد الاستلام",
+  "markReturnedTitle": "تأكيد الإرجاع؟",
+  "markReturnedConfirmation": "تأكيد إرجاع الطلب رقم {id} وإعادة نسخه إلى المكتبة؟",
+  "@markReturnedConfirmation": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "markReturned": "تأكيد الإرجاع",
+  "orderSent": "تم إرسال الطلب بنجاح.",
+  "orderCanceled": "تم إلغاء الطلب بنجاح.",
+  "orderMarkedReceived": "تم تأكيد استلام الطلب.",
+  "orderMarkedReturned": "تم تأكيد إرجاع الطلب.",
+  "unknownBook": "كتاب غير معروف",
+  "ordersLoadFailed": "تعذّر تحميل طلبات الاستعارة. حاول مرة أخرى.",
+  "orderUpdateFailed": "تعذّر تحديث هذا الطلب. حاول مرة أخرى.",
+  "dismiss": "إخفاء",
   "unexpectedError": "حدث خطأ. حاول مرة أخرى."
 }

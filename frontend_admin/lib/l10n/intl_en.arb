@@ -36,7 +36,7 @@
   "categoryEnglish": "Category (English)",
   "categoryArabic": "Category (Arabic)",
   "selectCategory": "Choose a category",
-  "bookCategoriesHint": "Choose one category only.",
+  "bookCategoriesHint": "Choose one category. It will be shared by both language labels.",
   "noCategoriesAvailable": "There are no categories available.",
   "searchCategories": "Search categories",
   "noMatchingCategories": "No matching categories.",
@@ -65,7 +65,7 @@
   "bookUpdated": "Book updated successfully.",
   "bookUpdateFailed": "Could not update the book. Check the details and try again.",
   "deleteBookTitle": "Delete book?",
-  "deleteBookConfirmation": "Delete \"{bookTitle}\" by setting its copy counts to zero? ",
+  "deleteBookConfirmation": "Delete \"{bookTitle}\" by setting its copy counts to zero? Books with borrowed copies cannot be deleted.",
   "@deleteBookConfirmation": {
     "placeholders": {
       "bookTitle": {}
@@ -197,5 +197,87 @@
   "networkError": "Could not connect. Check your connection and server address.",
   "timeoutError": "The request timed out. Please try again.",
   "serverError": "The server is temporarily unavailable. Please try again.",
+  "borrowRequestsSubtitle": "Review and manage current book borrow requests.",
+  "currentlyBorrowedBooks": "Currently borrowed books",
+  "borrowedBooksThisMonth": "Total books borrowed this month",
+  "topBorrowedBooksThisMonth": "Most borrowed books this month",
+  "noBorrowedBooksThisMonth": "There are no borrowing records this month.",
+  "loadingBorrowStatistics": "Loading borrowing statistics...",
+  "borrowStatisticsLoadFailed": "Could not load borrowing statistics.",
+  "borrowedCount": "{count} borrows",
+  "@borrowedCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "loadedRequests": "Loaded requests",
+  "preparing": "Preparing",
+  "sent": "Sent",
+  "received": "Received",
+  "returned": "Returned",
+  "canceled": "Canceled",
+  "fromDate": "From",
+  "toDate": "To",
+  "clear": "Clear",
+  "loadingOrders": "Loading borrow requests...",
+  "noOrdersToShow": "There are no requests to show.",
+  "books": "Books",
+  "borrower": "Borrower",
+  "orderNumber": "Order #{id}",
+  "@orderNumber": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "borrowDuration": "Borrow duration",
+  "daysCount": "{count} days",
+  "@daysCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "dueDate": "Due date",
+  "notAvailable": "Not available",
+  "total": "Total",
+  "send": "Send",
+  "cancelOrderAction": "Cancel order",
+  "cancelOrderTitle": "Cancel this request?",
+  "cancelOrderConfirmation": "Are you sure you want to cancel order #{id}?",
+  "@cancelOrderConfirmation": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "sendOrderTitle": "Send this request?",
+  "sendOrderConfirmation": "Send order #{id}? The borrower's wallet will be charged and the copies will be reserved.",
+  "@sendOrderConfirmation": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "markReceivedTitle": "Confirm receipt?",
+  "markReceivedConfirmation": "Mark order #{id} as received?",
+  "@markReceivedConfirmation": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "markReceived": "Mark as received",
+  "markReturnedTitle": "Confirm return?",
+  "markReturnedConfirmation": "Mark order #{id} as returned and make its copies available again?",
+  "@markReturnedConfirmation": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+  "markReturned": "Mark as returned",
+  "orderSent": "Request sent successfully.",
+  "orderCanceled": "Request canceled successfully.",
+  "orderMarkedReceived": "Request marked as received.",
+  "orderMarkedReturned": "Request marked as returned.",
+  "unknownBook": "Unknown book",
+  "ordersLoadFailed": "Could not load borrow requests. Please try again.",
+  "orderUpdateFailed": "Could not update this request. Please try again.",
+  "dismiss": "Dismiss",
   "unexpectedError": "Something went wrong. Please try again."
 }

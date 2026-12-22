@@ -29,11 +29,11 @@ class BooksService {
   Future<List<BookCategory>> getCategories() async {
     final response = await _apiClient.get('/categories');
     final body = response.data;
-    if (body is! Map || body['categories'] is! List) {
+    if (body is! Map || body['data'] is! List) {
       throw const FormatException('Categories response is invalid.');
     }
 
-    return (body['categories'] as List).map((category) {
+    return (body['data'] as List).map((category) {
       if (category is! Map) {
         throw const FormatException('Category entry is invalid.');
       }

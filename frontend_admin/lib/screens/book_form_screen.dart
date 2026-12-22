@@ -298,6 +298,7 @@ class _BookFormScreenState extends State<BookFormScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(localizations.categoriesLoadFailed),
+          Text(provider.categoriesError!.message), // <--- أضف هذا السطر مؤقتاً لتشوف سبب الخطأ
           TextButton(
             onPressed: provider.loadCategories,
             child: Text(localizations.retry),

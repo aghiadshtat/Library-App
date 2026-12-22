@@ -4,14 +4,16 @@ import 'package:flutter/foundation.dart';
 import 'local_notification_service.dart';
 
 class NotificationService {
-  final FirebaseMessaging _messaging = FirebaseMessaging.instance;
-
+  //  FirebaseMessaging get _messaging => FirebaseMessaging.instance;
+ final FirebaseMessaging _messaging = FirebaseMessaging.instance;
   String? _fcmToken;
 
   String? get fcmToken => _fcmToken;
   Stream<String> get onTokenRefresh => _messaging.onTokenRefresh;
 
   Future<String?> initialize() async {
+    // if(kIsWasm) return null;
+
     try {
       debugPrint('FCM: Requesting permission...');
 

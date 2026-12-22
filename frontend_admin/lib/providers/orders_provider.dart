@@ -48,18 +48,6 @@ class OrdersProvider extends ChangeNotifier {
   bool isUpdatingAction(int id, OrderStatus status) =>
       _updatingOrderActions[id] == status;
 
-  List<Order> get filteredOrders {
-    if (_statusFilter == OrderStatusFilter.all) {
-      return orders;
-    }
-    final status = OrderStatus.values.byName(_statusFilter.name);
-    return List.unmodifiable(_orders.where((order) => order.status == status));
-  }
-
-  int countForStatus(OrderStatus status) {
-    return _orders.where((order) => order.status == status).length;
-  }
-
   Future<void> loadOrders({int page = 1}) async {
     if (page < 1 || page > _lastPage) {
       return;
@@ -74,6 +62,9 @@ class OrdersProvider extends ChangeNotifier {
         page: page,
         from: _formatDate(_fromDate),
         to: _formatDate(_toDate),
+        status: _statusFilter == OrderStatusFilter.all
+            ? null
+            : _statusFilter.name,
       );
       if (generation != _requestGeneration) {
         return;
@@ -109,9 +100,12 @@ class OrdersProvider extends ChangeNotifier {
 
   Future<void> clearDateRange() => setDateRange();
 
-  void setStatusFilter(OrderStatusFilter filter) {
+  Future<void> setStatusFilter(OrderStatusFilter filter) async {
+    if (_statusFilter == filter) {
+      return;
+    }
     _statusFilter = filter;
-    notifyListeners();
+    await loadOrders(page: 1);
   }
 
   void clearUpdateError() {

@@ -22,9 +22,11 @@ class BookCollectionResource extends JsonResource
             'title_ar' => $this->title_ar,
             'title_en' => $this->title_en,
             'author' => $this->author,
+            'description_en' => $this->description_en,
             'rent_price' => $this->rent_price,
             'available_copies' => $this->available_copies,
-
+            'description_ar' => $this->description_ar,
+            'description_en' => $this->description_en,
             'image_url' => $this->image_url
                 ? Storage::disk('public')->url($this->image_url)
                 : null,

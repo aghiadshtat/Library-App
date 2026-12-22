@@ -1,9 +1,9 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 
 import '../../providers/notifications_provider.dart';
+import '../../theme/app_colors.dart';
 
 class NotificationsPage extends StatefulWidget {
   const NotificationsPage({super.key});
@@ -25,15 +25,23 @@ class _NotificationsPageState extends State<NotificationsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Notifications'),
+        title: const Text(
+          'Notifications',
+          style: TextStyle(
+            color: AppColors.primary,
+            fontSize: 23,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        backgroundColor: AppColors.background,
+        foregroundColor: AppColors.textPrimary,
       ),
       body: Consumer<NotificationsProvider>(
         builder: (context, provider, child) {
           if (provider.isLoading && provider.notifications.isEmpty) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (provider.error != null && provider.notifications.isEmpty) {
@@ -53,17 +61,15 @@ class _NotificationsPageState extends State<NotificationsPage> {
           }
 
           if (provider.notifications.isEmpty) {
-            return const Center(
-              child: Text('No notifications yet'),
-            );
+            return const Center(child: Text('No notifications yet'));
           }
 
           return RefreshIndicator(
             onRefresh: provider.loadNotifications,
             child: ListView.builder(
               padding: const EdgeInsets.all(16),
-              itemCount: provider.notifications.length +
-                  (provider.hasMore ? 1 : 0),
+              itemCount:
+                  provider.notifications.length + (provider.hasMore ? 1 : 0),
               itemBuilder: (context, index) {
                 if (index == provider.notifications.length) {
                   return Padding(
@@ -83,13 +89,19 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
                 return Card(
                   margin: const EdgeInsets.only(bottom: 12),
+                  color: AppColors.surface,
                   child: ListTile(
                     leading: const CircleAvatar(
-                      child: Icon(Icons.notifications_outlined),
+                      backgroundColor: AppColors.cardBackground,
+                      child: Icon(
+                        Icons.notifications_outlined,
+                        color: AppColors.primary,
+                      ),
                     ),
                     title: Text(
                       notification.title,
                       style: const TextStyle(
+                        color: AppColors.textPrimary,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -97,13 +109,17 @@ class _NotificationsPageState extends State<NotificationsPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const SizedBox(height: 6),
-                        Text(notification.body),
+                        Text(
+                          notification.body,
+                          style: const TextStyle(color: AppColors.textPrimary),
+                        ),
                         const SizedBox(height: 6),
                         Text(
                           DateFormat.yMMMd().add_jm().format(
-                                notification.createdAt.toLocal(),
-                              ),
-                          style: Theme.of(context).textTheme.bodySmall,
+                            notification.createdAt.toLocal(),
+                          ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: AppColors.textSecondary),
                         ),
                       ],
                     ),

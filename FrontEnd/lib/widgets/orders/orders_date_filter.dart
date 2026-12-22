@@ -36,34 +36,66 @@ class OrdersDateFilter extends StatelessWidget {
       child: Column(
         children: [
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
+              Spacer(flex: 1),
               Expanded(
+                flex: 3,
                 child: TextButton.icon(
+                  style: ButtonStyle(
+                    backgroundColor: WidgetStatePropertyAll(AppColors.primary),
+                  ),
                   onPressed: onCreatedAtPressed,
-                  icon: const Icon(Icons.calendar_today),
+
+                  icon: const Icon(
+                    Icons.calendar_today,
+                    color: AppColors.surface,
+                  ),
                   label: Text(
                     createdAtText,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: AppColors.surface),
                   ),
                 ),
               ),
+              Spacer(flex: 1),
               Expanded(
+                flex: 3,
                 child: TextButton.icon(
+                  style: ButtonStyle(
+                    backgroundColor: WidgetStatePropertyAll(AppColors.primary),
+                  ),
                   onPressed: onReturnedAtPressed,
-                  icon: const Icon(Icons.calendar_today),
+
+                  icon: const Icon(
+                    Icons.calendar_today,
+                    color: AppColors.surface,
+                  ),
                   label: Text(
                     returnedAtText,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: AppColors.surface),
                   ),
                 ),
               ),
+              Spacer(flex: 1),
             ],
           ),
+          SizedBox(height: 10,),
           Row(
             children: [
-              ElevatedButton(onPressed: onApply, child: const Text('Apply')),
+              ElevatedButton(
+                onPressed: onApply,
+                style: ButtonStyle(
+                  backgroundColor: WidgetStatePropertyAll(AppColors.accent),
+                ),
+                child: const Text(
+                  'Apply',
+                  style: TextStyle(color: AppColors.surface),
+                ),
+              ),
               if (hasDates)
                 TextButton(onPressed: onClear, child: const Text('Clear')),
             ],

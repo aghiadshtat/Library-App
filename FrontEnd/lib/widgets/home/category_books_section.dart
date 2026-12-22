@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/book.dart';
 import '../../theme/app_colors.dart';
-import 'book_card.dart';
+import '../books/book_card.dart';
 
 class CategoryBooksSection extends StatelessWidget {
   const CategoryBooksSection({
@@ -50,13 +50,19 @@ class CategoryBooksSection extends StatelessWidget {
                     ),
                   ),
                 ),
-                TextButton(onPressed: onViewAll, child: const Text('View all')),
+                TextButton(
+                  onPressed: onViewAll,
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                  ),
+                  child: const Text('View all'),
+                ),
               ],
             ),
           ),
           const SizedBox(height: 8),
           SizedBox(
-            height: 166,
+            height: 230,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 24),

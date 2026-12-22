@@ -40,22 +40,10 @@ class CategoryController extends Controller
     }
 
     public function getBooksByCategory(
-        Request $request,
         Category $category
     ) {
-        $validated = $request->validate([
-            'per_page' => [
-                'sometimes',
-                'integer',
-                'min:1',
-                'max:50',
-            ],
-        ]);
-
-        $perPage = $validated['per_page'] ?? 10;
-
         $books = $this->categoryService
-            ->getBooksByCategory($category, $perPage);
+            ->getBooksByCategory($category);
 
         return BookCollectionResource::collection($books);
     }

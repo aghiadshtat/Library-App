@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/borrowing_order.dart';
 import '../../providers/orders_provider.dart';
+import '../../routing/routes.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/main/bottom_navigation_bar.dart';
 import '../../widgets/orders/order_card.dart';
@@ -37,23 +39,31 @@ class _OrdersScreenState extends State<OrdersScreen> {
     final hasDates = _createdAt != null || _returnedAt != null;
 
     return Scaffold(
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('My orders'),
+        title: const Text(
+          'My orders',
+          style: TextStyle(
+            color: AppColors.primary,
+            fontSize: 23,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         actions: [
-          IconButton(
-            tooltip: 'Refresh orders',
-            onPressed: ordersProvider.isLoading
-                ? null
-                : () {
-                    setState(() {
-                      _createdAt = null;
-                      _returnedAt = null;
-                    });
-                    ordersProvider.loadOrders();
-                  },
-            icon: const Icon(Icons.refresh),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(0, 0, 4, 0),
+            child: IconButton(
+              tooltip: 'Notifications',
+              onPressed: () => context.push(AppRoutes.notifications),
+              icon: const Icon(
+                Icons.notifications_none_rounded,
+                color: AppColors.primary,
+              ),
+            ),
           ),
         ],
+        backgroundColor: AppColors.background,
+        foregroundColor: AppColors.textPrimary,
       ),
       body: Column(
         children: [
@@ -87,8 +97,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    if ((provider.status == OrdersStatus.error || provider.error != null) &&
-        orders.isEmpty) {
+    if (provider.error != null && orders.isEmpty && orders.isEmpty) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -192,6 +201,33 @@ class _OrdersScreenState extends State<OrdersScreen> {
       initialDate: currentDate ?? now,
       firstDate: DateTime(2000),
       lastDate: now,
+      builder: (context, child) => TextButtonTheme(
+        data: TextButtonThemeData(
+          style: TextButton.styleFrom(foregroundColor: AppColors.primary),
+        ),
+        child: DatePickerTheme(
+          data: DatePickerThemeData(
+            backgroundColor: AppColors.surface,
+            headerBackgroundColor: AppColors.primary,
+            headerForegroundColor: AppColors.surface,
+            dayForegroundColor: WidgetStateProperty.resolveWith((states) {
+              return states.contains(WidgetState.selected)
+                  ? AppColors.surface
+                  : AppColors.textPrimary;
+            }),
+            dayBackgroundColor: WidgetStateProperty.resolveWith((states) {
+              return states.contains(WidgetState.selected)
+                  ? AppColors.primary
+                  : null;
+            }),
+            todayForegroundColor: WidgetStatePropertyAll(AppColors.primary),
+            todayBackgroundColor: WidgetStatePropertyAll(
+              AppColors.primaryTransparent,
+            ),
+          ),
+          child: child!,
+        ),
+      ),
     );
 
     if (selectedDate == null || !mounted) {

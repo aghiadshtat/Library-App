@@ -3,10 +3,12 @@ import 'package:go_router/go_router.dart';
 import '../providers/auth_provider.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/register_screen.dart';
+import '../screens/categories/category_books_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/orders/orders_screen.dart';
 import '../screens/profile/profile_screen.dart';
 import '../screens/notifications/notifications_page.dart';
+import '../screens/favorites/favorites_screen.dart';
 import '../screens/splash_screen.dart';
 import 'routes.dart';
 
@@ -60,6 +62,18 @@ GoRouter createAppRouter(AuthProvider authProvider) {
       GoRoute(
         path: AppRoutes.notifications,
         builder: (context, state) => const NotificationsPage(),
+      ),
+      GoRoute(
+      path: AppRoutes.favorites,
+      builder: (context, state) => const FavoritesScreen(),
+    ),
+      GoRoute(
+        path: '/categories/:categoryId/books',
+        builder: (context, state) => CategoryBooksScreen(
+          categoryId: int.parse(state.pathParameters['categoryId']!),
+          categoryName:
+              state.uri.queryParameters['name'] ?? 'Category books',
+        ),
       ),
     ],
   );

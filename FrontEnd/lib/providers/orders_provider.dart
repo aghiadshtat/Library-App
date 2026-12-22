@@ -1,27 +1,25 @@
+
 import 'package:flutter/foundation.dart';
 
 import '../models/borrowing_order.dart';
 import '../services/api_service.dart';
 
-enum OrdersStatus { idle, loading, loaded, error }
-
 class OrdersProvider extends ChangeNotifier {
-  OrdersProvider({required ApiService apiService}) : _apiService = apiService;
+  OrdersProvider({required ApiService apiService})
+      : _apiService = apiService;
 
   final ApiService _apiService;
-  final List<BorrowingOrder> _orders = [];
-  OrdersStatus _status = OrdersStatus.idle;
-  String? _error;
-  int _currentPage = 0;
-  int _lastPage = 1;
-  bool _isLoadingMore = false;
 
-  OrdersStatus get status => _status;
-  String? get error => _error;
-  bool get isLoading => _status == OrdersStatus.loading;
-  bool get isLoadingMore => _isLoadingMore;
+  List<BorrowingOrder> orders = [];
+
+  bool isLoading = false;
+  bool isLoadingMore = false;
+  String? error;
+
+  int _currentPage = 1;
+  int _lastPage = 1;
   bool get hasMore => _currentPage < _lastPage;
-  List<BorrowingOrder> get orders => List.unmodifiable(_orders);
+
   DateTime? _from;
   DateTime? _to;
 
@@ -29,55 +27,52 @@ class OrdersProvider extends ChangeNotifier {
     _from = from;
     _to = to;
 
-    _status = OrdersStatus.loading;
-    _error = null;
-    _orders.clear();
-    _currentPage = 0;
-    _lastPage = 1;
+    isLoading = true;
+    error = null;
+    _currentPage = 1;
+    orders = [];
+
     notifyListeners();
 
     try {
-      final page = await _apiService.getMyOrders(page: 1, from: _from, to: _to);
+      final page = await _apiService.getMyOrders(
+        page: 1,
+        from: _from,
+        to: _to,
+      );
 
-      _appendPage(page);
-      _status = OrdersStatus.loaded;
-    } catch (error) {
-      _error = _apiService.getErrorMessage(error);
-      _status = OrdersStatus.error;
+      orders = page.orders;
+      _currentPage = page.currentPage;
+      _lastPage = page.lastPage;
+    } catch (e) {
+      error = _apiService.getErrorMessage(e);
     }
 
+    isLoading = false;
     notifyListeners();
   }
 
   Future<void> loadMore() async {
-    if (!hasMore || _isLoadingMore || _status == OrdersStatus.loading) {
-      return;
-    }
+    if (isLoadingMore || _currentPage >= _lastPage) return;
 
-    _isLoadingMore = true;
-    _error = null;
+    isLoadingMore = true;
     notifyListeners();
+
     try {
       final page = await _apiService.getMyOrders(
         page: _currentPage + 1,
         from: _from,
         to: _to,
       );
-      _appendPage(page);
-    } catch (error) {
-      _error = _apiService.getErrorMessage(error);
-    }
-    _isLoadingMore = false;
-    notifyListeners();
-  }
 
-  // this function what is added to the order when i call loadOrders or when i append page
-  void _appendPage(BorrowingOrdersPage page) {
-    final existingIds = _orders.map((order) => order.id).toSet();
-    _orders.addAll(
-      page.orders.where((order) => !existingIds.contains(order.id)),
-    );
-    _currentPage = page.currentPage;
-    _lastPage = page.lastPage;
+      orders.addAll(page.orders);
+      _currentPage = page.currentPage;
+      _lastPage = page.lastPage;
+    } catch (e) {
+      error = _apiService.getErrorMessage(e);
+    }
+
+    isLoadingMore = false;
+    notifyListeners();
   }
 }

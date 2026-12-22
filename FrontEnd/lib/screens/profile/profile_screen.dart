@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
+import '../../routing/routes.dart';
 import '../../services/api_service.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/main/bottom_navigation_bar.dart';
@@ -20,14 +22,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Logout'),
+        title: const Text('Logout',style: TextStyle(color: AppColors.error),),
         content: const Text(
           'Are you sure you want to log out of your account?',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancel',style: TextStyle(color: AppColors.primary),),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
@@ -44,6 +46,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     final apiService = context.read<ApiService>();
     String? errorMessage;
+
     try {
       await context.read<AuthProvider>().logout();
     } catch (error) {
@@ -72,6 +75,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     if (user == null) {
       return const Scaffold(
+        backgroundColor: AppColors.background,
         body: Center(child: Text('User information is unavailable.')),
       );
     }
@@ -79,41 +83,77 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final displayName = user.name.isNotEmpty ? user.name : user.username;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: const Text(
+          'Profile',
+          style: TextStyle(
+            color: AppColors.primary,
+            fontSize: 23,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(0, 0, 4, 0),
+            child: IconButton(
+              tooltip: 'Notifications',
+              onPressed: () => context.push(AppRoutes.notifications),
+              icon: const Icon(
+                Icons.notifications_none_rounded,
+                color: AppColors.primary,
+              ),
+            ),
+          ),
+        ],
+        backgroundColor: AppColors.background,
+        foregroundColor: AppColors.textPrimary,
+      ),
 
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(20),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            const SizedBox(height: 24),
+            const SizedBox(height: 12),
 
-            // Profile Avatar
-            const CircleAvatar(
-              radius: 48,
-              backgroundColor: AppColors.cardBackground,
-              child: Icon(Icons.person, size: 52, color: AppColors.primary),
-            ),
+            // Profile Header
+            Row(
+              children: [
+                const CircleAvatar(
+                  radius: 48,
+                  backgroundColor: AppColors.cardBackground,
+                  child: Icon(Icons.person, size: 52, color: AppColors.primary),
+                ),
 
-            const SizedBox(height: 16),
+                const SizedBox(width: 16),
 
-            // User Name
-            Text(
-              displayName,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
-              ),
-            ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        displayName,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
 
-            const SizedBox(height: 6),
+                      const SizedBox(height: 6),
 
-            Text(
-              '@${user.username}',
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 14,
-              ),
+                      Text(
+                        '@${user.username}',
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
 
             const SizedBox(height: 32),
@@ -162,12 +202,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     title: 'Phone Number',
                     value: user.phone.isNotEmpty ? user.phone : 'Not available',
                   ),
+
                   const Divider(height: 28),
 
                   _ProfileInfoTile(
-                    icon: Icons.location_on,
+                    icon: Icons.location_on_outlined,
                     title: 'Address',
-                    value: user.address ?? 'not selected',
+                    value: user.address ?? 'Not selected',
                   ),
                 ],
               ),
@@ -233,17 +274,8 @@ class _ProfileInfoTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: AppColors.cardBackground,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Icon(icon, color: AppColors.primary, size: 22),
-        ),
-
-        const SizedBox(width: 14),
-
+        Icon(icon, color: AppColors.primary, size: 24),
+        const SizedBox(width: 16),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -257,7 +289,7 @@ class _ProfileInfoTile extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                value.isNotEmpty ? value : 'Not available',
+                value,
                 style: const TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 15,

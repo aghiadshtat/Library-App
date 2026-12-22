@@ -35,7 +35,9 @@ class OrderDetailsSheet extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               'Order details',
-              style: Theme.of(context).textTheme.titleMedium,
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(color: AppColors.textPrimary),
             ),
             if (order.createdAt != null)
               _DetailLine(

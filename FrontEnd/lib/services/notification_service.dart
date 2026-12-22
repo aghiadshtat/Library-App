@@ -53,10 +53,10 @@ class NotificationService {
     FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
       debugPrint('FCM: Foreground message received');
 
-      if (message.data['type'] != 'return_reminder') {
-        debugPrint('FCM: Ignored notification type');
-        return;
-      }
+      // if (message.data['type'] != 'return_reminder') {
+      //   debugPrint('FCM: Ignored notification type');
+      //   return;
+      // }
 
       final notification = message.notification;
 

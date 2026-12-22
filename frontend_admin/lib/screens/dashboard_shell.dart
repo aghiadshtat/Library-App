@@ -9,12 +9,14 @@ import '../models/Book.dart';
 import '../providers/auth_provider.dart';
 import '../providers/books_provider.dart';
 import '../providers/locale_provider.dart';
+import '../providers/users_provider.dart';
 import '../widgets/auth_error_message.dart';
 import '../widgets/dashboard_sidebar.dart';
 import '../widgets/dashboard_top_bar.dart';
 import 'book_form_screen.dart';
 import 'borrow_requests_screen.dart';
 import 'books_screen.dart';
+import 'users_screen.dart';
 
 class DashboardShell extends StatefulWidget {
   const DashboardShell({super.key});
@@ -46,18 +48,20 @@ class _DashboardShellState extends State<DashboardShell> {
     });
     if (page == DashboardPage.booksCatalog) {
       context.read<BooksProvider>().searchBooks(_searchController.text);
+    } else if (page == DashboardPage.usersAndWallets) {
+      context.read<UsersProvider>().searchUsers(_searchController.text);
     }
   }
 
   void _onSearchChanged(String value) {
-    if (_selectedPage != DashboardPage.booksCatalog) {
-      return;
-    }
-
     _searchDebounce?.cancel();
     _searchDebounce = Timer(const Duration(milliseconds: 800), () {
       if (mounted) {
-        context.read<BooksProvider>().searchBooks(value);
+        if (_selectedPage == DashboardPage.booksCatalog) {
+          context.read<BooksProvider>().searchBooks(value);
+        } else if (_selectedPage == DashboardPage.usersAndWallets) {
+          context.read<UsersProvider>().searchUsers(value);
+        }
       }
     });
   }
@@ -171,11 +175,7 @@ class _DashboardShellState extends State<DashboardShell> {
         message: localizations.pageAddedLater,
         icon: Icons.insights_outlined,
       ),
-      DashboardPage.usersAndWallets => DashboardPlaceholderScreen(
-        title: localizations.usersAndWallets,
-        message: localizations.pageAddedLater,
-        icon: Icons.people_outline,
-      ),
+      DashboardPage.usersAndWallets => const UsersScreen(),
       DashboardPage.notifications => DashboardPlaceholderScreen(
         title: localizations.notifications,
         message: localizations.notificationsAddedLater,
@@ -204,6 +204,9 @@ class _DashboardShellState extends State<DashboardShell> {
                 DashboardTopBar(
                   searchController: _searchController,
                   onSearchChanged: _onSearchChanged,
+                  searchHint: _selectedPage == DashboardPage.usersAndWallets
+                      ? S.of(context).searchUsers
+                      : S.of(context).searchBooks,
                   onNotificationsPressed: () {
                     _selectPage(DashboardPage.notifications);
                   },

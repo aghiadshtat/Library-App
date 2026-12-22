@@ -10,12 +10,14 @@ import 'providers/book_form_provider.dart';
 import 'providers/books_provider.dart';
 import 'providers/locale_provider.dart';
 import 'providers/orders_provider.dart';
+import 'providers/users_provider.dart';
 import 'routing/auth_gate.dart';
 import 'services/api_client.dart';
 import 'services/auth_service.dart';
 import 'services/books_service.dart';
 import 'services/orders_service.dart';
 import 'services/secure_storage_service.dart';
+import 'services/users_service.dart';
 import 'theme/app_theme.dart';
 
 void main() {
@@ -32,6 +34,7 @@ class MyApp extends StatelessWidget {
     final authService = AuthService(apiClient);
     final booksService = BooksService(apiClient);
     final ordersService = OrdersService(apiClient);
+    final usersService = UsersService(apiClient);
 
     return MultiProvider(
       providers: [
@@ -49,6 +52,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => BooksProvider(booksService)),
         ChangeNotifierProvider(create: (_) => BookFormProvider(booksService)),
         ChangeNotifierProvider(create: (_) => OrdersProvider(ordersService)),
+        ChangeNotifierProvider(create: (_) => UsersProvider(usersService)),
       ],
       child: const _AdminApplication(),
     );

@@ -8,12 +8,14 @@ class DashboardTopBar extends StatelessWidget {
     required this.searchController,
     required this.onSearchChanged,
     required this.onNotificationsPressed,
+    this.searchHint,
     super.key,
   });
 
   final TextEditingController searchController;
   final ValueChanged<String> onSearchChanged;
   final VoidCallback onNotificationsPressed;
+  final String? searchHint;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +37,7 @@ class DashboardTopBar extends StatelessWidget {
                 controller: searchController,
                 onChanged: onSearchChanged,
                 decoration: InputDecoration(
-                  hintText: localizations.searchBooks,
+                  hintText: searchHint ?? localizations.searchBooks,
                   prefixIcon: const Icon(Icons.search),
                   suffixIcon: ValueListenableBuilder<TextEditingValue>(
                     valueListenable: searchController,

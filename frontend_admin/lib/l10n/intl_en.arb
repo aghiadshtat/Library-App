@@ -20,6 +20,39 @@
   "borrowRequests": "Borrow Requests",
   "userActivityReport": "User Activity Report",
   "usersAndWallets": "Users & Wallets",
+  "userName": "User name",
+  "address": "Address",
+  "operations": "Actions",
+  "addFunds": "Add funds",
+  "searchUsers": "Search users by name...",
+  "loadingUsers": "Loading users...",
+  "usersLoadFailed": "Could not load users. Please try again.",
+  "noUsers": "There are no users to show.",
+  "noUsersMatchSearch": "No users match your search.",
+  "undefinedAddress": "Not specified",
+  "walletFundTitle": "Add funds to wallet",
+  "walletFundAmount": "Amount",
+  "walletFundInvalidAmount": "Enter a positive amount with up to two decimal places.",
+  "walletFundSuccess": "Wallet funded successfully.",
+  "walletFundFailed": "Could not add funds. Check the amount and try again.",
+  "totalUsers": "Total users: {count}",
+  "@totalUsers": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "usersOnPage": "{count} users per page",
+  "@usersOnPage": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "formattedBalance": "SYP {amount}",
+  "@formattedBalance": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
   "addNewBook": "Add New Book",
   "editBook": "Edit Book",
   "bookTitleEn": "Book title in English",

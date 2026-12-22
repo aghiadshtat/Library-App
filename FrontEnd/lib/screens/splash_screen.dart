@@ -11,7 +11,6 @@ class SplashScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final error = auth.error;
-
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Center(
@@ -28,8 +27,9 @@ class SplashScreen extends StatelessWidget {
                       color: AppColors.error,
                     ),
                     const SizedBox(height: 16),
+                    
                     Text(
-                      "some thing went wrong, please try again.",
+                      "some thing went wrong, please try again.$error",
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 16),

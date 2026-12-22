@@ -144,7 +144,7 @@ class _CartBottomSheetState extends State<CartBottomSheet> {
               Align(
                 alignment: Alignment.centerRight,
                 child: Text(
-                  'Estimated total: \$${total.toStringAsFixed(2)}',
+                  'total: \$${total.toStringAsFixed(2)}',
                   style: const TextStyle(
                     color: AppColors.textPrimary,
                     fontWeight: FontWeight.w700,

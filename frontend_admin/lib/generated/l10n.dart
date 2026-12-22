@@ -199,6 +199,161 @@ class S {
     );
   }
 
+  /// `User name`
+  String get userName {
+    return Intl.message('User name', name: 'userName', desc: '', args: []);
+  }
+
+  /// `Address`
+  String get address {
+    return Intl.message('Address', name: 'address', desc: '', args: []);
+  }
+
+  /// `Actions`
+  String get operations {
+    return Intl.message('Actions', name: 'operations', desc: '', args: []);
+  }
+
+  /// `Add funds`
+  String get addFunds {
+    return Intl.message('Add funds', name: 'addFunds', desc: '', args: []);
+  }
+
+  /// `Search users by name...`
+  String get searchUsers {
+    return Intl.message(
+      'Search users by name...',
+      name: 'searchUsers',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Loading users...`
+  String get loadingUsers {
+    return Intl.message(
+      'Loading users...',
+      name: 'loadingUsers',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not load users. Please try again.`
+  String get usersLoadFailed {
+    return Intl.message(
+      'Could not load users. Please try again.',
+      name: 'usersLoadFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `There are no users to show.`
+  String get noUsers {
+    return Intl.message(
+      'There are no users to show.',
+      name: 'noUsers',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No users match your search.`
+  String get noUsersMatchSearch {
+    return Intl.message(
+      'No users match your search.',
+      name: 'noUsersMatchSearch',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not specified`
+  String get undefinedAddress {
+    return Intl.message(
+      'Not specified',
+      name: 'undefinedAddress',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add funds to wallet`
+  String get walletFundTitle {
+    return Intl.message(
+      'Add funds to wallet',
+      name: 'walletFundTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Amount`
+  String get walletFundAmount {
+    return Intl.message('Amount', name: 'walletFundAmount', desc: '', args: []);
+  }
+
+  /// `Enter a positive amount with up to two decimal places.`
+  String get walletFundInvalidAmount {
+    return Intl.message(
+      'Enter a positive amount with up to two decimal places.',
+      name: 'walletFundInvalidAmount',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Wallet funded successfully.`
+  String get walletFundSuccess {
+    return Intl.message(
+      'Wallet funded successfully.',
+      name: 'walletFundSuccess',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not add funds. Check the amount and try again.`
+  String get walletFundFailed {
+    return Intl.message(
+      'Could not add funds. Check the amount and try again.',
+      name: 'walletFundFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Total users: {count}`
+  String totalUsers(Object count) {
+    return Intl.message(
+      'Total users: $count',
+      name: 'totalUsers',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `{count} users per page`
+  String usersOnPage(Object count) {
+    return Intl.message(
+      '$count users per page',
+      name: 'usersOnPage',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `SYP {amount}`
+  String formattedBalance(Object amount) {
+    return Intl.message(
+      'SYP $amount',
+      name: 'formattedBalance',
+      desc: '',
+      args: [amount],
+    );
+  }
+
   /// `Add New Book`
   String get addNewBook {
     return Intl.message('Add New Book', name: 'addNewBook', desc: '', args: []);

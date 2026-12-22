@@ -43,28 +43,36 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m10(total) => "الإجمالي التقديري: ${total}";
 
-  static String m11(id) => "تأكيد استلام الطلب رقم ${id}؟";
+  static String m11(amount) => "${amount} ل.س";
 
-  static String m12(id) =>
+  static String m12(id) => "تأكيد استلام الطلب رقم ${id}؟";
+
+  static String m13(id) =>
       "تأكيد إرجاع الطلب رقم ${id} وإعادة نسخه إلى المكتبة؟";
 
-  static String m13(id) => "الطلب رقم ${id}";
+  static String m14(id) => "الطلب رقم ${id}";
 
-  static String m14(current, last) => "الصفحة ${current} من ${last}";
+  static String m15(current, last) => "الصفحة ${current} من ${last}";
 
-  static String m15(id) =>
+  static String m16(id) =>
       "إرسال الطلب رقم ${id}؟ سيتم خصم المبلغ من محفظة المستعير وحجز النسخ.";
 
-  static String m16(count) => "إجمالي الكتب: ${count}";
+  static String m17(count) => "إجمالي الكتب: ${count}";
 
-  static String m17(name) => "مرحباً، ${name}";
+  static String m18(count) => "إجمالي المستخدمين: ${count}";
+
+  static String m19(count) => "${count} مستخدمين في الصفحة";
+
+  static String m20(name) => "مرحباً، ${name}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "addEditBook": MessageLookupByLibrary.simpleMessage("إضافة / تعديل كتاب"),
+    "addFunds": MessageLookupByLibrary.simpleMessage("إضافة رصيد"),
     "addNewBook": MessageLookupByLibrary.simpleMessage("إضافة كتاب جديد"),
     "addToCart": MessageLookupByLibrary.simpleMessage("أضف إلى السلة"),
     "addToFavorites": MessageLookupByLibrary.simpleMessage("أضف إلى المفضلة"),
+    "address": MessageLookupByLibrary.simpleMessage("العنوان"),
     "adminAccessDenied": MessageLookupByLibrary.simpleMessage(
       "هذا الحساب لا يملك صلاحية الوصول إلى لوحة الإدارة.",
     ),
@@ -219,6 +227,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "emptyBooks": MessageLookupByLibrary.simpleMessage("لا توجد كتب لعرضها."),
     "estimatedTotal": m10,
     "favorites": MessageLookupByLibrary.simpleMessage("المفضلة"),
+    "formattedBalance": m11,
     "fromDate": MessageLookupByLibrary.simpleMessage("من"),
     "fullName": MessageLookupByLibrary.simpleMessage("الاسم الكامل"),
     "hidePassword": MessageLookupByLibrary.simpleMessage("إخفاء كلمة المرور"),
@@ -250,6 +259,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "loadingOrders": MessageLookupByLibrary.simpleMessage(
       "جارٍ تحميل طلبات الاستعارة...",
     ),
+    "loadingUsers": MessageLookupByLibrary.simpleMessage(
+      "جارٍ تحميل المستخدمين...",
+    ),
     "loginButton": MessageLookupByLibrary.simpleMessage("تسجيل الدخول"),
     "loginFailed": MessageLookupByLibrary.simpleMessage(
       "تعذّر تسجيل الدخول. حاول مرة أخرى.",
@@ -263,12 +275,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "loginTitle": MessageLookupByLibrary.simpleMessage("مرحباً بعودتك"),
     "logoutButton": MessageLookupByLibrary.simpleMessage("تسجيل الخروج"),
     "markReceived": MessageLookupByLibrary.simpleMessage("تأكيد الاستلام"),
-    "markReceivedConfirmation": m11,
+    "markReceivedConfirmation": m12,
     "markReceivedTitle": MessageLookupByLibrary.simpleMessage(
       "تأكيد الاستلام؟",
     ),
     "markReturned": MessageLookupByLibrary.simpleMessage("تأكيد الإرجاع"),
-    "markReturnedConfirmation": m12,
+    "markReturnedConfirmation": m13,
     "markReturnedTitle": MessageLookupByLibrary.simpleMessage("تأكيد الإرجاع؟"),
     "networkError": MessageLookupByLibrary.simpleMessage(
       "تعذّر الاتصال. تحقق من الاتصال وعنوان الخادم.",
@@ -293,12 +305,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "noOrdersToShow": MessageLookupByLibrary.simpleMessage(
       "لا توجد طلبات لعرضها.",
     ),
+    "noUsers": MessageLookupByLibrary.simpleMessage("لا يوجد مستخدمون لعرضهم."),
+    "noUsersMatchSearch": MessageLookupByLibrary.simpleMessage(
+      "لا يوجد مستخدمون يطابقون بحثك.",
+    ),
     "notAvailable": MessageLookupByLibrary.simpleMessage("غير متوفر"),
     "notifications": MessageLookupByLibrary.simpleMessage("الإشعارات"),
     "notificationsAddedLater": MessageLookupByLibrary.simpleMessage(
       "ستتم إضافة الإشعارات لاحقاً.",
     ),
     "openCart": MessageLookupByLibrary.simpleMessage("فتح السلة"),
+    "operations": MessageLookupByLibrary.simpleMessage("العمليات"),
     "orderCanceled": MessageLookupByLibrary.simpleMessage(
       "تم إلغاء الطلب بنجاح.",
     ),
@@ -308,7 +325,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "orderMarkedReturned": MessageLookupByLibrary.simpleMessage(
       "تم تأكيد إرجاع الطلب.",
     ),
-    "orderNumber": m13,
+    "orderNumber": m14,
     "orderSent": MessageLookupByLibrary.simpleMessage("تم إرسال الطلب بنجاح."),
     "orderUpdateFailed": MessageLookupByLibrary.simpleMessage(
       "تعذّر تحديث هذا الطلب. حاول مرة أخرى.",
@@ -321,7 +338,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "pageAddedLater": MessageLookupByLibrary.simpleMessage(
       "ستتم إضافة هذه الصفحة في خطوة لاحقة.",
     ),
-    "pageIndicator": m14,
+    "pageIndicator": m15,
     "password": MessageLookupByLibrary.simpleMessage("كلمة المرور"),
     "passwordTooShort": MessageLookupByLibrary.simpleMessage(
       "يجب ألا تقل كلمة المرور عن 8 أحرف.",
@@ -361,12 +378,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "returned": MessageLookupByLibrary.simpleMessage("مرجع"),
     "searchBooks": MessageLookupByLibrary.simpleMessage("ابحث عن الكتب"),
     "searchCategories": MessageLookupByLibrary.simpleMessage("ابحث عن تصنيف"),
+    "searchUsers": MessageLookupByLibrary.simpleMessage(
+      "ابحث عن مستخدم بالاسم...",
+    ),
     "selectBookCategory": MessageLookupByLibrary.simpleMessage(
       "اختر تصنيفاً واحداً.",
     ),
     "selectCategory": MessageLookupByLibrary.simpleMessage("اختر تصنيفاً"),
     "send": MessageLookupByLibrary.simpleMessage("إرسال"),
-    "sendOrderConfirmation": m15,
+    "sendOrderConfirmation": m16,
     "sendOrderTitle": MessageLookupByLibrary.simpleMessage("إرسال هذا الطلب؟"),
     "sent": MessageLookupByLibrary.simpleMessage("مرسل"),
     "serverError": MessageLookupByLibrary.simpleMessage(
@@ -386,8 +406,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "الكتب الأكثر استعارة هذا الشهر",
     ),
     "total": MessageLookupByLibrary.simpleMessage("الإجمالي"),
-    "totalBooks": m16,
+    "totalBooks": m17,
     "totalCopiesLabel": MessageLookupByLibrary.simpleMessage("عدد النسخ"),
+    "totalUsers": m18,
+    "undefinedAddress": MessageLookupByLibrary.simpleMessage("غير محدد"),
     "unexpectedError": MessageLookupByLibrary.simpleMessage(
       "حدث خطأ. حاول مرة أخرى.",
     ),
@@ -399,6 +421,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "userActivityReport": MessageLookupByLibrary.simpleMessage(
       "تقارير نشاط المستخدمين",
     ),
+    "userName": MessageLookupByLibrary.simpleMessage("اسم المستخدم"),
     "username": MessageLookupByLibrary.simpleMessage("اسم المستخدم"),
     "usernameHelp": MessageLookupByLibrary.simpleMessage(
       "اسم فريد لتسجيل الدخول: من 3 إلى 30 حرفاً إنجليزياً صغيراً أو رقماً أو شرطة سفلية.",
@@ -409,8 +432,25 @@ class MessageLookup extends MessageLookupByLibrary {
     "usersAndWallets": MessageLookupByLibrary.simpleMessage(
       "إدارة المستخدمين والمحافظ",
     ),
+    "usersLoadFailed": MessageLookupByLibrary.simpleMessage(
+      "تعذّر تحميل المستخدمين. حاول مرة أخرى.",
+    ),
+    "usersOnPage": m19,
     "viewAll": MessageLookupByLibrary.simpleMessage("عرض الكل"),
     "walletBalance": MessageLookupByLibrary.simpleMessage("رصيد المحفظة"),
-    "welcomeAdmin": m17,
+    "walletFundAmount": MessageLookupByLibrary.simpleMessage("المبلغ"),
+    "walletFundFailed": MessageLookupByLibrary.simpleMessage(
+      "تعذّرت إضافة الرصيد. تحقق من المبلغ وحاول مرة أخرى.",
+    ),
+    "walletFundInvalidAmount": MessageLookupByLibrary.simpleMessage(
+      "أدخل مبلغاً موجباً لا يتجاوز منزلتين عشريتين.",
+    ),
+    "walletFundSuccess": MessageLookupByLibrary.simpleMessage(
+      "تمت إضافة الرصيد بنجاح.",
+    ),
+    "walletFundTitle": MessageLookupByLibrary.simpleMessage(
+      "إضافة رصيد إلى المحفظة",
+    ),
+    "welcomeAdmin": m20,
   };
 }

@@ -43,28 +43,36 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m10(total) => "Estimated total: ${total}";
 
-  static String m11(id) => "Mark order #${id} as received?";
+  static String m11(amount) => "SYP ${amount}";
 
-  static String m12(id) =>
+  static String m12(id) => "Mark order #${id} as received?";
+
+  static String m13(id) =>
       "Mark order #${id} as returned and make its copies available again?";
 
-  static String m13(id) => "Order #${id}";
+  static String m14(id) => "Order #${id}";
 
-  static String m14(current, last) => "Page ${current} of ${last}";
+  static String m15(current, last) => "Page ${current} of ${last}";
 
-  static String m15(id) =>
+  static String m16(id) =>
       "Send order #${id}? The borrower\'s wallet will be charged and the copies will be reserved.";
 
-  static String m16(count) => "Total books: ${count}";
+  static String m17(count) => "Total books: ${count}";
 
-  static String m17(name) => "Welcome, ${name}";
+  static String m18(count) => "Total users: ${count}";
+
+  static String m19(count) => "${count} users per page";
+
+  static String m20(name) => "Welcome, ${name}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "addEditBook": MessageLookupByLibrary.simpleMessage("Add / Edit Book"),
+    "addFunds": MessageLookupByLibrary.simpleMessage("Add funds"),
     "addNewBook": MessageLookupByLibrary.simpleMessage("Add New Book"),
     "addToCart": MessageLookupByLibrary.simpleMessage("Add to cart"),
     "addToFavorites": MessageLookupByLibrary.simpleMessage("Add to favorites"),
+    "address": MessageLookupByLibrary.simpleMessage("Address"),
     "adminAccessDenied": MessageLookupByLibrary.simpleMessage(
       "This account does not have administrator access.",
     ),
@@ -219,6 +227,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "estimatedTotal": m10,
     "favorites": MessageLookupByLibrary.simpleMessage("Favorites"),
+    "formattedBalance": m11,
     "fromDate": MessageLookupByLibrary.simpleMessage("From"),
     "fullName": MessageLookupByLibrary.simpleMessage("Full name"),
     "hidePassword": MessageLookupByLibrary.simpleMessage("Hide password"),
@@ -252,6 +261,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "loadingOrders": MessageLookupByLibrary.simpleMessage(
       "Loading borrow requests...",
     ),
+    "loadingUsers": MessageLookupByLibrary.simpleMessage("Loading users..."),
     "loginButton": MessageLookupByLibrary.simpleMessage("Log in"),
     "loginFailed": MessageLookupByLibrary.simpleMessage(
       "Could not log in. Please try again.",
@@ -265,12 +275,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "loginTitle": MessageLookupByLibrary.simpleMessage("Welcome back"),
     "logoutButton": MessageLookupByLibrary.simpleMessage("Sign out"),
     "markReceived": MessageLookupByLibrary.simpleMessage("Mark as received"),
-    "markReceivedConfirmation": m11,
+    "markReceivedConfirmation": m12,
     "markReceivedTitle": MessageLookupByLibrary.simpleMessage(
       "Confirm receipt?",
     ),
     "markReturned": MessageLookupByLibrary.simpleMessage("Mark as returned"),
-    "markReturnedConfirmation": m12,
+    "markReturnedConfirmation": m13,
     "markReturnedTitle": MessageLookupByLibrary.simpleMessage(
       "Confirm return?",
     ),
@@ -299,12 +309,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "noOrdersToShow": MessageLookupByLibrary.simpleMessage(
       "There are no requests to show.",
     ),
+    "noUsers": MessageLookupByLibrary.simpleMessage(
+      "There are no users to show.",
+    ),
+    "noUsersMatchSearch": MessageLookupByLibrary.simpleMessage(
+      "No users match your search.",
+    ),
     "notAvailable": MessageLookupByLibrary.simpleMessage("Not available"),
     "notifications": MessageLookupByLibrary.simpleMessage("Notifications"),
     "notificationsAddedLater": MessageLookupByLibrary.simpleMessage(
       "Notifications will be added later.",
     ),
     "openCart": MessageLookupByLibrary.simpleMessage("Open cart"),
+    "operations": MessageLookupByLibrary.simpleMessage("Actions"),
     "orderCanceled": MessageLookupByLibrary.simpleMessage(
       "Request canceled successfully.",
     ),
@@ -314,7 +331,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "orderMarkedReturned": MessageLookupByLibrary.simpleMessage(
       "Request marked as returned.",
     ),
-    "orderNumber": m13,
+    "orderNumber": m14,
     "orderSent": MessageLookupByLibrary.simpleMessage(
       "Request sent successfully.",
     ),
@@ -329,7 +346,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "pageAddedLater": MessageLookupByLibrary.simpleMessage(
       "This page will be added in a later step.",
     ),
-    "pageIndicator": m14,
+    "pageIndicator": m15,
     "password": MessageLookupByLibrary.simpleMessage("Password"),
     "passwordTooShort": MessageLookupByLibrary.simpleMessage(
       "Password must be at least 8 characters.",
@@ -375,12 +392,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "searchCategories": MessageLookupByLibrary.simpleMessage(
       "Search categories",
     ),
+    "searchUsers": MessageLookupByLibrary.simpleMessage(
+      "Search users by name...",
+    ),
     "selectBookCategory": MessageLookupByLibrary.simpleMessage(
       "Choose one category.",
     ),
     "selectCategory": MessageLookupByLibrary.simpleMessage("Choose a category"),
     "send": MessageLookupByLibrary.simpleMessage("Send"),
-    "sendOrderConfirmation": m15,
+    "sendOrderConfirmation": m16,
     "sendOrderTitle": MessageLookupByLibrary.simpleMessage(
       "Send this request?",
     ),
@@ -402,10 +422,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Most borrowed books this month",
     ),
     "total": MessageLookupByLibrary.simpleMessage("Total"),
-    "totalBooks": m16,
+    "totalBooks": m17,
     "totalCopiesLabel": MessageLookupByLibrary.simpleMessage(
       "Number of copies",
     ),
+    "totalUsers": m18,
+    "undefinedAddress": MessageLookupByLibrary.simpleMessage("Not specified"),
     "unexpectedError": MessageLookupByLibrary.simpleMessage(
       "Something went wrong. Please try again.",
     ),
@@ -415,6 +437,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "userActivityReport": MessageLookupByLibrary.simpleMessage(
       "User Activity Report",
     ),
+    "userName": MessageLookupByLibrary.simpleMessage("User name"),
     "username": MessageLookupByLibrary.simpleMessage("Username"),
     "usernameHelp": MessageLookupByLibrary.simpleMessage(
       "A unique sign-in name: 3–30 lowercase English letters, numbers, or underscores.",
@@ -423,8 +446,25 @@ class MessageLookup extends MessageLookupByLibrary {
       "Use 3–30 lowercase English letters, numbers, or underscores.",
     ),
     "usersAndWallets": MessageLookupByLibrary.simpleMessage("Users & Wallets"),
+    "usersLoadFailed": MessageLookupByLibrary.simpleMessage(
+      "Could not load users. Please try again.",
+    ),
+    "usersOnPage": m19,
     "viewAll": MessageLookupByLibrary.simpleMessage("View all"),
     "walletBalance": MessageLookupByLibrary.simpleMessage("Wallet balance"),
-    "welcomeAdmin": m17,
+    "walletFundAmount": MessageLookupByLibrary.simpleMessage("Amount"),
+    "walletFundFailed": MessageLookupByLibrary.simpleMessage(
+      "Could not add funds. Check the amount and try again.",
+    ),
+    "walletFundInvalidAmount": MessageLookupByLibrary.simpleMessage(
+      "Enter a positive amount with up to two decimal places.",
+    ),
+    "walletFundSuccess": MessageLookupByLibrary.simpleMessage(
+      "Wallet funded successfully.",
+    ),
+    "walletFundTitle": MessageLookupByLibrary.simpleMessage(
+      "Add funds to wallet",
+    ),
+    "welcomeAdmin": m20,
   };
 }

@@ -20,6 +20,39 @@
   "borrowRequests": "طلبات الاستعارة",
   "userActivityReport": "تقارير نشاط المستخدمين",
   "usersAndWallets": "إدارة المستخدمين والمحافظ",
+  "userName": "اسم المستخدم",
+  "address": "العنوان",
+  "operations": "العمليات",
+  "addFunds": "إضافة رصيد",
+  "searchUsers": "ابحث عن مستخدم بالاسم...",
+  "loadingUsers": "جارٍ تحميل المستخدمين...",
+  "usersLoadFailed": "تعذّر تحميل المستخدمين. حاول مرة أخرى.",
+  "noUsers": "لا يوجد مستخدمون لعرضهم.",
+  "noUsersMatchSearch": "لا يوجد مستخدمون يطابقون بحثك.",
+  "undefinedAddress": "غير محدد",
+  "walletFundTitle": "إضافة رصيد إلى المحفظة",
+  "walletFundAmount": "المبلغ",
+  "walletFundInvalidAmount": "أدخل مبلغاً موجباً لا يتجاوز منزلتين عشريتين.",
+  "walletFundSuccess": "تمت إضافة الرصيد بنجاح.",
+  "walletFundFailed": "تعذّرت إضافة الرصيد. تحقق من المبلغ وحاول مرة أخرى.",
+  "totalUsers": "إجمالي المستخدمين: {count}",
+  "@totalUsers": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "usersOnPage": "{count} مستخدمين في الصفحة",
+  "@usersOnPage": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "formattedBalance": "{amount} ل.س",
+  "@formattedBalance": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
   "addNewBook": "إضافة كتاب جديد",
   "editBook": "تعديل الكتاب",
   "bookTitleEn": "عنوان الكتاب بالإنجليزية",

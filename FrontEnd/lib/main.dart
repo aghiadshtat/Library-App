@@ -11,12 +11,20 @@ import 'services/notification_service.dart';
 import 'services/local_notification_service.dart';
 import 'services/secure_storage_service.dart';
 import 'providers/notifications_provider.dart';
+// import 'package:flutter/foundation.dart' show kIsWeb;
 import 'providers/cart_provider.dart';
+
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+// داخل دالة main() استبدل سطر Firebase.initializeApp بالتالي:
+// if (!kIsWeb) {
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+// }
 
   final secureStorage = SecureStorageService();
   final apiService = ApiService(secureStorage: secureStorage);
@@ -25,10 +33,11 @@ Future<void> main() async {
   final notificationService = NotificationService();
   final localNotificationService = LocalNotificationService();
 
-  await localNotificationService.initialize();
-
-  notificationService.listenToForegroundMessages(localNotificationService);
-
+    // تفعيل الإشعارات فقط على الموبايل وليس الويب
+  // if (!kIsWeb) {
+    await localNotificationService.initialize();
+    notificationService.listenToForegroundMessages(localNotificationService);
+  // }
   final authProvider = AuthProvider(
     apiService: apiService,
     secureStorage: secureStorage,

@@ -397,7 +397,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "showPassword": MessageLookupByLibrary.simpleMessage("إظهار كلمة المرور"),
     "switchToArabic": MessageLookupByLibrary.simpleMessage("العربية"),
-    "switchToEnglish": MessageLookupByLibrary.simpleMessage("الإنجليزية"),
+    "switchToEnglish": MessageLookupByLibrary.simpleMessage("English"),
     "timeoutError": MessageLookupByLibrary.simpleMessage(
       "انتهت مهلة الطلب. حاول مرة أخرى.",
     ),

@@ -118,7 +118,7 @@ class _BorrowRequestsScreenState extends State<BorrowRequestsScreen> {
                         ),
                       ),
                     )
-                  else if (provider.filteredOrders.isEmpty)
+                  else if (provider.orders.isEmpty)
                     SizedBox(
                       height: 180,
                       child: Center(child: Text(localizations.noOrdersToShow)),
@@ -127,9 +127,9 @@ class _BorrowRequestsScreenState extends State<BorrowRequestsScreen> {
                     ListView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      itemCount: provider.filteredOrders.length,
+                      itemCount: provider.orders.length,
                       itemBuilder: (context, index) {
-                        final order = provider.filteredOrders[index];
+                        final order = provider.orders[index];
                         return _OrderCard(
                           order: order,
                           locale: locale,
@@ -549,9 +549,7 @@ class _OrderFilters extends StatelessWidget {
               children: [
                 for (final filter in OrderStatusFilter.values)
                   FilterChip(
-                    label: Text(
-                      '${_filterLabel(localizations, filter)} (${_filterCount(provider, filter)})',
-                    ),
+                    label: Text(_filterLabel(localizations, filter)),
                     selected: provider.statusFilter == filter,
                     onSelected: (_) => provider.setStatusFilter(filter),
                   ),
@@ -607,12 +605,6 @@ class _OrderFilters extends StatelessWidget {
     };
   }
 
-  int _filterCount(OrdersProvider provider, OrderStatusFilter filter) {
-    if (filter == OrderStatusFilter.all) {
-      return provider.orders.length;
-    }
-    return provider.countForStatus(OrderStatus.values.byName(filter.name));
-  }
 }
 
 class _DateFilterButton extends StatelessWidget {

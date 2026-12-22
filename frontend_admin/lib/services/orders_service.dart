@@ -22,6 +22,7 @@ class OrdersService {
     int page = 1,
     String? from,
     String? to,
+    String? status,
   }) async {
     final queryParameters = <String, dynamic>{'page': page};
     if (from != null) {
@@ -29,6 +30,9 @@ class OrdersService {
     }
     if (to != null) {
       queryParameters['to'] = to;
+    }
+    if (status != null) {
+      queryParameters['status'] = status;
     }
 
     final response = await _apiClient.get(

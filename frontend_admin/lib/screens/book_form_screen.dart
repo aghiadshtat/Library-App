@@ -298,6 +298,9 @@ class _BookFormScreenState extends State<BookFormScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(localizations.categoriesLoadFailed),
+          Text(
+            provider.categoriesError!.message,
+          ), // <--- أضف هذا السطر مؤقتاً لتشوف سبب الخطأ
           TextButton(
             onPressed: provider.loadCategories,
             child: Text(localizations.retry),
@@ -476,6 +479,7 @@ class _BookFormScreenState extends State<BookFormScreen> {
                   child: Image.network(
                     ApiConfig.normalizeImageUrl(_existingImageUrl!),
                     fit: BoxFit.contain,
+                    webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
                     errorBuilder: (_, _, _) => const Center(
                       child: Icon(Icons.broken_image_outlined, size: 40),
                     ),
@@ -523,7 +527,7 @@ class _BookFormScreenState extends State<BookFormScreen> {
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(
             labelText: localizations.rentPricePerDayLabel,
-            suffixText: 'SYP',
+            suffixText: '\$',
           ),
           validator: (value) {
             final price = double.tryParse(value?.trim() ?? '');

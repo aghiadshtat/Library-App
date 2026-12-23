@@ -163,7 +163,6 @@ class _DashboardShellState extends State<DashboardShell> {
         onEditBook: _openBookForm,
         onDeleteBook: _confirmBookDeletion,
       ),
-
       DashboardPage.bookForm => BookFormScreen(
         book: _selectedBook,
         onBookSaved: _onBookSaved,

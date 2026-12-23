@@ -13,6 +13,8 @@ import '../models/new_book.dart';
 import '../providers/book_form_provider.dart';
 import '../theme/app_colors.dart';
 
+const _maxCategorySelections = 3;
+
 class BookFormScreen extends StatefulWidget {
   const BookFormScreen({
     required this.book,
@@ -42,10 +44,9 @@ class _BookFormScreenState extends State<BookFormScreen> {
   Uint8List? _imageBytes;
   String? _imageName;
   String? _existingImageUrl;
-  int? _selectedCategoryId;
-  List<int> _originalCategoryIds = const [];
+  List<int> _selectedCategoryIds = const [];
   bool _isEditFormReady = false;
-  final _categoryFieldKey = GlobalKey<FormFieldState<int>>();
+  final _categoryFieldKey = GlobalKey<FormFieldState<List<int>>>();
 
   @override
   void initState() {
@@ -86,13 +87,11 @@ class _BookFormScreenState extends State<BookFormScreen> {
       _descriptionArController.text = details.descriptionAr;
       _totalCopiesController.text = '0';
       _rentPriceController.text = details.rentPrice.toString();
-      _selectedCategoryId = details.categoryIds.isEmpty
-          ? null
-          : details.categoryIds.first;
-      _originalCategoryIds = details.categoryIds;
+      _selectedCategoryIds = details.categoryIds;
       _existingImageUrl = details.imageUrl;
       _isEditFormReady = true;
     });
+    _categoryFieldKey.currentState?.didChange(_selectedCategoryIds);
   }
 
   @override
@@ -159,8 +158,8 @@ class _BookFormScreenState extends State<BookFormScreen> {
 
   Future<void> _submit() async {
     final localizations = S.of(context);
-    final categoryId = _selectedCategoryId;
-    if (categoryId == null) {
+    final categoryIds = _selectedCategoryIds;
+    if (categoryIds.isEmpty) {
       _categoryFieldKey.currentState?.validate();
       return;
     }
@@ -182,11 +181,7 @@ class _BookFormScreenState extends State<BookFormScreen> {
               descriptionAr: _descriptionArController.text.trim(),
               copiesChange: copies,
               rentPrice: double.parse(_rentPriceController.text.trim()),
-              categoryIds:
-                  _originalCategoryIds.isNotEmpty &&
-                      categoryId == _originalCategoryIds.first
-                  ? _originalCategoryIds
-                  : [categoryId],
+              categoryIds: categoryIds,
               imageBytes: _imageBytes,
               imageName: _imageName,
             ),
@@ -200,7 +195,7 @@ class _BookFormScreenState extends State<BookFormScreen> {
               descriptionAr: _descriptionArController.text.trim(),
               totalCopies: copies,
               rentPrice: double.parse(_rentPriceController.text.trim()),
-              categoryIds: [categoryId],
+              categoryIds: categoryIds,
               imageBytes: _imageBytes,
               imageName: _imageName,
             ),
@@ -312,18 +307,40 @@ class _BookFormScreenState extends State<BookFormScreen> {
       return Text(localizations.noCategoriesAvailable);
     }
 
-    return FormField<int>(
+    return FormField<List<int>>(
       key: _categoryFieldKey,
-      initialValue: _selectedCategoryId,
+      initialValue: _selectedCategoryIds,
       validator: (value) =>
-          value == null ? localizations.selectBookCategory : null,
+          value == null || value.isEmpty
+              ? localizations.selectBookCategory
+              : null,
       builder: (field) {
-        BookCategory? selectedCategory;
-        for (final category in provider.categories) {
-          if (category.id == field.value) {
-            selectedCategory = category;
-            break;
+        final selectedIds = field.value ?? const <int>[];
+        final selectedCategories = provider.categories
+            .where((category) => selectedIds.contains(category.id))
+            .toList();
+
+        Future<void> openCategoryDialog() async {
+          final categoryIds = await showDialog<List<int>>(
+            context: context,
+            builder: (context) => _CategorySearchDialog(
+              categories: provider.categories,
+              selectedCategoryIds: selectedIds,
+              searchHint: localizations.searchCategories,
+              clearSearchHint: localizations.clearSearch,
+              noMatchesMessage: localizations.noMatchingCategories,
+              selectedCountLabel: localizations.categoryDialogSelectedCount,
+              doneLabel: localizations.doneSelectingCategories,
+              cancelLabel: localizations.cancel,
+            ),
+          );
+          if (categoryIds == null || !mounted) {
+            return;
           }
+
+          setState(() => _selectedCategoryIds = categoryIds);
+          field.didChange(categoryIds);
+          field.validate();
         }
 
         return Column(
@@ -331,29 +348,10 @@ class _BookFormScreenState extends State<BookFormScreen> {
           children: [
             InkWell(
               borderRadius: BorderRadius.circular(4),
-              onTap: () async {
-                final categoryId = await showDialog<int>(
-                  context: context,
-                  builder: (context) => _CategorySearchDialog(
-                    categories: provider.categories,
-                    selectedCategoryId: field.value,
-                    searchHint: localizations.searchCategories,
-                    clearSearchHint: localizations.clearSearch,
-                    noMatchesMessage: localizations.noMatchingCategories,
-                  ),
-                );
-                if (categoryId == null || !mounted) {
-                  return;
-                }
-
-                setState(() => _selectedCategoryId = categoryId);
-                field.didChange(categoryId);
-                field.validate();
-              },
+              onTap: openCategoryDialog,
               child: InputDecorator(
-                isEmpty: selectedCategory == null,
+                isEmpty: selectedCategories.isEmpty,
                 decoration: InputDecoration(
-                  hintText: localizations.selectCategory,
                   errorText: field.errorText,
                   filled: true,
                   fillColor: AppColors.surface,
@@ -361,14 +359,68 @@ class _BookFormScreenState extends State<BookFormScreen> {
                     borderSide: const BorderSide(color: AppColors.border),
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  suffixIcon: const Icon(Icons.search),
                 ),
-                child: Text(
-                  selectedCategory == null
-                      ? ''
-                      : '${selectedCategory.nameEn} • ${selectedCategory.nameAr}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          for (final category in selectedCategories)
+                            InputChip(
+                              label: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 120,
+                                ),
+                                child: Text(
+                                  category.nameEn,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              tooltip:
+                                  '${category.nameEn} • ${category.nameAr}',
+                              visualDensity: VisualDensity.compact,
+                              materialTapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
+                              onDeleted: () {
+                                final updatedIds = selectedIds
+                                    .where((id) => id != category.id)
+                                    .toList();
+                                setState(
+                                  () => _selectedCategoryIds = updatedIds,
+                                );
+                                field.didChange(updatedIds);
+                                field.validate();
+                              },
+                            ),
+                          TextButton.icon(
+                            onPressed: openCategoryDialog,
+                            icon: const Icon(Icons.add, size: 16),
+                            label: Text(localizations.addCategory),
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                              ),
+                              visualDensity: VisualDensity.compact,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      localizations.categoryFieldSelectedCount(
+                        selectedIds.length,
+                      ),
+                      maxLines: 1,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    const SizedBox(width: 8),
+                    const Icon(Icons.search),
+                  ],
                 ),
               ),
             ),
@@ -720,12 +772,12 @@ class _BookFormScreenState extends State<BookFormScreen> {
                             : const Icon(Icons.save_outlined),
                         label: Text(
                           provider.isSubmitting
-                              ? isEditing
+                              ? (isEditing
                                     ? localizations.updatingBook
-                                    : localizations.creatingBook
-                              : isEditing
-                              ? localizations.updateBook
-                              : localizations.createBook,
+                                    : localizations.creatingBook)
+                              : (isEditing
+                                    ? localizations.updateBook
+                                    : localizations.createBook),
                         ),
                       ),
                     ],
@@ -743,17 +795,23 @@ class _BookFormScreenState extends State<BookFormScreen> {
 class _CategorySearchDialog extends StatefulWidget {
   const _CategorySearchDialog({
     required this.categories,
-    required this.selectedCategoryId,
+    required this.selectedCategoryIds,
     required this.searchHint,
     required this.clearSearchHint,
     required this.noMatchesMessage,
+    required this.selectedCountLabel,
+    required this.doneLabel,
+    required this.cancelLabel,
   });
 
   final List<BookCategory> categories;
-  final int? selectedCategoryId;
+  final List<int> selectedCategoryIds;
   final String searchHint;
   final String clearSearchHint;
   final String noMatchesMessage;
+  final String Function(int) selectedCountLabel;
+  final String Function(int) doneLabel;
+  final String cancelLabel;
 
   @override
   State<_CategorySearchDialog> createState() => _CategorySearchDialogState();
@@ -761,7 +819,14 @@ class _CategorySearchDialog extends StatefulWidget {
 
 class _CategorySearchDialogState extends State<_CategorySearchDialog> {
   final _searchController = TextEditingController();
+  final Set<int> _selectedCategoryIds = {};
   String _query = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedCategoryIds.addAll(widget.selectedCategoryIds);
+  }
 
   @override
   void dispose() {
@@ -779,7 +844,7 @@ class _CategorySearchDialogState extends State<_CategorySearchDialog> {
 
     return Dialog(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 420, maxHeight: 340),
+      constraints: const BoxConstraints(maxWidth: 420, maxHeight: 480),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -806,6 +871,13 @@ class _CategorySearchDialogState extends State<_CategorySearchDialog> {
                 ),
               ),
               const SizedBox(height: 8),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  widget.selectedCountLabel(_selectedCategoryIds.length),
+                ),
+              ),
+              const SizedBox(height: 8),
               Expanded(
                 child: categories.isEmpty
                     ? Center(child: Text(widget.noMatchesMessage))
@@ -813,23 +885,59 @@ class _CategorySearchDialogState extends State<_CategorySearchDialog> {
                         itemCount: categories.length,
                         itemBuilder: (context, index) {
                           final category = categories[index];
-                          final isSelected =
-                              category.id == widget.selectedCategoryId;
+                          final isSelected = _selectedCategoryIds.contains(
+                            category.id,
+                          );
+                          final canSelect =
+                              isSelected ||
+                              _selectedCategoryIds.length <
+                                  _maxCategorySelections;
 
-                          return ListTile(
+                          return CheckboxListTile(
                             dense: true,
                             title: Text(
                               '${category.nameEn} — ${category.nameAr}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
-                            trailing: isSelected
-                                ? const Icon(Icons.check)
+                            value: isSelected,
+                            controlAffinity: ListTileControlAffinity.leading,
+                            contentPadding: EdgeInsets.zero,
+                            onChanged: canSelect
+                                ? (selected) {
+                                    setState(() {
+                                      if (selected == true) {
+                                        _selectedCategoryIds.add(category.id);
+                                      } else {
+                                        _selectedCategoryIds.remove(
+                                          category.id,
+                                        );
+                                      }
+                                    });
+                                  }
                                 : null,
-                            onTap: () => Navigator.of(context).pop(category.id),
                           );
                         },
                       ),
+              ),
+              const Divider(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text(widget.cancelLabel),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton(
+                    onPressed: () => Navigator.of(
+                      context,
+                    ).pop(_selectedCategoryIds.toList()),
+                    child: Text(
+                      widget.doneLabel(_selectedCategoryIds.length),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

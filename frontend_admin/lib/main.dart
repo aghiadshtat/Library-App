@@ -67,6 +67,7 @@ class _AdminApplication extends StatelessWidget {
     final locale = context.watch<LocaleProvider>().locale;
 
     return MaterialApp(
+      debugShowCheckedModeBanner: false,
       locale: locale,
       onGenerateTitle: (context) => S.of(context).adminAppTitle,
       theme: AppTheme.light,

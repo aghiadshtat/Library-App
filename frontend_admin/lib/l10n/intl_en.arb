@@ -1,15 +1,12 @@
 {
   "@@locale": "en",
-  "appTitle": "Book Library",
   "adminAppTitle": "Library Admin",
   "adminLoginTitle": "Administrator sign in",
   "adminLoginSubtitle": "Sign in to manage the library dashboard.",
   "adminAccessDenied": "This account does not have administrator access.",
   "sessionExpired": "Your session has expired. Sign in again to continue.",
-  "adminDashboardComingSoon": "The admin dashboard will be built in the next step.",
   "booksTitle": "Books Catalog",
   "catalogManagement": "Catalog Management",
-  "booksSubtitle": "Browse the books in the library.",
   "totalBooks": "Total books: {count}",
   "@totalBooks": {
     "placeholders": {
@@ -57,30 +54,50 @@
   "editBook": "Edit Book",
   "bookTitleEn": "Book title in English",
   "bookTitleAr": "Book title in Arabic",
-  "bookAuthorName": "Author name",
   "bookAuthorNameEnglish": "Author (English only)",
   "bookDescriptionEn": "Book description in English",
   "bookDescriptionAr": "Book description in Arabic",
   "totalCopiesLabel": "Number of copies",
   "copiesChangeLabel": "Copies change (+/-)",
   "rentPriceLabel": "Rental fee",
-  "rentPricePerDayLabel": "Rental fee (per day)",
+  "rentPricePerDayLabel": "Rental fee ",
   "bookCategoryLabel": "Book category",
-  "categoryEnglish": "Category (English)",
-  "categoryArabic": "Category (Arabic)",
-  "selectCategory": "Choose a category",
-  "bookCategoriesHint": "Choose one category. It will be shared by both language labels.",
+  "bookCategoriesHint": "Choose up to 3 categories. Selected categories appear below.",
   "noCategoriesAvailable": "There are no categories available.",
   "searchCategories": "Search categories",
   "noMatchingCategories": "No matching categories.",
+  "addCategory": "Add",
+  "categoryDialogSelectedCount": "Selected: {count} / 3",
+  "@categoryDialogSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categoryFieldSelectedCount": "{count}/3 selected",
+  "@categoryFieldSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "doneSelectingCategories": "Done ({count})",
+  "@doneSelectingCategories": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "categoriesLoadFailed": "Could not load categories.",
-  "selectBookCategory": "Choose one category.",
+  "selectBookCategory": "Choose at least one category.",
   "invalidCopies": "Enter a whole number greater than zero.",
   "invalidCopiesChange": "Enter a whole number.",
   "copyReductionFailed": "Cannot reduce copies below the number currently borrowed.",
   "bookDetailsLoadFailed": "Could not load this book. Please try again.",
   "invalidRentPrice": "Enter a valid, non-negative rental fee.",
-  "coverImageOptional": "Cover image (optional)",
   "coverImageTitle": "Book cover image",
   "coverImageUploadHint": "Choose a cover image from your device",
   "chooseCoverImage": "Choose cover image",
@@ -124,12 +141,6 @@
     }
   },
   "logoutButton": "Sign out",
-  "welcomeAdmin": "Welcome, {name}",
-  "@welcomeAdmin": {
-    "placeholders": {
-      "name": {}
-    }
-  },
   "switchToArabic": "العربية",
   "switchToEnglish": "English",
   "searchBooks": "Search books",
@@ -137,48 +148,13 @@
   "notifications": "Notifications",
   "all": "All",
   "walletBalance": "Wallet balance",
-  "viewAll": "View all",
   "noBooksMatchSearch": "No books match your search.",
-  "bookUnavailable": "Unavailable",
-  "addToFavorites": "Add to favorites",
-  "removeFromFavorites": "Remove from favorites",
-  "addToCart": "Add to cart",
-  "openCart": "Open cart",
-  "home": "Home",
-  "orders": "Orders",
-  "favorites": "Favorites",
-  "profile": "Profile",
   "pageAddedLater": "This page will be added in a later step.",
   "notificationsAddedLater": "Notifications will be added later.",
-  "categoryBooksAddedLater": "All {category} books will be shown later.",
-  "@categoryBooksAddedLater": {
-    "placeholders": {
-      "category": {}
-    }
-  },
-  "noMoreCopiesAvailable": "No more copies of this book are available.",
-  "bookAddedToCart": "Added \"{bookTitle}\" to your cart.",
-  "@bookAddedToCart": {
-    "placeholders": {
-      "bookTitle": {}
-    }
-  },
   "bookAuthor": "Author: {author}",
   "@bookAuthor": {
     "placeholders": {
       "author": {}
-    }
-  },
-  "bookCategory": "Category: {category}",
-  "@bookCategory": {
-    "placeholders": {
-      "category": {}
-    }
-  },
-  "bookRentalFee": "Rental fee: {fee}",
-  "@bookRentalFee": {
-    "placeholders": {
-      "fee": {}
     }
   },
   "availableCopies": "Available copies: {count}",
@@ -187,50 +163,19 @@
       "count": {}
     }
   },
-  "cart": "Cart",
-  "cartEmpty": "Your cart is empty.",
-  "removeFromCart": "Remove from cart",
-  "estimatedTotal": "Estimated total: {total}",
-  "@estimatedTotal": {
-    "placeholders": {
-      "total": {}
-    }
-  },
-  "categoryFiction": "Fiction",
-  "categoryScience": "Science",
-  "categoryHistory": "History",
-  "categoryLiterature": "Literature",
   "retry": "Retry",
-  "loginTitle": "Welcome back",
-  "loginSubtitle": "Log in to continue to the library.",
   "loginIdentifier": "Phone number or username",
   "password": "Password",
   "showPassword": "Show password",
   "hidePassword": "Hide password",
   "loginButton": "Log in",
-  "noAccount": "Don't have an account?",
-  "createAccount": "Create account",
-  "registerTitle": "Create your account",
-  "registerSubtitle": "Enter your details to join the library.",
-  "fullName": "Full name",
-  "username": "Username",
-  "usernameHelp": "A unique sign-in name: 3–30 lowercase English letters, numbers, or underscores.",
   "phoneNumber": "Phone number",
-  "confirmPassword": "Confirm password",
-  "alreadyHaveAccount": "Already have an account?",
-  "registerButton": "Create account",
   "requiredField": "This field is required.",
-  "usernameInvalid": "Use 3–30 lowercase English letters, numbers, or underscores.",
-  "phoneInvalid": "Enter exactly 10 digits.",
-  "passwordTooShort": "Password must be at least 8 characters.",
-  "passwordsDoNotMatch": "Passwords do not match.",
   "invalidCredentials": "The phone number/username or password is incorrect.",
   "loginFailed": "Could not log in. Please try again.",
-  "registrationFailed": "Could not create your account. Check your details and try again.",
   "networkError": "Could not connect. Check your connection and server address.",
   "timeoutError": "The request timed out. Please try again.",
   "serverError": "The server is temporarily unavailable. Please try again.",
-  "borrowRequestsSubtitle": "Review and manage current book borrow requests.",
   "currentlyBorrowedBooks": "Currently borrowed books",
   "borrowedBooksThisMonth": "Total books borrowed this month",
   "topBorrowedBooksThisMonth": "Most borrowed books this month",
@@ -243,7 +188,6 @@
       "count": {}
     }
   },
-  "loadedRequests": "Loaded requests",
   "preparing": "Preparing",
   "sent": "Sent",
   "received": "Received",
@@ -311,6 +255,5 @@
   "unknownBook": "Unknown book",
   "ordersLoadFailed": "Could not load borrow requests. Please try again.",
   "orderUpdateFailed": "Could not update this request. Please try again.",
-  "dismiss": "Dismiss",
-  "unexpectedError": "Something went wrong. Please try again."
+  "dismiss": "Dismiss"
 }

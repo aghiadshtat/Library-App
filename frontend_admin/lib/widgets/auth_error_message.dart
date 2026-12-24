@@ -11,6 +11,8 @@ String authErrorMessage(S localizations, AppException error) {
     AppExceptionType.network => localizations.networkError,
     AppExceptionType.timeout => localizations.timeoutError,
     AppExceptionType.server => localizations.serverError,
-    AppExceptionType.unknown => localizations.loginFailed,
+    // AppExceptionType.unknown => localizations.loginFailed,
+    AppExceptionType.unknown => error.message ,
+
   };
 }

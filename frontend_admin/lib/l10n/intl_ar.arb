@@ -1,15 +1,12 @@
 {
   "@@locale": "ar",
-  "appTitle": "مكتبة الكتب",
   "adminAppTitle": "إدارة المكتبة",
   "adminLoginTitle": "تسجيل دخول المسؤول",
   "adminLoginSubtitle": "سجّل الدخول لإدارة لوحة المكتبة.",
   "adminAccessDenied": "هذا الحساب لا يملك صلاحية الوصول إلى لوحة الإدارة.",
   "sessionExpired": "انتهت صلاحية جلستك. سجّل الدخول مجدداً للمتابعة.",
-  "adminDashboardComingSoon": "سيتم بناء لوحة الإدارة في الخطوة التالية.",
   "booksTitle": "فهرس الكتب",
   "catalogManagement": "إدارة الفهرس",
-  "booksSubtitle": "استعرض الكتب الموجودة في المكتبة.",
   "totalBooks": "إجمالي الكتب: {count}",
   "@totalBooks": {
     "placeholders": {
@@ -57,30 +54,50 @@
   "editBook": "تعديل الكتاب",
   "bookTitleEn": "عنوان الكتاب بالإنجليزية",
   "bookTitleAr": "عنوان الكتاب بالعربية",
-  "bookAuthorName": "اسم المؤلف",
   "bookAuthorNameEnglish": "اسم المؤلف (بالإنجليزية)",
   "bookDescriptionEn": "وصف الكتاب بالإنجليزية",
   "bookDescriptionAr": "وصف الكتاب بالعربية",
   "totalCopiesLabel": "عدد النسخ",
   "copiesChangeLabel": "تغيير عدد النسخ (+/-)",
   "rentPriceLabel": "رسوم الاستعارة",
-  "rentPricePerDayLabel": "رسوم الاستعارة (لكل يوم)",
+  "rentPricePerDayLabel": "رسوم الاستعارة",
   "bookCategoryLabel": "تصنيف الكتاب",
-  "categoryEnglish": "التصنيف (بالإنجليزية)",
-  "categoryArabic": "التصنيف (بالعربية)",
-  "selectCategory": "اختر تصنيفاً",
-  "bookCategoriesHint": "اختر تصنيفاً واحداً، وسيُستخدم للتسميتين العربية والإنجليزية.",
+  "bookCategoriesHint": "اختر حتى 3 تصنيفات. ستظهر التصنيفات المختارة أدناه.",
   "noCategoriesAvailable": "لا توجد تصنيفات متاحة.",
   "searchCategories": "ابحث عن تصنيف",
   "noMatchingCategories": "لا توجد تصنيفات مطابقة.",
+  "addCategory": "إضافة",
+  "categoryDialogSelectedCount": "المحدد: {count} / 3",
+  "@categoryDialogSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categoryFieldSelectedCount": "تم اختيار {count}/3",
+  "@categoryFieldSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "doneSelectingCategories": "تم ({count})",
+  "@doneSelectingCategories": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "categoriesLoadFailed": "تعذّر تحميل التصنيفات.",
-  "selectBookCategory": "اختر تصنيفاً واحداً.",
+  "selectBookCategory": "اختر تصنيفاً واحداً على الأقل.",
   "invalidCopies": "أدخل عدداً صحيحاً أكبر من صفر.",
   "invalidCopiesChange": "أدخل عدداً صحيحاً.",
   "copyReductionFailed": "لا يمكن تقليل النسخ إلى أقل من عدد النسخ المستعارة حالياً.",
   "bookDetailsLoadFailed": "تعذّر تحميل بيانات الكتاب. حاول مرة أخرى.",
   "invalidRentPrice": "أدخل رسوماً صحيحة غير سالبة.",
-  "coverImageOptional": "صورة الغلاف (اختيارية)",
   "coverImageTitle": "صورة غلاف الكتاب",
   "coverImageUploadHint": "اختر صورة للغلاف من جهازك",
   "chooseCoverImage": "اختيار صورة الغلاف",
@@ -124,12 +141,6 @@
     }
   },
   "logoutButton": "تسجيل الخروج",
-  "welcomeAdmin": "مرحباً، {name}",
-  "@welcomeAdmin": {
-    "placeholders": {
-      "name": {}
-    }
-  },
   "switchToArabic": "العربية",
   "switchToEnglish": "English",
   "searchBooks": "ابحث عن الكتب",
@@ -137,48 +148,13 @@
   "notifications": "الإشعارات",
   "all": "الكل",
   "walletBalance": "رصيد المحفظة",
-  "viewAll": "عرض الكل",
   "noBooksMatchSearch": "لا توجد كتب تطابق بحثك.",
-  "bookUnavailable": "غير متوفر",
-  "addToFavorites": "أضف إلى المفضلة",
-  "removeFromFavorites": "إزالة من المفضلة",
-  "addToCart": "أضف إلى السلة",
-  "openCart": "فتح السلة",
-  "home": "الرئيسية",
-  "orders": "الطلبات",
-  "favorites": "المفضلة",
-  "profile": "الملف الشخصي",
   "pageAddedLater": "ستتم إضافة هذه الصفحة في خطوة لاحقة.",
   "notificationsAddedLater": "ستتم إضافة الإشعارات لاحقاً.",
-  "categoryBooksAddedLater": "ستظهر جميع كتب {category} لاحقاً.",
-  "@categoryBooksAddedLater": {
-    "placeholders": {
-      "category": {}
-    }
-  },
-  "noMoreCopiesAvailable": "لا توجد نسخ إضافية متاحة من هذا الكتاب.",
-  "bookAddedToCart": "تمت إضافة \"{bookTitle}\" إلى سلتك.",
-  "@bookAddedToCart": {
-    "placeholders": {
-      "bookTitle": {}
-    }
-  },
   "bookAuthor": "المؤلف: {author}",
   "@bookAuthor": {
     "placeholders": {
       "author": {}
-    }
-  },
-  "bookCategory": "التصنيف: {category}",
-  "@bookCategory": {
-    "placeholders": {
-      "category": {}
-    }
-  },
-  "bookRentalFee": "أجرة الاستعارة: {fee}",
-  "@bookRentalFee": {
-    "placeholders": {
-      "fee": {}
     }
   },
   "availableCopies": "النسخ المتوفرة: {count}",
@@ -187,50 +163,19 @@
       "count": {}
     }
   },
-  "cart": "السلة",
-  "cartEmpty": "سلتك فارغة.",
-  "removeFromCart": "إزالة من السلة",
-  "estimatedTotal": "الإجمالي التقديري: {total}",
-  "@estimatedTotal": {
-    "placeholders": {
-      "total": {}
-    }
-  },
-  "categoryFiction": "روايات",
-  "categoryScience": "علوم",
-  "categoryHistory": "تاريخ",
-  "categoryLiterature": "أدب",
   "retry": "إعادة المحاولة",
-  "loginTitle": "مرحباً بعودتك",
-  "loginSubtitle": "سجّل الدخول للمتابعة إلى المكتبة.",
   "loginIdentifier": "رقم الهاتف أو اسم المستخدم",
   "password": "كلمة المرور",
   "showPassword": "إظهار كلمة المرور",
   "hidePassword": "إخفاء كلمة المرور",
   "loginButton": "تسجيل الدخول",
-  "noAccount": "ليس لديك حساب؟",
-  "createAccount": "إنشاء حساب",
-  "registerTitle": "أنشئ حسابك",
-  "registerSubtitle": "أدخل بياناتك للانضمام إلى المكتبة.",
-  "fullName": "الاسم الكامل",
-  "username": "اسم المستخدم",
-  "usernameHelp": "اسم فريد لتسجيل الدخول: من 3 إلى 30 حرفاً إنجليزياً صغيراً أو رقماً أو شرطة سفلية.",
   "phoneNumber": "رقم الهاتف",
-  "confirmPassword": "تأكيد كلمة المرور",
-  "alreadyHaveAccount": "لديك حساب بالفعل؟",
-  "registerButton": "إنشاء حساب",
   "requiredField": "هذا الحقل مطلوب.",
-  "usernameInvalid": "استخدم من 3 إلى 30 حرفاً إنجليزياً صغيراً أو رقماً أو شرطة سفلية.",
-  "phoneInvalid": "أدخل 10 أرقام بالضبط.",
-  "passwordTooShort": "يجب ألا تقل كلمة المرور عن 8 أحرف.",
-  "passwordsDoNotMatch": "كلمتا المرور غير متطابقتين.",
   "invalidCredentials": "رقم الهاتف أو اسم المستخدم أو كلمة المرور غير صحيحة.",
   "loginFailed": "تعذّر تسجيل الدخول. حاول مرة أخرى.",
-  "registrationFailed": "تعذّر إنشاء الحساب. تحقق من بياناتك وحاول مرة أخرى.",
   "networkError": "تعذّر الاتصال. تحقق من الاتصال وعنوان الخادم.",
   "timeoutError": "انتهت مهلة الطلب. حاول مرة أخرى.",
   "serverError": "الخادم غير متاح مؤقتاً. حاول مرة أخرى.",
-  "borrowRequestsSubtitle": "راجع طلبات استعارة الكتب وأدرها.",
   "currentlyBorrowedBooks": "الكتب المستعارة حالياً",
   "borrowedBooksThisMonth": "إجمالي كتب هذا الشهر",
   "topBorrowedBooksThisMonth": "الكتب الأكثر استعارة هذا الشهر",
@@ -243,7 +188,6 @@
       "count": {}
     }
   },
-  "loadedRequests": "الطلبات المحمّلة",
   "preparing": "قيد التحضير",
   "sent": "مرسل",
   "received": "مستلم",
@@ -311,6 +255,5 @@
   "unknownBook": "كتاب غير معروف",
   "ordersLoadFailed": "تعذّر تحميل طلبات الاستعارة. حاول مرة أخرى.",
   "orderUpdateFailed": "تعذّر تحديث هذا الطلب. حاول مرة أخرى.",
-  "dismiss": "إخفاء",
-  "unexpectedError": "حدث خطأ. حاول مرة أخرى."
+  "dismiss": "إخفاء"
 }

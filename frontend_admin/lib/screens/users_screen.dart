@@ -33,7 +33,7 @@ class UsersScreen extends StatelessWidget {
                       onRetry: provider.retry,
                     ),
                   if (provider.isLoading && provider.users.isNotEmpty)
-                    const LinearProgressIndicator(),
+                    const LinearProgressIndicator(color: AppColors.primary, backgroundColor: AppColors.background),
                   if (provider.isLoading && provider.users.isEmpty)
                     Expanded(
                       child: _UsersLoading(message: localizations.loadingUsers),

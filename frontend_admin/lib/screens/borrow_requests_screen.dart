@@ -77,7 +77,7 @@ class _BorrowRequestsScreenState extends State<BorrowRequestsScreen> {
                       },
                     ),
                   if (provider.isLoading && provider.orders.isNotEmpty)
-                    const LinearProgressIndicator(),
+                    const LinearProgressIndicator(color: AppColors.primary, backgroundColor: AppColors.background),
                   if (provider.isLoading && provider.orders.isEmpty)
                     SizedBox(
                       height: 240,
@@ -400,17 +400,14 @@ class _BorrowedBooksCountCard extends StatelessWidget {
 }
 
 class _BorrowCountLine extends StatelessWidget {
-  const _BorrowCountLine({
-    required this.label,
-    required this.count,
-  });
+  const _BorrowCountLine({required this.label, required this.count});
 
   final String label;
   final int count;
 
   @override
   Widget build(BuildContext context) {
-      return Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
@@ -510,6 +507,7 @@ class _OrderFilters extends StatelessWidget {
   Widget build(BuildContext context) {
     final localizations = S.of(context);
     return Card(
+      color: AppColors.cardBackground,
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -551,6 +549,16 @@ class _OrderFilters extends StatelessWidget {
                   FilterChip(
                     label: Text(_filterLabel(localizations, filter)),
                     selected: provider.statusFilter == filter,
+                    selectedColor:
+                        AppColors.primary, // لون الخلفية عند الاختيار
+                    checkmarkColor: AppColors.surface, // لون علامة الصح
+                    backgroundColor:
+                        AppColors.surface, // لون الخلفية قبل الاختيار
+                    labelStyle: TextStyle(
+                      color: provider.statusFilter == filter
+                          ? AppColors.surface
+                          : AppColors.textPrimary,
+                    ),
                     onSelected: (_) => provider.setStatusFilter(filter),
                   ),
               ],
@@ -604,7 +612,6 @@ class _OrderFilters extends StatelessWidget {
       OrderStatusFilter.canceled => localizations.canceled,
     };
   }
-
 }
 
 class _DateFilterButton extends StatelessWidget {
@@ -662,6 +669,7 @@ class _OrderCard extends StatelessWidget {
     final moneyFormat = NumberFormat('#,##0.##', locale);
 
     return Card(
+      color: AppColors.orderCardBackground,
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
         padding: const EdgeInsets.all(16),

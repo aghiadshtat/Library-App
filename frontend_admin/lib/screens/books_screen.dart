@@ -77,8 +77,7 @@ class _BooksCatalogScreenState extends State<BooksCatalogScreen> {
                     ),
                   //pagination عرض شريط التقدم أثناء تحميل الكتب عند الانتقال عبر
                   if (provider.isLoading && provider.books.isNotEmpty)
-                    const LinearProgressIndicator(),
-
+                    const LinearProgressIndicator(color: AppColors.primary, backgroundColor: AppColors.background),
                   // loading حالة تحميل الكتب أو حالة عدم وجود كتب محملة مسبقاً
                   if ((provider.isLoading ||
                           provider.status == BooksStatus.idle) &&

@@ -67,6 +67,11 @@ class NotificationService
                 'body' => 'Your books have been successfully returned.',
             ],
 
+            'canceled' => [
+                'title' => 'Order Canceled',
+                'body' => 'Your borrowing order has been canceled.',
+            ],
+
             default => null,
         };
 
@@ -84,7 +89,7 @@ class NotificationService
             ]
         );
     }
-    
+
 
     public function sendToAllAdmins(
         string $title,
@@ -108,7 +113,7 @@ class NotificationService
     {
         return $user->notifications()
             ->latest()
-            ->paginate(20);
+            ->paginate(10);
     }
 
     public function getUnreadCount(User $user): int

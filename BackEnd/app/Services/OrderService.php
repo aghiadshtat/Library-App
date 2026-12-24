@@ -257,7 +257,7 @@ public function createOrder(User $user, array $data): Order
     }
     public function cancelOrder(Order $order): Order
     {
-        return DB::transaction(function () use ($order) {
+        $order = DB::transaction(function () use ($order) {
 
             $order = Order::whereKey($order->id)
                 ->lockForUpdate()
@@ -275,6 +275,9 @@ public function createOrder(User $user, array $data): Order
 
             return $order->refresh()->load('orderItems.book');
         });
+
+        $this->notifyOrderStatusChangedSafely($order);
+        return $order;
     }
 
     public function getUserOrders(User $user, array $filters)
@@ -302,7 +305,7 @@ public function createOrder(User $user, array $data): Order
                 fn ($query, $status) => $query->where('status', $status)
             )
             ->latest()
-            ->paginate(30);
+            ->paginate(10);
     }
     public function getAllOrders(array $filters)
     {
@@ -332,7 +335,7 @@ public function createOrder(User $user, array $data): Order
                 $filters['status'] ?? null,
                 fn ($query, $status) => $query->where('status', $status)
             )
-            ->paginate(30);
+            ->paginate(10);
     }
 
     private function notifyOrderStatusChangedSafely(Order $order): void

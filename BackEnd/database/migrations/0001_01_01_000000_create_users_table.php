@@ -17,7 +17,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('username')->unique();
-            $table->string('phone',10)->unique();
+            $table->string('phone', 13)->unique();
             $table->enum('role',[UserRole::Admin,UserRole::User])->default(UserRole::User);
             $table->string('address')->nullable();
             $table->enum('language', ['ar', 'en'])->default('en');

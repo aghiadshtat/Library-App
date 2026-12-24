@@ -18,6 +18,9 @@ Route::post('/register', [AuthController::class, 'register'])->middleware('throt
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login');
 Route::post('/admin', [AuthController::class, 'loginAdmin'])->middleware('throttle:5,1')->name('admin');
 
+Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:5,1')->name('password.forgot');
+Route::post('/forgot-password/resend-otp', [AuthController::class, 'resendPasswordResetOtp'])->middleware('throttle:5,1')->name('password.resend-otp');
+Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:5,1')->name('password.reset');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::middleware(EnsureUserIsBorrower::class)->group(function () {
@@ -72,10 +75,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::middleware(EnsureUserIsBorrower::class)->group(function () {
             Route::get('/my-orders', [OrderController::class,'getMyOrders']);
             Route::post('/orders', [OrderController::class, 'store']);
-        // Favorites
-        Route::get('/favorites', [FavoriteController::class, 'index']);
-        Route::post('/books/{book}/favorite', [FavoriteController::class, 'store']);
-        Route::delete('/books/{book}/favorite', [FavoriteController::class, 'destroy']);
+            Route::patch('/change-password', [AuthController::class, 'changePassword']);
+            // Favorites
+            Route::get('/favorites', [FavoriteController::class, 'index']);
+            Route::post('/books/{book}/favorite', [FavoriteController::class, 'store']);
+            Route::delete('/books/{book}/favorite', [FavoriteController::class, 'destroy']);
         });
     });
 

@@ -13,7 +13,6 @@ return new class extends Migration
             $table->id();
 
             $table->foreignId('user_id')
-                ->nullable()
                 ->constrained()
                 ->cascadeOnDelete();
 
@@ -26,9 +25,6 @@ return new class extends Migration
             $table->timestamp('expires_at');
 
             $table->unsignedTinyInteger('attempts')->default(0);
-
-            $table->timestamp('verified_at')->nullable();
-
             $table->timestamps();
 
             $table->index(['user_id', 'purpose']);

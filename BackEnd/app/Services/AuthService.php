@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Http\JsonResponse;
 
 class AuthService
 {
@@ -117,4 +118,69 @@ class AuthService
     {
         return $user->load('wallet');
     }
+
+    public function requestPasswordReset(string $phone): void
+    {
+        $user = User::where('phone', $phone)->first();
+
+        if (!$user || $user->role === UserRole::Admin) {
+            return;
+        }
+
+        try {
+            $this->otpService->sendInitial($user, 'password_reset');
+        } catch (ValidationException $e) {
+            // OTP sending is rate-limited.
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
+    public function resendPasswordResetOtp(string $phone): void
+    {
+        $user = User::where('phone', $phone)->first();
+
+        if (!$user || $user->role === UserRole::Admin) {
+            return;
+        }
+
+        try {
+            $this->otpService->resend($user, 'password_reset');
+        } catch (ValidationException $e) {
+            // Rate limit reached. Keep the response generic.
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+    
+    public function resetPassword(array $data): void
+    {
+        $user = User::where('phone', $data['phone'])->first();
+
+        if (!$user || $user->role === UserRole::Admin) {
+            throw ValidationException::withMessages([
+                'otp' => ['Invalid or expired OTP.'],
+            ]);
+        }
+
+        $this->otpService->verify(
+            $user,
+            'password_reset',
+            $data['otp']
+        );
+
+        $user->update(['password' => $data['password']]);
+    }
+
+    public function changePassword(User $user, array $data): void
+    {
+        if (!Hash::check($data['current_password'], $user->password)) {
+            throw ValidationException::withMessages([
+                'current_password' => ['The current password is incorrect.'],
+            ]);
+        }
+
+        $user->update(['password' => $data['new_password']]);
+    }
+
 }

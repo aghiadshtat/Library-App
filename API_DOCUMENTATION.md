@@ -1887,7 +1887,7 @@ The controller's `"message": "Book deleted successfully."` is not returned as a 
 
 - **Method:** `GET`
 - **Full path:** `/api/categories`
-- **Purpose:** Return category names, optionally searching by English or Arabic name.
+- **Purpose:** Return categories, optionally filtering by category name and assigned book title.
 - **Success status:** `200 OK`
 
 ### Access Permissions
@@ -1908,12 +1908,23 @@ None.
 
 ### Query Parameters
 
-**`search`**
+**`category`**
 
 - Type: `string`
 - Required: No
-- Purpose: Filter by a case-insensitive English name or Arabic name substring.
-- When non-empty, matching categories include their assigned books.
+- Purpose: Filter categories by an English or Arabic category-name substring.
+- English names are matched case-insensitively.
+- Arabic names are matched using the submitted substring.
+- Leading and trailing whitespace is trimmed.
+
+**`bookname`**
+
+- Type: `string`
+- Required: No
+- Purpose: Filter the books returned inside matching categories by an English or Arabic book-title substring.
+- English titles are matched case-insensitively.
+- Arabic titles are matched using the submitted substring.
+- `bookname` is applied only when `category` is also provided.
 
 ### Request Body
 
@@ -1940,7 +1951,7 @@ Each category field:
 - `id`: `integer`
 - `name_ar`: `string`
 - `name_en`: `string`
-- `books`: array of collection-book resources when `search` is non-empty
+- `books`: array of collection-book resources when `category` is non-empty
 
 ### Error Responses
 
@@ -1950,8 +1961,10 @@ Each category field:
 ### Business Logic / Notes
 
 - Categories are ordered by ascending `id`.
-- An empty or omitted `search` returns category resources without books.
-- A non-empty `search` returns matching categories with all their books.
+- An empty or omitted `category` and `bookname` returns category resources without books.
+- A non-empty `category` returns matching categories with their assigned books.
+- When both `category` and `bookname` are provided, only matching book titles are included in the matching categories.
+- If `category` matches but no book title matches, the category is returned with an empty `books` array.
 - Books included with search results are ordered by ascending book `id`.
 
 ## Search Categories
@@ -1960,7 +1973,7 @@ Each category field:
 
 - **Method:** `GET`
 - **Full path:** `/api/categories`
-- **Purpose:** Search categories by English or Arabic name and return matching categories with their books.
+- **Purpose:** Search categories by English or Arabic category name and optionally filter their books by title.
 - **Success status:** `200 OK`
 
 ### Access Permissions
@@ -1981,7 +1994,7 @@ None.
 
 ### Query Parameters
 
-The optional `search` query parameter is described above.
+The optional `category` and `bookname` query parameters are described above.
 
 ### Request Body
 
@@ -2015,11 +2028,12 @@ An empty match set returns `{"data":[]}`.
 
 ### Business Logic / Notes
 
-- Leading and trailing whitespace is trimmed from `search`.
-- English matching is case-insensitive.
-- Arabic matching uses the submitted text as a substring.
+- Leading and trailing whitespace is trimmed from both parameters.
+- English category names and English book titles are matched case-insensitively.
+- Arabic category names and Arabic book titles use the submitted text as a substring.
 - Matching categories are ordered by ascending `id`.
-- All books assigned to matching categories are included, ordered by ascending book `id`.
+- Without `bookname`, all books assigned to matching categories are included.
+- With `bookname`, only matching book titles are included, ordered by ascending book `id`.
 
 ## List Categories with Books
 

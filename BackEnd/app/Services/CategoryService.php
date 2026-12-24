@@ -8,34 +8,40 @@ use App\Models\Category;
 
 class CategoryService
 {
-public function getCategories(?string $search = null)
-{
-    $query = Category::query();
+    public function getCategories(?string $category = null,?string $bookname = null) {
+        $category = trim($category ?? '');
+        $bookname = trim($bookname ?? '');
 
-    if ($search !== null && trim($search) !== '') {
-        $search = trim($search);
+        $query = Category::query();
 
-        $query->where(function ($query) use ($search) {
-            $query->whereRaw(
-                'LOWER(name_en) LIKE ?',
-                ['%' . mb_strtolower($search) . '%']
-            )->orWhere('name_ar', 'LIKE', "%{$search}%");
-        });
-    }
-
-    $categories = $query->orderBy('id')->get();
-
-    if ($search !== null && trim($search) !== '') {
-        foreach ($categories as $category) {
-            $category->setRelation(
-                'books',
-                $category->books()->orderBy('books.id')->get()
-            );
+        // Search categories only if category is provided.
+        if ($category !== '') {
+            $query->where(function ($query) use ($category) {
+                $query->whereRaw(
+                    'LOWER(name_en) LIKE ?',
+                    ['%' . mb_strtolower($category) . '%']
+                )->orWhere('name_ar', 'LIKE', "%{$category}%");
+            });
         }
-    }
 
-    return $categories;
-}
+        // Search books only if both category and bookname are provided.
+        if ($category !== '' && $bookname !== '') {
+            $query->with(['books' => function ($bookQuery) use ($bookname) {
+                $bookQuery->where(function ($query) use ($bookname) {
+                    $query->whereRaw(
+                        'LOWER(title_en) LIKE ?',
+                        ['%' . mb_strtolower($bookname) . '%']
+                    )->orWhere('title_ar', 'LIKE', "%{$bookname}%");
+                })->orderBy('books.id');
+            }]);
+        } else {
+            $query->with(['books' => function ($bookQuery) {
+                $bookQuery->orderBy('books.id');
+            }]);
+        }
+
+        return $query->orderBy('id')->get();
+    }
 
     public function getCategoriesWithBooks()
     {

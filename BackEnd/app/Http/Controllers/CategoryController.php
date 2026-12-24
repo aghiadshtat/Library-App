@@ -17,9 +17,12 @@ class CategoryController extends Controller
 
     public function index(Request $request)
     {
-        $search = $request->query('search');
+        $search = $request->query('category');
 
-        $categories = $this->categoryService->getCategories($search);
+        $categories = $this->categoryService->getCategories(
+            $request->query('category'),
+            $request->query('bookname')
+        );
 
         if ($search !== null && trim($search) !== '') {
             return CategoryWithBooksResource::collection($categories);

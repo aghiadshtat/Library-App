@@ -6,8 +6,8 @@ use App\Enums\OrderStatus;
 use App\Models\Book;
 use App\Models\Order;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -91,19 +91,20 @@ class OrderSeeder extends Seeder
                 $secondBook = $books[($index + 1) % $books->count()];
                 $firstPrice = (float) $firstBook->rent_price;
                 $secondPrice = (float) $secondBook->rent_price;
+                $totalPrice = $firstPrice + $secondPrice;
 
                 $order = Order::create([
                     'user_id' => $user->id,
                     'status' => $status,
-                    'total_price' => $firstPrice + $secondPrice,
-                    'due_date' => $status === OrderStatus::Canceled
+                    'total_price' => $totalPrice,
+                    'paid_amount' => $totalPrice,
+                    'due_date' => $status === OrderStatus::Canceled || $status === OrderStatus::Preparing
                         ? null
                         : $dueDate->toDateString(),
                     'borrow_days' => $borrowDays,
                     'approved_at' => $approvedAt,
                     'returned_at' => $returnedAt,
-                    'delivery_address' => '[SEED] Damascus - University Street, Building '
-                        . ($index + 1),
+                    'delivery_address' => '[SEED] Damascus - University Street, Building ' . ($index + 1),
                     'created_at' => $createdAt,
                     'updated_at' => $createdAt,
                 ]);

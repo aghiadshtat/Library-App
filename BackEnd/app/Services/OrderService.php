@@ -157,11 +157,12 @@ public function createOrder(User $user, array $data): Order
                 ];
             }
 
-            if ($wallet->balance < $order->total_price) {
-                throw ValidationException::withMessages([
-                    'wallet' => 'Insufficient wallet balance.',
-                ]);
-            }
+            $availableBalance = max((float) $wallet->balance, 0);
+
+            $paidAmount = min(
+                $availableBalance,
+                (float) $order->total_price
+            );
 
             $wallet->decrement('balance', $order->total_price);
 
@@ -176,6 +177,7 @@ public function createOrder(User $user, array $data): Order
                 'status' => OrderStatus::Sent,
                 'approved_at' => now(),
                 'due_date' => now()->addDays($order->borrow_days),
+                'paid_amount' => $paidAmount,
             ]);
 
             return $order->refresh()->load('orderItems.book');

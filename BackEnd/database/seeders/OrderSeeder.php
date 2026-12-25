@@ -92,12 +92,19 @@ class OrderSeeder extends Seeder
                 $firstPrice = (float) $firstBook->rent_price;
                 $secondPrice = (float) $secondBook->rent_price;
                 $totalPrice = $firstPrice + $secondPrice;
+                $paidAmount = match ($status) {
+                    OrderStatus::Preparing,
+                    OrderStatus::Canceled => 0,
 
+                    OrderStatus::Sent,
+                    OrderStatus::Received,
+                    OrderStatus::Returned => $totalPrice,
+                };
                 $order = Order::create([
                     'user_id' => $user->id,
                     'status' => $status,
                     'total_price' => $totalPrice,
-                    'paid_amount' => $totalPrice,
+                    'paid_amount' => $paidAmount,
                     'due_date' => $status === OrderStatus::Canceled || $status === OrderStatus::Preparing
                         ? null
                         : $dueDate->toDateString(),

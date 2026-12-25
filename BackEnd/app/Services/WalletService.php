@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\OrderStatus;
 use App\Models\User;
 use App\Models\Wallet;
 use Illuminate\Support\Facades\DB;
@@ -30,6 +31,11 @@ class WalletService
             $remainingAmount = $amount;
 
             $orders = $user->orders()
+                ->whereIn('status', [
+                    OrderStatus::Sent,
+                    OrderStatus::Received,
+                    OrderStatus::Returned,
+                ])
                 ->whereColumn('paid_amount', '<', 'total_price')
                 ->orderBy('approved_at')
                 ->orderBy('id')

@@ -128,7 +128,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Could not load books. Please try again.",
     ),
     "booksTitle": MessageLookupByLibrary.simpleMessage("Books Catalog"),
-    "borrowDuration": MessageLookupByLibrary.simpleMessage("Borrow duration"),
+    "borrowDuration": MessageLookupByLibrary.simpleMessage("duration"),
     "borrowRequests": MessageLookupByLibrary.simpleMessage("Borrow Requests"),
     "borrowStatisticsLoadFailed": MessageLookupByLibrary.simpleMessage(
       "Could not load borrowing statistics.",
@@ -138,6 +138,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "borrowedCount": m2,
     "borrower": MessageLookupByLibrary.simpleMessage("Borrower"),
+    "borrowingDate": MessageLookupByLibrary.simpleMessage("Borrow date"),
     "cancel": MessageLookupByLibrary.simpleMessage("Cancel"),
     "cancelOrderAction": MessageLookupByLibrary.simpleMessage("Cancel order"),
     "cancelOrderConfirmation": m3,
@@ -155,6 +156,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "categoryFieldSelectedCount": m5,
     "chooseCoverImage": MessageLookupByLibrary.simpleMessage(
       "Choose cover image",
+    ),
+    "chooseUserPrompt": MessageLookupByLibrary.simpleMessage(
+      "Select a user to view their borrowing history.",
     ),
     "clear": MessageLookupByLibrary.simpleMessage("Clear"),
     "clearSearch": MessageLookupByLibrary.simpleMessage("Clear search"),
@@ -187,6 +191,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "emptyBooks": MessageLookupByLibrary.simpleMessage(
       "There are no books to show.",
     ),
+    "fees": MessageLookupByLibrary.simpleMessage("Fees"),
     "formattedBalance": m9,
     "fromDate": MessageLookupByLibrary.simpleMessage("From"),
     "hidePassword": MessageLookupByLibrary.simpleMessage("Hide password"),
@@ -256,6 +261,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "noOrdersToShow": MessageLookupByLibrary.simpleMessage(
       "There are no requests to show.",
     ),
+    "noUserOrders": MessageLookupByLibrary.simpleMessage(
+      "This user has no borrow requests.",
+    ),
     "noUsers": MessageLookupByLibrary.simpleMessage(
       "There are no users to show.",
     ),
@@ -295,6 +303,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "paid": MessageLookupByLibrary.simpleMessage("Paid"),
     "partially_paid": MessageLookupByLibrary.simpleMessage("Partially paid"),
     "password": MessageLookupByLibrary.simpleMessage("Password"),
+    "paymentStatus": MessageLookupByLibrary.simpleMessage("Payment status"),
     "phoneNumber": MessageLookupByLibrary.simpleMessage("Phone number"),
     "preparing": MessageLookupByLibrary.simpleMessage("Preparing"),
     "previousPage": MessageLookupByLibrary.simpleMessage("Previous page"),
@@ -305,10 +314,13 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "rentPriceLabel": MessageLookupByLibrary.simpleMessage("Rental fee"),
     "rentPricePerDayLabel": MessageLookupByLibrary.simpleMessage("Rental fee "),
+    "requestColumn": MessageLookupByLibrary.simpleMessage("Request"),
+    "requestStatus": MessageLookupByLibrary.simpleMessage("Request status"),
     "requiredField": MessageLookupByLibrary.simpleMessage(
       "This field is required.",
     ),
     "retry": MessageLookupByLibrary.simpleMessage("Retry"),
+    "returnDate": MessageLookupByLibrary.simpleMessage("Return date"),
     "returned": MessageLookupByLibrary.simpleMessage("Returned"),
     "searchBooks": MessageLookupByLibrary.simpleMessage("Search books"),
     "searchCategories": MessageLookupByLibrary.simpleMessage(
@@ -320,6 +332,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "selectBookCategory": MessageLookupByLibrary.simpleMessage(
       "Choose at least one category.",
     ),
+    "selectUser": MessageLookupByLibrary.simpleMessage("Select user"),
     "send": MessageLookupByLibrary.simpleMessage("Send"),
     "sendOrderConfirmation": m14,
     "sendOrderTitle": MessageLookupByLibrary.simpleMessage(
@@ -355,6 +368,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "updatingBook": MessageLookupByLibrary.simpleMessage("Updating book..."),
     "userActivityReport": MessageLookupByLibrary.simpleMessage(
       "User Activity Report",
+    ),
+    "userBorrowHistory": MessageLookupByLibrary.simpleMessage(
+      "Borrowing history",
     ),
     "userName": MessageLookupByLibrary.simpleMessage("User name"),
     "usersAndWallets": MessageLookupByLibrary.simpleMessage("Users & Wallets"),

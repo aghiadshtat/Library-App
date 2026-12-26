@@ -6,10 +6,12 @@ import 'package:provider/provider.dart';
 import '../generated/l10n.dart';
 import '../models/app_exception.dart';
 import '../models/Book.dart';
+import '../models/auth_user.dart';
 import '../providers/auth_provider.dart';
 import '../providers/books_provider.dart';
 import '../providers/locale_provider.dart';
 import '../providers/users_provider.dart';
+import '../theme/app_colors.dart';
 import '../widgets/auth_error_message.dart';
 import '../widgets/dashboard_sidebar.dart';
 import '../widgets/dashboard_top_bar.dart';
@@ -17,6 +19,7 @@ import 'book_form_screen.dart';
 import 'borrow_requests_screen.dart';
 import 'books_screen.dart';
 import 'users_screen.dart';
+import 'user_activity_report_screen.dart';
 
 class DashboardShell extends StatefulWidget {
   const DashboardShell({super.key});
@@ -30,6 +33,7 @@ class _DashboardShellState extends State<DashboardShell> {
   Timer? _searchDebounce;
   DashboardPage _selectedPage = DashboardPage.booksCatalog;
   Book? _selectedBook;
+  AuthUser? _selectedReportUser;
 
   @override
   void dispose() {
@@ -42,6 +46,9 @@ class _DashboardShellState extends State<DashboardShell> {
     _searchDebounce?.cancel();
     setState(() {
       _selectedPage = page;
+      if (page == DashboardPage.activityReport) {
+        _searchController.clear();
+      }
       if (page != DashboardPage.bookForm) {
         _selectedBook = null;
       }
@@ -64,6 +71,17 @@ class _DashboardShellState extends State<DashboardShell> {
         }
       }
     });
+  }
+
+  Future<void> _openReportUserSearch() async {
+    final user = await showDialog<AuthUser>(
+      context: context,
+      builder: (_) => const _ReportUserSearchDialog(),
+    );
+    if (user == null || !mounted) {
+      return;
+    }
+    setState(() => _selectedReportUser = user);
   }
 
   void _openBookForm(Book? book) {
@@ -169,10 +187,8 @@ class _DashboardShellState extends State<DashboardShell> {
         onCancel: () => _selectPage(DashboardPage.booksCatalog),
       ),
       DashboardPage.borrowRequests => const BorrowRequestsScreen(),
-      DashboardPage.activityReport => DashboardPlaceholderScreen(
-        title: localizations.userActivityReport,
-        message: localizations.pageAddedLater,
-        icon: Icons.insights_outlined,
+      DashboardPage.activityReport => UserActivityReportScreen(
+        selectedUser: _selectedReportUser,
       ),
       DashboardPage.usersAndWallets => const UsersScreen(),
       DashboardPage.notifications => DashboardPlaceholderScreen(
@@ -203,9 +219,15 @@ class _DashboardShellState extends State<DashboardShell> {
                 DashboardTopBar(
                   searchController: _searchController,
                   onSearchChanged: _onSearchChanged,
-                  searchHint: _selectedPage == DashboardPage.usersAndWallets
+                  searchHint:
+                      _selectedPage == DashboardPage.usersAndWallets ||
+                          _selectedPage == DashboardPage.activityReport
                       ? S.of(context).searchUsers
                       : S.of(context).searchBooks,
+                  searchReadOnly: _selectedPage == DashboardPage.activityReport,
+                  onSearchTap: _selectedPage == DashboardPage.activityReport
+                      ? _openReportUserSearch
+                      : null,
                   onNotificationsPressed: () {
                     _selectPage(DashboardPage.notifications);
                   },
@@ -218,4 +240,193 @@ class _DashboardShellState extends State<DashboardShell> {
       ),
     );
   }
+}
+
+class _ReportUserSearchDialog extends StatefulWidget {
+  const _ReportUserSearchDialog();
+
+  @override
+  State<_ReportUserSearchDialog> createState() =>
+      _ReportUserSearchDialogState();
+}
+
+class _ReportUserSearchDialogState extends State<_ReportUserSearchDialog> {
+  final _searchController = TextEditingController();
+  Timer? _searchDebounce;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context.read<UsersProvider>().searchUsers('');
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _onSearchChanged(String value) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 400), () {
+      if (mounted) {
+        context.read<UsersProvider>().searchUsers(value);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final localizations = S.of(context);
+    return AlertDialog(
+      title: Text(localizations.selectUser),
+      content: SizedBox(
+        width: 460,
+        height: 480,
+        child: Consumer<UsersProvider>(
+          builder: (context, provider, _) {
+            return Column(
+              children: [
+                TextField(
+                  controller: _searchController,
+                  autofocus: true,
+                  onChanged: _onSearchChanged,
+                  decoration: InputDecoration(
+                    hintText: localizations.searchUsers,
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: _searchController.text.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: localizations.clearSearch,
+                            onPressed: () {
+                              _searchController.clear();
+                              _onSearchChanged('');
+                              setState(() {});
+                            },
+                            icon: const Icon(Icons.close),
+                          ),
+                  ),
+                ),
+                if (provider.isLoading) ...[
+                  const SizedBox(height: 8),
+                  const LinearProgressIndicator(
+                    color: AppColors.primary,
+                    backgroundColor: AppColors.background,
+                  ),
+                ],
+                if (provider.error != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            _userSearchErrorMessage(
+                              localizations,
+                              provider.error!,
+                            ),
+                            style: const TextStyle(color: AppColors.error),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: provider.retry,
+                          child: Text(localizations.retry),
+                        ),
+                      ],
+                    ),
+                  ),
+                Expanded(
+                  child: provider.isLoading && provider.users.isEmpty
+                      ? const Center(child: CircularProgressIndicator())
+                      : provider.users.isEmpty
+                      ? Center(
+                          child: Text(
+                            _searchController.text.trim().isEmpty
+                                ? localizations.noUsers
+                                : localizations.noUsersMatchSearch,
+                            textAlign: TextAlign.center,
+                          ),
+                        )
+                      : ListView.separated(
+                          itemCount: provider.users.length,
+                          separatorBuilder: (_, _) =>
+                              const Divider(height: 1, color: AppColors.border),
+                          itemBuilder: (context, index) {
+                            final user = provider.users[index];
+                            return ListTile(
+                              leading: const CircleAvatar(
+                                backgroundColor: AppColors.primaryTransparent,
+                                foregroundColor: AppColors.primaryDark,
+                                child: Icon(Icons.person_outline),
+                              ),
+                              title: Text(
+                                user.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              subtitle: Text(
+                                user.phone,
+                                textDirection: TextDirection.ltr,
+                              ),
+                              onTap: () => Navigator.of(context).pop(user),
+                            );
+                          },
+                        ),
+                ),
+                if (provider.lastPage > 1)
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      IconButton(
+                        tooltip: localizations.previousPage,
+                        onPressed:
+                            provider.currentPage > 1 && !provider.isLoading
+                            ? () => provider.loadPage(provider.currentPage - 1)
+                            : null,
+                        icon: const Icon(Icons.chevron_left),
+                      ),
+                      Text('${provider.currentPage} / ${provider.lastPage}'),
+                      IconButton(
+                        tooltip: localizations.nextPage,
+                        onPressed:
+                            provider.currentPage < provider.lastPage &&
+                                !provider.isLoading
+                            ? () => provider.loadPage(provider.currentPage + 1)
+                            : null,
+                        icon: const Icon(Icons.chevron_right),
+                      ),
+                    ],
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(localizations.cancel),
+        ),
+      ],
+    );
+  }
+}
+
+String _userSearchErrorMessage(S localizations, AppException error) {
+  return switch (error.type) {
+    AppExceptionType.unauthorized ||
+    AppExceptionType.sessionExpired => localizations.sessionExpired,
+    AppExceptionType.forbidden => localizations.adminAccessDenied,
+    AppExceptionType.network => localizations.networkError,
+    AppExceptionType.timeout => localizations.timeoutError,
+    AppExceptionType.server => localizations.serverError,
+    AppExceptionType.validation ||
+    AppExceptionType.conflict ||
+    AppExceptionType.unknown => localizations.usersLoadFailed,
+  };
 }

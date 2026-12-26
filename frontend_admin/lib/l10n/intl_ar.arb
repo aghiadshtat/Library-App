@@ -211,6 +211,16 @@
   "partially_paid": "مدفوع جزئياً",
   "remainingAmount": "المبلغ المتبقي",
   "borrowDuration": "مدة الاستعارة",
+  "selectUser": "اختر المستخدم",
+  "chooseUserPrompt": "اختر مستخدماً لعرض سجل استعاراته.",
+  "userBorrowHistory": "سجل الاستعارات",
+  "noUserOrders": "لا توجد طلبات استعارة لهذا المستخدم.",
+  "requestColumn": "الطلب",
+  "borrowingDate": "تاريخ الاستعارة",
+  "returnDate": "تاريخ الإرجاع",
+  "fees": "الرسوم",
+  "paymentStatus": "حالة الدفع",
+  "requestStatus": "حالة الطلب",
   "daysCount": "{count} أيام",
   "@daysCount": {
     "placeholders": {

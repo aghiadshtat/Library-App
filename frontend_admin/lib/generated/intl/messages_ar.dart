@@ -140,6 +140,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "borrowedCount": m2,
     "borrower": MessageLookupByLibrary.simpleMessage("المستعير"),
+    "borrowingDate": MessageLookupByLibrary.simpleMessage("تاريخ الاستعارة"),
     "cancel": MessageLookupByLibrary.simpleMessage("إلغاء"),
     "cancelOrderAction": MessageLookupByLibrary.simpleMessage("إلغاء الطلب"),
     "cancelOrderConfirmation": m3,
@@ -155,6 +156,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "categoryFieldSelectedCount": m5,
     "chooseCoverImage": MessageLookupByLibrary.simpleMessage(
       "اختيار صورة الغلاف",
+    ),
+    "chooseUserPrompt": MessageLookupByLibrary.simpleMessage(
+      "اختر مستخدماً لعرض سجل استعاراته.",
     ),
     "clear": MessageLookupByLibrary.simpleMessage("مسح"),
     "clearSearch": MessageLookupByLibrary.simpleMessage("مسح البحث"),
@@ -183,6 +187,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "dueDate": MessageLookupByLibrary.simpleMessage("تاريخ الاستحقاق"),
     "editBook": MessageLookupByLibrary.simpleMessage("تعديل الكتاب"),
     "emptyBooks": MessageLookupByLibrary.simpleMessage("لا توجد كتب لعرضها."),
+    "fees": MessageLookupByLibrary.simpleMessage("الرسوم"),
     "formattedBalance": m9,
     "fromDate": MessageLookupByLibrary.simpleMessage("من"),
     "hidePassword": MessageLookupByLibrary.simpleMessage("إخفاء كلمة المرور"),
@@ -250,6 +255,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "noOrdersToShow": MessageLookupByLibrary.simpleMessage(
       "لا توجد طلبات لعرضها.",
     ),
+    "noUserOrders": MessageLookupByLibrary.simpleMessage(
+      "لا توجد طلبات استعارة لهذا المستخدم.",
+    ),
     "noUsers": MessageLookupByLibrary.simpleMessage("لا يوجد مستخدمون لعرضهم."),
     "noUsersMatchSearch": MessageLookupByLibrary.simpleMessage(
       "لا يوجد مستخدمون يطابقون بحثك.",
@@ -285,6 +293,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "paid": MessageLookupByLibrary.simpleMessage("مدفوع"),
     "partially_paid": MessageLookupByLibrary.simpleMessage("مدفوع جزئياً"),
     "password": MessageLookupByLibrary.simpleMessage("كلمة المرور"),
+    "paymentStatus": MessageLookupByLibrary.simpleMessage("حالة الدفع"),
     "phoneNumber": MessageLookupByLibrary.simpleMessage("رقم الهاتف"),
     "preparing": MessageLookupByLibrary.simpleMessage("قيد التحضير"),
     "previousPage": MessageLookupByLibrary.simpleMessage("الصفحة السابقة"),
@@ -297,8 +306,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "rentPricePerDayLabel": MessageLookupByLibrary.simpleMessage(
       "رسوم الاستعارة",
     ),
+    "requestColumn": MessageLookupByLibrary.simpleMessage("الطلب"),
+    "requestStatus": MessageLookupByLibrary.simpleMessage("حالة الطلب"),
     "requiredField": MessageLookupByLibrary.simpleMessage("هذا الحقل مطلوب."),
     "retry": MessageLookupByLibrary.simpleMessage("إعادة المحاولة"),
+    "returnDate": MessageLookupByLibrary.simpleMessage("تاريخ الإرجاع"),
     "returned": MessageLookupByLibrary.simpleMessage("مرجع"),
     "searchBooks": MessageLookupByLibrary.simpleMessage("ابحث عن الكتب"),
     "searchCategories": MessageLookupByLibrary.simpleMessage("ابحث عن تصنيف"),
@@ -308,6 +320,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "selectBookCategory": MessageLookupByLibrary.simpleMessage(
       "اختر تصنيفاً واحداً على الأقل.",
     ),
+    "selectUser": MessageLookupByLibrary.simpleMessage("اختر المستخدم"),
     "send": MessageLookupByLibrary.simpleMessage("إرسال"),
     "sendOrderConfirmation": m14,
     "sendOrderTitle": MessageLookupByLibrary.simpleMessage("إرسال هذا الطلب؟"),
@@ -342,6 +355,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "userActivityReport": MessageLookupByLibrary.simpleMessage(
       "تقارير نشاط المستخدمين",
     ),
+    "userBorrowHistory": MessageLookupByLibrary.simpleMessage("سجل الاستعارات"),
     "userName": MessageLookupByLibrary.simpleMessage("اسم المستخدم"),
     "usersAndWallets": MessageLookupByLibrary.simpleMessage(
       "إدارة المستخدمين والمحافظ",

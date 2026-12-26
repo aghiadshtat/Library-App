@@ -299,6 +299,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "preparing": MessageLookupByLibrary.simpleMessage("Preparing"),
     "previousPage": MessageLookupByLibrary.simpleMessage("Previous page"),
     "received": MessageLookupByLibrary.simpleMessage("Received"),
+    "remainingAmount": MessageLookupByLibrary.simpleMessage("Remaining amount"),
     "removeCoverImage": MessageLookupByLibrary.simpleMessage(
       "Remove cover image",
     ),

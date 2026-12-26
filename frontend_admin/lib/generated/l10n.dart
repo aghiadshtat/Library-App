@@ -1269,11 +1269,86 @@ class S {
     );
   }
 
-  /// `Borrow duration`
+  /// `duration`
   String get borrowDuration {
+    return Intl.message('duration', name: 'borrowDuration', desc: '', args: []);
+  }
+
+  /// `Select user`
+  String get selectUser {
+    return Intl.message('Select user', name: 'selectUser', desc: '', args: []);
+  }
+
+  /// `Select a user to view their borrowing history.`
+  String get chooseUserPrompt {
     return Intl.message(
-      'Borrow duration',
-      name: 'borrowDuration',
+      'Select a user to view their borrowing history.',
+      name: 'chooseUserPrompt',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Borrowing history`
+  String get userBorrowHistory {
+    return Intl.message(
+      'Borrowing history',
+      name: 'userBorrowHistory',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This user has no borrow requests.`
+  String get noUserOrders {
+    return Intl.message(
+      'This user has no borrow requests.',
+      name: 'noUserOrders',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Request`
+  String get requestColumn {
+    return Intl.message('Request', name: 'requestColumn', desc: '', args: []);
+  }
+
+  /// `Borrow date`
+  String get borrowingDate {
+    return Intl.message(
+      'Borrow date',
+      name: 'borrowingDate',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Return date`
+  String get returnDate {
+    return Intl.message('Return date', name: 'returnDate', desc: '', args: []);
+  }
+
+  /// `Fees`
+  String get fees {
+    return Intl.message('Fees', name: 'fees', desc: '', args: []);
+  }
+
+  /// `Payment status`
+  String get paymentStatus {
+    return Intl.message(
+      'Payment status',
+      name: 'paymentStatus',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Request status`
+  String get requestStatus {
+    return Intl.message(
+      'Request status',
+      name: 'requestStatus',
       desc: '',
       args: [],
     );

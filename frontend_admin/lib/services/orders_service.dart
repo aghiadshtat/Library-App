@@ -46,6 +46,21 @@ class OrdersService {
     return PaginatedOrders.fromJson(Map<String, dynamic>.from(body));
   }
 
+  Future<PaginatedOrders> getUserOrders({
+    required int userId,
+    int page = 1,
+  }) async {
+    final response = await _apiClient.get(
+      '/users/$userId/orders',
+      queryParameters: {'page': page},
+    );
+    final body = response.data;
+    if (body is! Map) {
+      throw const FormatException('User orders response is invalid.');
+    }
+    return PaginatedOrders.fromJson(Map<String, dynamic>.from(body));
+  }
+
   Future<void> sendOrder(int id) async {
     await _apiClient.patch('/admin/orders/$id/send');
   }

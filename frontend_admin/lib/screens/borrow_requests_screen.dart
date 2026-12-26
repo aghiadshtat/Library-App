@@ -725,7 +725,7 @@ class _OrderCard extends StatelessWidget {
                       child: _OrderInfoSection(
                         title: localizations.borrower,
                         lines: [
-                          // (Icons.person_outline, order.userName),
+                          (Icons.person_outline, order.userId.toString()),
                           // (Icons.phone_outlined, order.userPhone),
                           (Icons.location_on_outlined, order.deliveryAddress),
                         ],

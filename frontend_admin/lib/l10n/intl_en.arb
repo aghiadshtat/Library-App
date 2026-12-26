@@ -210,7 +210,17 @@
   "unpaid": "Unpaid",
   "partially_paid": "Partially paid",
   "remainingAmount": "Remaining amount",
-  "borrowDuration": "Borrow duration",
+  "borrowDuration": "duration",
+  "selectUser": "Select user",
+  "chooseUserPrompt": "Select a user to view their borrowing history.",
+  "userBorrowHistory": "Borrowing history",
+  "noUserOrders": "This user has no borrow requests.",
+  "requestColumn": "Request",
+  "borrowingDate": "Borrow date",
+  "returnDate": "Return date",
+  "fees": "Fees",
+  "paymentStatus": "Payment status",
+  "requestStatus": "Request status",
   "daysCount": "{count} days",
   "@daysCount": {
     "placeholders": {

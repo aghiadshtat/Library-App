@@ -253,7 +253,7 @@ class _Statistics extends StatelessWidget {
     final statistics = provider.dashboardStatistics;
     if (statistics == null) {
       return Card(
-        color:AppColors.cardBackground,
+        color: AppColors.cardBackground,
         margin: EdgeInsets.zero,
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -265,7 +265,7 @@ class _Statistics extends StatelessWidget {
                     const SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2 , ),
+                      child: CircularProgressIndicator(strokeWidth: 2),
                     ),
                     const SizedBox(width: 12),
                     Text(localizations.loadingBorrowStatistics),
@@ -776,6 +776,15 @@ class _OrderCard extends StatelessWidget {
                             value:
                                 '${moneyFormat.format(order.totalPrice)} SYP',
                           ),
+                          if (order.remainingAmount != null &&
+                              order.remainingAmount! > 0) ...[
+                            const SizedBox(height: 8),
+                            _DetailLine(
+                              label: localizations.remainingAmount,
+                              value:
+                                  '${moneyFormat.format(order.remainingAmount)} SYP',
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -1010,10 +1019,10 @@ class _PaymentStatusBadge extends StatelessWidget {
     final localizations = S.of(context);
 
     final (label, color) = isPaid
-        ? (localizations.paid, const Color(0xFFD4E4D1)) 
+        ? (localizations.paid, const Color(0xFFD4E4D1))
         : normalized == 'unpaid'
-        ? (localizations.unpaid,const Color(0xFFF0C9C2),) 
-        : (localizations.partially_paid,const Color(0xFFF2E2B6)); 
+        ? (localizations.unpaid, const Color(0xFFF0C9C2))
+        : (localizations.partially_paid, const Color(0xFFF2E2B6));
 
     return DecoratedBox(
       decoration: BoxDecoration(

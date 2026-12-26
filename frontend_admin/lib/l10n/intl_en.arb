@@ -209,6 +209,7 @@
   "paid": "Paid",
   "unpaid": "Unpaid",
   "partially_paid": "Partially paid",
+  "remainingAmount": "Remaining amount",
   "borrowDuration": "Borrow duration",
   "daysCount": "{count} days",
   "@daysCount": {

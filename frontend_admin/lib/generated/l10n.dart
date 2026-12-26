@@ -1259,6 +1259,16 @@ class S {
     );
   }
 
+  /// `Remaining amount`
+  String get remainingAmount {
+    return Intl.message(
+      'Remaining amount',
+      name: 'remainingAmount',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Borrow duration`
   String get borrowDuration {
     return Intl.message(

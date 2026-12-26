@@ -21,6 +21,7 @@ class AuthProvider extends ChangeNotifier {
   final ApiService _apiService;
   final SecureStorageService _secureStorage;
   final NotificationService _notificationService;
+  // Subscription to listen for FCM token refresh events.
   StreamSubscription<String>? _tokenRefreshSubscription;
 
   AuthStatus _status = AuthStatus.initializing;
@@ -34,6 +35,7 @@ class AuthProvider extends ChangeNotifier {
   bool get isAuthenticated => _user != null;
   bool get isInitialized => _isInitialized;
   bool get isLoading => _status == AuthStatus.loading;
+  bool get isIdle => _status == AuthStatus.idle;
 
   Future<void> restoreSession() async {
     _status = AuthStatus.initializing;

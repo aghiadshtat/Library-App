@@ -29,7 +29,7 @@ class SplashScreen extends StatelessWidget {
                     const SizedBox(height: 16),
                     
                     Text(
-                      "some thing went wrong, please try again.$error",
+                      "some thing went wrong, please try again.",
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 16),

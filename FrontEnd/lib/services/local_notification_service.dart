@@ -47,11 +47,11 @@ class LocalNotificationService {
     await _notifications.show(id:id, title:title, body:body, notificationDetails: notificationDetails);
   }
 
-  Future<void> testNotification() async {
-    await showNotification(
-      id: 1,
-      title: 'Return Reminder',
-      body: 'Your borrowed books are due tomorrow!',
-    );
-  }
+//   Future<void> testNotification() async {
+//     await showNotification(
+//       id: 1,
+//       title: 'Return Reminder',
+//       body: 'Your borrowed books are due tomorrow!',
+//     );
+//   }
 }

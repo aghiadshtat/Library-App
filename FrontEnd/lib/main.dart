@@ -28,7 +28,7 @@ Future<void> main() async {
   await localNotificationService.initialize();
 
   notificationService.listenToForegroundMessages(localNotificationService);
-
+  CartProvider cartProvider = CartProvider();
   final authProvider = AuthProvider(
     apiService: apiService,
     secureStorage: secureStorage,
@@ -42,7 +42,7 @@ Future<void> main() async {
 
         ChangeNotifierProvider.value(value: authProvider),
         ChangeNotifierProvider.value(value: ordersProvider),
-        ChangeNotifierProvider.value(value: CartProvider()),
+        ChangeNotifierProvider.value(value: cartProvider),
         ChangeNotifierProvider(
           create: (context) =>
               NotificationsProvider(apiService: context.read<ApiService>()),

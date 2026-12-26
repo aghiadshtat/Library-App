@@ -17,7 +17,7 @@ GoRouter createAppRouter(AuthProvider authProvider) {
     initialLocation: AppRoutes.splash,
     refreshListenable: authProvider,
     redirect: (context, state) {
-      final location = state.matchedLocation;
+      final location = state.matchedLocation;// the defult location of the page that the user is trying to access
       final isAuthPage =
           location == AppRoutes.login || location == AppRoutes.register;
 
@@ -31,6 +31,9 @@ GoRouter createAppRouter(AuthProvider authProvider) {
       }
       if (isAuthPage) {
         return null;
+      }
+      if(authProvider.isIdle){
+        return AppRoutes.login;
       }
       return AppRoutes.login;
     },

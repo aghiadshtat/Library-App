@@ -57,10 +57,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Icon(
-                      Icons.menu_book_rounded,
-                      size: 58,
-                      color: AppColors.primary,
+                    Image.asset(
+                      'assets/icons/icon-app.png',
+                      width: 120,
+                      height: 120,
                     ),
                     const SizedBox(height: 20),
                     Text(
@@ -77,7 +77,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       'Log in to continue to the library.',
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        color: AppColors.textSecondary,
+                        color: AppColors.secondary,
                         fontSize: 16,
                         height: 1.5,
                       ),

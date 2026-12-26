@@ -110,147 +110,152 @@ class _ProfileScreenState extends State<ProfileScreen> {
         foregroundColor: AppColors.textPrimary,
       ),
 
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            const SizedBox(height: 12),
-
-            // Profile Header
-            Row(
-              children: [
-                const CircleAvatar(
-                  radius: 48,
-                  backgroundColor: AppColors.cardBackground,
-                  child: Icon(Icons.person, size: 52, color: AppColors.primary),
-                ),
-
-                const SizedBox(width: 16),
-
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        displayName,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-
-                      const SizedBox(height: 6),
-
-                      Text(
-                        '@${user.username}',
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 32),
-
-            // Account Information Card
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+      body: RefreshIndicator(
+        onRefresh: () async {
+          await context.watch<AuthProvider>().restoreSession();
+        },
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            children: [
+              const SizedBox(height: 12),
+        
+              // Profile Header
+              Row(
                 children: [
-                  const Text(
-                    'Account Information',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                  const CircleAvatar(
+                    radius: 48,
+                    backgroundColor: AppColors.cardBackground,
+                    child: Icon(Icons.person, size: 52, color: AppColors.primary),
+                  ),
+        
+                  const SizedBox(width: 16),
+        
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          displayName,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+        
+                        const SizedBox(height: 6),
+        
+                        Text(
+                          '@${user.username}',
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  _ProfileInfoTile(
-                    icon: Icons.person_outline,
-                    title: 'Full Name',
-                    value: user.name,
-                  ),
-
-                  const Divider(height: 28),
-
-                  _ProfileInfoTile(
-                    icon: Icons.alternate_email,
-                    title: 'Username',
-                    value: user.username,
-                  ),
-
-                  const Divider(height: 28),
-
-                  _ProfileInfoTile(
-                    icon: Icons.phone_outlined,
-                    title: 'Phone Number',
-                    value: user.phone.isNotEmpty ? user.phone : 'Not available',
-                  ),
-
-                  const Divider(height: 28),
-
-                  _ProfileInfoTile(
-                    icon: Icons.location_on_outlined,
-                    title: 'Address',
-                    value: user.address ?? 'Not selected',
                   ),
                 ],
               ),
-            ),
-
-            const SizedBox(height: 32),
-
-            // Logout Button
-            SizedBox(
-              width: double.infinity,
-              height: 54,
-              child: OutlinedButton.icon(
-                onPressed: _isLoggingOut ? null : _logout,
-                icon: _isLoggingOut
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: AppColors.error,
-                        ),
-                      )
-                    : const Icon(Icons.logout),
-                label: Text(
-                  _isLoggingOut ? 'Logging out...' : 'Logout',
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
+        
+              const SizedBox(height: 32),
+        
+              // Account Information Card
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppColors.border),
                 ),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.error,
-                  side: const BorderSide(color: AppColors.error),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Account Information',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+        
+                    const SizedBox(height: 20),
+        
+                    _ProfileInfoTile(
+                      icon: Icons.person_outline,
+                      title: 'Full Name',
+                      value: user.name,
+                    ),
+        
+                    const Divider(height: 28),
+        
+                    _ProfileInfoTile(
+                      icon: Icons.alternate_email,
+                      title: 'Username',
+                      value: user.username,
+                    ),
+        
+                    const Divider(height: 28),
+        
+                    _ProfileInfoTile(
+                      icon: Icons.phone_outlined,
+                      title: 'Phone Number',
+                      value: user.phone.isNotEmpty ? user.phone : 'Not available',
+                    ),
+        
+                    const Divider(height: 28),
+        
+                    _ProfileInfoTile(
+                      icon: Icons.location_on_outlined,
+                      title: 'Address',
+                      value: user.address ?? 'Not selected',
+                    ),
+                  ],
+                ),
+              ),
+        
+              const SizedBox(height: 32),
+        
+              // Logout Button
+              SizedBox(
+                width: double.infinity,
+                height: 54,
+                child: OutlinedButton.icon(
+                  onPressed: _isLoggingOut ? null : _logout,
+                  icon: _isLoggingOut
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.error,
+                          ),
+                        )
+                      : const Icon(Icons.logout),
+                  label: Text(
+                    _isLoggingOut ? 'Logging out...' : 'Logout',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.error,
+                    side: const BorderSide(color: AppColors.error),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
                 ),
               ),
-            ),
-
-            const SizedBox(height: 24),
-          ],
+        
+              const SizedBox(height: 24),
+            ],
+          ),
         ),
       ),
 

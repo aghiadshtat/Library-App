@@ -58,9 +58,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Create account'),
+        title: const Text('Create account',style: TextStyle(color: AppColors.primary,fontWeight: FontWeight.w600),),
         backgroundColor: AppColors.background,
-        foregroundColor: AppColors.textPrimary,
+        foregroundColor: AppColors.primary,
       ),
       body: SafeArea(
         child: Center(
@@ -73,21 +73,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      'Create your account',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 26,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    Image.asset(
+                      'assets/icons/icon-app.png',
+                      width: 120,
+                      height: 120,
                     ),
                     const SizedBox(height: 8),
                     Text(
                       'Enter your details to join the library.',
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        color: AppColors.textSecondary,
+                        color: AppColors.secondary,
                         fontSize: 16,
                         height: 1.5,
                       ),
@@ -111,7 +107,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       label: 'Username',
                       icon: Icons.alternate_email,
                       helperText:
-                          'Use 3–30 lowercase English letters, numbers, or underscores.',
+                          'lowercase English letters,numbers,or underscores.',
                       onChanged: (_) => auth.clearError(),
                       validator: (value) {
                         final username = value?.trim() ?? '';

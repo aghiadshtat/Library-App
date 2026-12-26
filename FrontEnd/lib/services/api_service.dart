@@ -40,34 +40,34 @@ class ApiService {
   final SecureStorageService _secureStorage;
 
   String getErrorMessage(Object error) {
-    if (error is DioException) {
-      final response = error.response?.data;
-      if (response is Map) {
-        final errors = response['errors'];
-        if (errors is Map) {
-          for (final value in errors.values) {
-            if (value is List && value.isNotEmpty) {
-              return value.first.toString();
-            }
-            if (value != null) {
-              return value.toString();
-            }
-          }
-        }
+    // if (error is DioException) {
+    //   final response = error.response?.data;
+    //   if (response is Map) {
+    //     final errors = response['errors'];
+    //     if (errors is Map) {
+    //       for (final value in errors.values) {
+    //         if (value is List && value.isNotEmpty) {
+    //           return value.first.toString();
+    //         }
+    //         if (value != null) {
+    //           return value.toString();
+    //         }
+    //       }
+    //     }
 
-        final message = response['message'] ?? response['error'];
-        if (message != null) {
-          return message.toString();
-        }
-      }
+    //     final message = response['message'] ?? response['error'];
+    //     if (message != null) {
+    //       return message.toString();
+    //     }
+    //   }
 
-      if (error.message != null && error.message!.isNotEmpty) {
-        return error.message!;
-      }
-      return 'Could not connect to the server.';
-    }
-
-    return error.toString();
+    //   if (error.message != null && error.message!.isNotEmpty) {
+    //     return error.message!;
+    //   }
+    //   return 'Could not connect to the server.';
+    // }
+    return "there is internal problem in this app.";
+    // return error.toString();
   }
 
   Future<AuthSession> login({
@@ -243,7 +243,7 @@ class ApiService {
 
     print(response.data);
 
-final books = response.data['data'] as List;
+    final books = response.data['data'] as List;
 
     return books
         .map((book) => Book.fromJson(book as Map<String, dynamic>))

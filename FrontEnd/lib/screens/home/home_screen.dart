@@ -28,6 +28,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final _searchController = TextEditingController();
+  // it is just one category selected but i don't make it integer because if i need in the future search more than one category 
   final Set<int> _selectedCategories = {};
   final Set<int> _favoriteBookIds = {};
   // final Map<int, int> _cart = {};
@@ -75,9 +76,11 @@ class _HomeScreenState extends State<HomeScreen> {
     return booksById.values.toList();
   }
 
+
   Future<void> _loadWalletBalance() async {
-    try {
+    _isLoadingWallet = true;
       final apiService = context.read<ApiService>();
+    try {
       final AuthUser user = await apiService.getCurrentUser();
       if (!mounted) return;
 
@@ -93,7 +96,7 @@ class _HomeScreenState extends State<HomeScreen> {
       });
 
       _showMessage(
-        'Could not load wallet balance: ${context.read<ApiService>().getErrorMessage(error)}',
+        'Could not load wallet balance: ${apiService.getErrorMessage(error)}',
       );
     }
   }
@@ -134,8 +137,6 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  bool get _hasVisibleBooks =>
-      _categories.any((category) => _booksFor(category).isNotEmpty);
 
   Widget _buildCategoriesContent() {
     if (_isLoadingCategories) {
@@ -233,53 +234,60 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   @override
-  @override
   Widget build(BuildContext context) {
     final categories = _categories;
     final cartProvider = context.watch<CartProvider>();
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: HomeSearchAppBar(
-        controller: _searchController,
-        onSearchChanged: _onSearchChanged,
-        onNotificationsPressed: () => context.push(AppRoutes.notifications),
-        walletBalance: _walletBalance,
-        isLoadingWallet: _isLoadingWallet,
-      ),
-      body: Column(
-        children: [
-          // Categories and books
-          Expanded(
-            child: Column(
-              children: [
-                if (!_hasSearched &&
-                    !_isSearching &&
-                    !_isLoadingCategories &&
-                    _categoriesError == null &&
-                    categories.isNotEmpty)
-                  CategoryFilterBar(
-                    categories: categories,
-                    selectedCategoryIds: _selectedCategories,
-                    onClear: () => setState(_selectedCategories.clear),
-                    onCategoryToggled: _toggleCategory,
+    return RefreshIndicator(
+      onRefresh: () async {
+        await Future.wait([
+          _loadWalletBalance(),
+          _loadHomeCategories(),
+        ]);
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: HomeSearchAppBar(
+          controller: _searchController,
+          onSearchChanged: _onSearchChanged,
+          onNotificationsPressed: () => context.push(AppRoutes.notifications),
+          walletBalance: _walletBalance,
+          isLoadingWallet: _isLoadingWallet,
+        ),
+        body: Column(
+          children: [
+            // Categories and books
+            Expanded(
+              child: Column(
+                children: [
+                  if (!_hasSearched &&
+                      !_isSearching &&
+                      !_isLoadingCategories &&
+                      _categoriesError == null &&
+                      categories.isNotEmpty)
+                    CategoryFilterBar(
+                      categories: categories,
+                      selectedCategoryIds: _selectedCategories,
+                      onClear: () => setState(_selectedCategories.clear),
+                      onCategoryToggled: _toggleCategory,
+                    ),
+      
+                  Expanded(
+                    child: _hasSearched
+                        ? _buildSearchContent()
+                        : _buildCategoriesContent(),
                   ),
-
-                Expanded(
-                  child: _hasSearched
-                      ? _buildSearchContent()
-                      : _buildCategoriesContent(),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
+        bottomNavigationBar: const MainBottomNavigationBar(selectedIndex: 0),
+        floatingActionButton: CartFloatingActionButton(
+          itemCount: cartProvider.itemCount,
+          onPressed: _showCart,
+        ),
+        floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       ),
-      bottomNavigationBar: const MainBottomNavigationBar(selectedIndex: 0),
-      floatingActionButton: CartFloatingActionButton(
-        itemCount: cartProvider.itemCount,
-        onPressed: _showCart,
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
     );
   }
 

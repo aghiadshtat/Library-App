@@ -1239,6 +1239,26 @@ class S {
     );
   }
 
+  /// `Paid`
+  String get paid {
+    return Intl.message('Paid', name: 'paid', desc: '', args: []);
+  }
+
+  /// `Unpaid`
+  String get unpaid {
+    return Intl.message('Unpaid', name: 'unpaid', desc: '', args: []);
+  }
+
+  /// `Partially paid`
+  String get partially_paid {
+    return Intl.message(
+      'Partially paid',
+      name: 'partially_paid',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Borrow duration`
   String get borrowDuration {
     return Intl.message(

@@ -19,6 +19,9 @@ class PaginatedOrders {
       throw const FormatException('Orders page data is invalid.');
     }
 
+    final rawMeta = json['meta'];
+    final meta = rawMeta is Map ? Map<String, dynamic>.from(rawMeta) : json;
+
     return PaginatedOrders(
       orders: rawOrders.map((item) {
         if (item is! Map) {
@@ -26,9 +29,9 @@ class PaginatedOrders {
         }
         return Order.fromJson(Map<String, dynamic>.from(item));
       }).toList(),
-      currentPage: _readOrdersPageInteger(json['current_page'], 'current_page'),
-      lastPage: _readOrdersPageInteger(json['last_page'], 'last_page'),
-      total: _readOrdersPageInteger(json['total'], 'total'),
+      currentPage: _readOrdersPageInteger(meta['current_page'], 'current_page'),
+      lastPage: _readOrdersPageInteger(meta['last_page'], 'last_page'),
+      total: _readOrdersPageInteger(meta['total'], 'total'),
     );
   }
 }

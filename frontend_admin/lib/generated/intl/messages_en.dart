@@ -292,6 +292,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "This page will be added in a later step.",
     ),
     "pageIndicator": m13,
+    "paid": MessageLookupByLibrary.simpleMessage("Paid"),
+    "partially_paid": MessageLookupByLibrary.simpleMessage("Partially paid"),
     "password": MessageLookupByLibrary.simpleMessage("Password"),
     "phoneNumber": MessageLookupByLibrary.simpleMessage("Phone number"),
     "preparing": MessageLookupByLibrary.simpleMessage("Preparing"),
@@ -347,6 +349,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "totalUsers": m16,
     "undefinedAddress": MessageLookupByLibrary.simpleMessage("Not specified"),
     "unknownBook": MessageLookupByLibrary.simpleMessage("Unknown book"),
+    "unpaid": MessageLookupByLibrary.simpleMessage("Unpaid"),
     "updateBook": MessageLookupByLibrary.simpleMessage("Update book"),
     "updatingBook": MessageLookupByLibrary.simpleMessage("Updating book..."),
     "userActivityReport": MessageLookupByLibrary.simpleMessage(

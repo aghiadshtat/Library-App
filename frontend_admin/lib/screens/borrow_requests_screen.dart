@@ -77,7 +77,10 @@ class _BorrowRequestsScreenState extends State<BorrowRequestsScreen> {
                       },
                     ),
                   if (provider.isLoading && provider.orders.isNotEmpty)
-                    const LinearProgressIndicator(color: AppColors.primary, backgroundColor: AppColors.background),
+                    const LinearProgressIndicator(
+                      color: AppColors.primary,
+                      backgroundColor: AppColors.background,
+                    ),
                   if (provider.isLoading && provider.orders.isEmpty)
                     SizedBox(
                       height: 240,
@@ -250,6 +253,7 @@ class _Statistics extends StatelessWidget {
     final statistics = provider.dashboardStatistics;
     if (statistics == null) {
       return Card(
+        color:AppColors.cardBackground,
         margin: EdgeInsets.zero,
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -261,7 +265,7 @@ class _Statistics extends StatelessWidget {
                     const SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: CircularProgressIndicator(strokeWidth: 2 , ),
                     ),
                     const SizedBox(width: 12),
                     Text(localizations.loadingBorrowStatistics),
@@ -676,24 +680,34 @@ class _OrderCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Wrap(
-              spacing: 10,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Text(
-                  localizations.orderNumber(order.id),
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+                Expanded(
+                  child: Wrap(
+                    spacing: 10,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        localizations.orderNumber(order.id),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      Text(
+                        dateFormat.format(order.createdAt),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      _OrderStatusBadge(status: order.status),
+                    ],
                   ),
                 ),
-                Text(
-                  dateFormat.format(order.createdAt),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                _OrderStatusBadge(status: order.status),
+                if (order.paymentStatus != null) ...[
+                  const SizedBox(width: 10),
+                  _PaymentStatusBadge(paymentStatus: order.paymentStatus),
+                ],
               ],
             ),
             const Divider(height: 24),
@@ -711,8 +725,8 @@ class _OrderCard extends StatelessWidget {
                       child: _OrderInfoSection(
                         title: localizations.borrower,
                         lines: [
-                          (Icons.person_outline, order.userName),
-                          (Icons.phone_outlined, order.userPhone),
+                          // (Icons.person_outline, order.userName),
+                          // (Icons.phone_outlined, order.userPhone),
                           (Icons.location_on_outlined, order.deliveryAddress),
                         ],
                       ),
@@ -963,6 +977,43 @@ class _OrderStatusBadge extends StatelessWidget {
       OrderStatus.returned => (localizations.returned, const Color(0xFFE0D2C0)),
       OrderStatus.canceled => (localizations.canceled, const Color(0xFFC98D7C)),
     };
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        child: Text(
+          label,
+          style: const TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PaymentStatusBadge extends StatelessWidget {
+  const _PaymentStatusBadge({required this.paymentStatus});
+
+  final String? paymentStatus;
+
+  @override
+  Widget build(BuildContext context) {
+    final normalized = paymentStatus?.trim().toLowerCase();
+    final isPaid = normalized == 'paid';
+    final localizations = S.of(context);
+
+    final (label, color) = isPaid
+        ? (localizations.paid, const Color(0xFFD4E4D1)) 
+        : normalized == 'unpaid'
+        ? (localizations.unpaid,const Color(0xFFF0C9C2),) 
+        : (localizations.partially_paid,const Color(0xFFF2E2B6)); 
 
     return DecoratedBox(
       decoration: BoxDecoration(

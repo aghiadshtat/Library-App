@@ -282,6 +282,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "ستتم إضافة هذه الصفحة في خطوة لاحقة.",
     ),
     "pageIndicator": m13,
+    "paid": MessageLookupByLibrary.simpleMessage("مدفوع"),
+    "partially_paid": MessageLookupByLibrary.simpleMessage("مدفوع جزئياً"),
     "password": MessageLookupByLibrary.simpleMessage("كلمة المرور"),
     "phoneNumber": MessageLookupByLibrary.simpleMessage("رقم الهاتف"),
     "preparing": MessageLookupByLibrary.simpleMessage("قيد التحضير"),
@@ -331,6 +333,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "totalUsers": m16,
     "undefinedAddress": MessageLookupByLibrary.simpleMessage("غير محدد"),
     "unknownBook": MessageLookupByLibrary.simpleMessage("كتاب غير معروف"),
+    "unpaid": MessageLookupByLibrary.simpleMessage("غير مدفوع"),
     "updateBook": MessageLookupByLibrary.simpleMessage("تحديث الكتاب"),
     "updatingBook": MessageLookupByLibrary.simpleMessage(
       "جارٍ تحديث الكتاب...",

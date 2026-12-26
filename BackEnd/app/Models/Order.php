@@ -12,6 +12,7 @@ class Order extends Model
     protected $fillable = [
         'user_id',
         'total_price',
+        'paid_amount',
         'due_date',
         'delivery_address',
         'borrow_days',

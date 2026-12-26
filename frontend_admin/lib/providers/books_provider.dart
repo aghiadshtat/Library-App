@@ -42,9 +42,9 @@ class BooksProvider extends ChangeNotifier {
     if (isLoading || page < 1 || page > _lastPage || isSearchActive) {
       return;
     }
-    if (_status == BooksStatus.loaded && page == _currentPage) {
-      return;
-    }
+    // if (_status == BooksStatus.loaded && page == _currentPage) {
+    //   return;
+    // }
 
     await _loadBooks(page: page, search: '');
   }

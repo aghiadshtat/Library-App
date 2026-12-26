@@ -143,8 +143,9 @@ class AuthProvider extends ChangeNotifier {
       debugPrint('Device registration: Started');
 
       final fcmToken = await _notificationService.initialize();
+      final platform = _notificationService.platform;
 
-      if (fcmToken == null) {
+      if (fcmToken == null || platform == null) {
         debugPrint('Device registration: No token received');
         return;
       }
@@ -154,7 +155,7 @@ class AuthProvider extends ChangeNotifier {
 
       debugPrint('Device registration: Sending token to Laravel...');
 
-      await _apiService.registerDeviceToken(fcmToken);
+      await _apiService.registerDeviceToken(fcmToken, platform: platform);
 
       debugPrint('Device registration: Successfully sent to Laravel');
     } catch (error, stackTrace) {
@@ -181,7 +182,9 @@ class AuthProvider extends ChangeNotifier {
         try {
           debugPrint('FCM: Token refreshed');
 
-          await _apiService.registerDeviceToken(newToken);
+          final platform = _notificationService.platform;
+          if (platform == null) return;
+          await _apiService.registerDeviceToken(newToken, platform: platform);
 
           debugPrint('FCM: New token sent to Laravel');
         } catch (error, stackTrace) {

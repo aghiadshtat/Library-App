@@ -13,6 +13,12 @@ This document describes every route currently registered in `BackEnd/routes/api.
   - [Register](#register)
   - [Login as a User](#login-as-a-user)
   - [Login as an Admin](#login-as-an-admin)
+  - [Forgot Password](#forgot-password)
+  - [Resend Password Reset OTP](#resend-password-reset-otp)
+  - [Reset Password](#reset-password)
+  - [Verify Phone](#verify-phone)
+  - [Resend Registration OTP](#resend-registration-otp)
+  - [Change Password](#change-password)
   - [Logout](#logout)
   - [Get the Current User](#get-the-current-user)
 - [Device Tokens](#device-tokens)
@@ -60,13 +66,20 @@ This document describes every route currently registered in `BackEnd/routes/api.
 
 - The complete path prefix is `/api`.
 - Protected routes require `Authorization: Bearer <token>`.
+- **Every route inside the `EnsurePhoneIsVerified` middleware group requires a verified phone for regular users.** This currently includes `/me`, books, categories, device tokens, notifications, order routes, all admin routes, and all borrower routes below except `/otp/verify` and `/phone/resend-otp`.
+- The verified-phone requirement is in addition to `auth:sanctum` and any role or policy middleware.
+- `/logout` requires authentication but is not inside the verified-phone middleware group.
+- `/otp/verify` and `/phone/resend-otp` are accessible to authenticated, unverified regular users.
+- Admin accounts bypass phone verification.
+- Public authentication, forgot-password, and OTP resend routes are throttled at 5 requests per minute.
+- OTP codes expire after 5 minutes and support at most 5 verification attempts.
 - Recommended request headers:
   - `Accept: application/json`
   - `Content-Type: application/json` for JSON requests.
 - File uploads use `multipart/form-data`; let the HTTP client generate the multipart boundary.
 - Sanctum user tokens are issued with the name `library-app`.
-- Login and admin-login delete all existing tokens for the account before creating a new token.
-- Logout deletes only the token used for the current request.
+- Login and admin-login delete all existing tokens and the account's registered device token before creating a new token.
+- Logout deletes the current token and the user's registered device token.
 - Request validation failures return HTTP `422` with a Laravel `message` and `errors` object.
 - Missing route models generally return HTTP `404`.
 - Admin middleware returns HTTP `403` with `{"message":"Unauthorized. Admin access required."}`.
@@ -92,6 +105,14 @@ This document describes every route currently registered in `BackEnd/routes/api.
 | `returned` | User returned the order; available copies have been restored. |
 | `canceled` | Order was canceled while still `preparing`. |
 
+Order responses also include payment tracking fields:
+
+| Field | Meaning |
+|---|---|
+| `paid_amount` | Amount recorded as paid toward the order. |
+| `remaining_amount` | `total_price - paid_amount`, never below zero. |
+| `payment_status` | `unpaid`, `partially_paid`, or `paid`. |
+
 ### Validation Conventions
 
 - `EnglishText` requires at least one English letter and allows English letters, digits, whitespace, and punctuation accepted by its regular expression.
@@ -111,13 +132,13 @@ This document describes every route currently registered in `BackEnd/routes/api.
 - **Method:** `POST`
 - **Full path:** `/api/register`
 - **Purpose:** Create a regular user account and issue a Sanctum token.
-- **Success status:** `201 Created`
+- **Success status:** `200 OK`
 
 ### Access Permissions
 
 - **Role:** Guest/Public
 - **Authentication:** Not required
-- **Middleware:** API middleware
+- **Middleware:** API middleware, `throttle:5,1`
 - **Ownership:** Not applicable
 
 ### Request Headers
@@ -154,7 +175,7 @@ None.
 
 - Type: `string`
 - Required: Yes
-- Rules: `required`, `string`, exactly 10 digits, unique in `users.phone`
+- Rules: `required`, `string`, `regex:/^\+9639[0-9]{8}$/`, unique in `users.phone`
 - Purpose: Login and contact phone number.
 
 **`password`**
@@ -177,7 +198,7 @@ None.
 {
   "name": "Jane Smith",
   "username": "jane_smith",
-  "phone": "0991234567",
+  "phone": "+963991234567",
   "password": "SecurePass123",
   "password_confirmation": "SecurePass123"
 }
@@ -185,24 +206,20 @@ None.
 
 ### Successful Response
 
-- **Status:** `201 Created`
+- **Status:** `200 OK`
 
-The `user` value is a raw serialized User model. It excludes `password` and `remember_token`.
+The `user` value is a `UserResource`. It does not include role or timestamps.
 
 ```json
 {
-  "message": "تم إنشاء الحساب بنجاح.",
+  "message": "Registration successful.",
   "user": {
     "id": 7,
     "name": "Jane Smith",
     "username": "jane_smith",
-    "phone": "0991234567",
+    "phone": "+963991234567",
     "address": null,
-    "role": "user",
-    "language": "en",
-    "phone_verified_at": null,
-    "created_at": "2026-12-06T00:00:00.000000Z",
-    "updated_at": "2026-12-06T00:00:00.000000Z"
+    "phone_verified_at": null
   },
   "token": "7|issued-token",
   "token_type": "Bearer"
@@ -218,11 +235,7 @@ Response fields:
 - `user.username`: `string`
 - `user.phone`: `string`
 - `user.address`: `string|null`
-- `user.role`: `string`, always `user`
-- `user.language`: `string`
 - `user.phone_verified_at`: date-time string or `null`
-- `user.created_at`: date-time string
-- `user.updated_at`: date-time string
 - `token`: `string`
 - `token_type`: `string`, always `Bearer`
 
@@ -255,7 +268,7 @@ Response fields:
 
 - **Role:** Guest/Public
 - **Authentication:** Not required
-- **Middleware:** API middleware
+- **Middleware:** API middleware, `throttle:5,1`
 - **Ownership:** Not applicable
 
 ### Request Headers
@@ -298,7 +311,7 @@ None.
 }
 ```
 
-Alternatively, `"login": "0991234567"`.
+Alternatively, `"login": "+963991234567"`.
 
 ### Successful Response
 
@@ -306,18 +319,14 @@ Alternatively, `"login": "0991234567"`.
 
 ```json
 {
-  "message": "تم تسجيل الدخول بنجاح.",
+  "message": "Login successful.",
   "user": {
     "id": 7,
     "name": "Jane Smith",
     "username": "jane_smith",
-    "phone": "0991234567",
+    "phone": "+963991234567",
     "address": null,
-    "role": "user",
-    "language": "en",
-    "phone_verified_at": null,
-    "created_at": "2026-12-06T00:00:00.000000Z",
-    "updated_at": "2026-12-06T00:00:00.000000Z"
+    "phone_verified_at": null
   },
   "token": "7|issued-token",
   "token_type": "Bearer"
@@ -336,13 +345,14 @@ Response fields are the same as Register:
 - `422 Unprocessable Content`
   - Missing `login` or `password`.
   - Unknown account, wrong password, or account is an admin.
-  - Invalid credentials are returned under the `phone` error key.
+  - Invalid credentials are returned under the `login` error key.
 
 ### Business Logic / Notes
 
 - Admin accounts are rejected by this endpoint.
 - All existing personal access tokens for the user are deleted before a new token is issued.
 - The login lookup checks phone first in an OR query followed by username.
+- If the phone is not verified, login succeeds with `message: "Your phone number is not verified. Please verify it."`.
 
 ## Login as an Admin
 
@@ -357,7 +367,7 @@ Response fields are the same as Register:
 
 - **Role:** Guest/Public
 - **Authentication:** Not required
-- **Middleware:** API middleware
+- **Middleware:** API middleware, `throttle:5,1`
 - **Ownership:** Not applicable
 
 ### Request Headers
@@ -405,12 +415,12 @@ None.
 
 ```json
 {
-  "message": "تم تسجيل الدخول بنجاح.",
+  "message": "Login successful.",
   "user": {
     "id": 2,
     "name": "Library Admin",
     "username": "library_admin",
-    "phone": "0997654321",
+    "phone": "+963997654321",
     "address": null,
     "role": "admin",
     "language": "en",
@@ -477,7 +487,7 @@ None.
 
 ```json
 {
-  "message": "تم تسجيل الخروج بنجاح."
+  "message": "Logout successful."
 }
 ```
 
@@ -488,7 +498,8 @@ None.
 
 ### Business Logic / Notes
 
-- Other tokens for the same user remain active unless another login or logout process removes them.
+- The current Sanctum token is revoked.
+- The user's registered device token is deleted.
 
 ## Get the Current User
 
@@ -503,7 +514,7 @@ None.
 
 - **Role:** User or Admin
 - **Authentication:** Required
-- **Middleware:** `auth:sanctum`
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`
 - **Ownership:** Returns only the authenticated account
 
 ### Request Headers
@@ -535,8 +546,9 @@ The response uses `UserResource` as a nested resource.
     "id": 7,
     "name": "Jane Smith",
     "username": "jane_smith",
-    "phone": "0991234567",
+    "phone": "+963991234567",
     "address": "Damascus, Syria",
+    "phone_verified_at": "2026-12-06T00:00:00.000000Z",
     "balance": "125.50"
   }
 }
@@ -549,6 +561,7 @@ Response fields:
 - `user.username`: `string`
 - `user.phone`: `string`
 - `user.address`: `string|null`
+- `user.phone_verified_at`: date-time string or `null`
 - `user.balance`: wallet decimal value or `null`
 
 `balance` may be serialized as a decimal string or number depending on the database/Eloquent serialization.
@@ -562,9 +575,271 @@ Response fields:
 
 - The service loads the `wallet` relationship.
 - Admin accounts do not receive a wallet in the model's `created` event, so `balance` may be `null` for an admin.
-- The response does not include role, language, verification timestamp, password, or timestamps.
+- The response does not include role, language, password, or timestamps.
 
 ---
+
+## Forgot Password
+
+### Endpoint Overview
+
+- **Method:** `POST`
+- **Full path:** `/api/forgot-password`
+- **Purpose:** Send a password-reset OTP to an existing regular user's phone.
+- **Success status:** `200 OK`
+- **Middleware:** `throttle:5,1`
+
+### Request Body
+
+**`phone`**
+
+- Type: `string`
+- Required: Yes
+- Rules: `required`, `string`, `regex:/^\+9639[0-9]{8}$/`
+
+```json
+{
+  "phone": "+963991234567"
+}
+```
+
+### Successful Response
+
+```json
+{
+  "message": "If the account exists, a verification code will be sent."
+}
+```
+
+The same response is returned whether or not a matching regular user exists, preventing account enumeration.
+
+### Error Responses
+
+- `422` for an invalid or missing phone.
+- `429` when the route or OTP resend limits are reached.
+
+## Resend Password Reset OTP
+
+### Endpoint Overview
+
+- **Method:** `POST`
+- **Full path:** `/api/forgot-password/resend-otp`
+- **Purpose:** Resend a password-reset OTP.
+- **Success status:** `200 OK`
+- **Middleware:** `throttle:5,1`
+
+### Request Body
+
+```json
+{
+  "phone": "+963991234567"
+}
+```
+
+`phone` uses the same required Syrian format as forgot-password.
+
+### Successful Response
+
+```json
+{
+  "message": "If the account exists, a verification code will be sent."
+}
+```
+
+Password-reset resend is limited to 3 sends per hour and requires a 60-second cooldown.
+
+## Reset Password
+
+### Endpoint Overview
+
+- **Method:** `POST`
+- **Full path:** `/api/reset-password`
+- **Purpose:** Verify the password-reset OTP and set a new password.
+- **Success status:** `200 OK`
+- **Middleware:** `throttle:5,1`
+
+### Request Body
+
+**`phone`**
+
+- Required; Syrian phone format `+9639xxxxxxxx`.
+
+**`otp`**
+
+- Required; exactly 6 digits.
+
+**`password`**
+
+- Required; string; minimum 8 characters; must be confirmed.
+
+**`password_confirmation`**
+
+- Required; must equal `password`.
+
+```json
+{
+  "phone": "+963991234567",
+  "otp": "123456",
+  "password": "NewSecure123",
+  "password_confirmation": "NewSecure123"
+}
+```
+
+### Successful Response
+
+```json
+{
+  "message": "Password reset successfully."
+}
+```
+
+### Error Responses
+
+- `422`
+  - Invalid or expired OTP.
+  - Unknown regular user.
+  - Invalid password or confirmation.
+  - OTP has reached 5 failed attempts.
+
+## Verify Phone
+
+### Endpoint Overview
+
+- **Method:** `POST`
+- **Full path:** `/api/otp/verify`
+- **Purpose:** Verify the authenticated regular user's registration phone number.
+- **Success status:** `200 OK`
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`, `EnsureUserIsBorrower`
+
+### Request Headers
+
+- `Authorization: Bearer <user-token>`
+- `Accept: application/json`
+- `Content-Type: application/json`
+
+### Request Body
+
+```json
+{
+  "otp": "123456"
+}
+```
+
+`otp` is required and must contain exactly 6 digits.
+
+### Successful Response
+
+```json
+{
+  "message": "Phone number verified successfully."
+}
+```
+
+### Error Responses
+
+- `422`
+  - Invalid or expired OTP.
+  - OTP verification attempts reached 5.
+- `403`
+  - The account is an admin.
+- `401`
+  - Missing or invalid Sanctum token.
+
+## Resend Registration OTP
+
+### Endpoint Overview
+
+- **Method:** `POST`
+- **Full path:** `/api/phone/resend-otp`
+- **Purpose:** Send a new registration OTP to the authenticated regular user.
+- **Success status:** `200 OK`
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`, `EnsureUserIsBorrower`
+
+### Request Headers
+
+- `Authorization: Bearer <user-token>`
+- `Accept: application/json`
+- `Content-Type` — Not required
+
+### Request Body
+
+None.
+
+### Successful Response
+
+```json
+{
+  "message": "OTP sent successfully."
+}
+```
+
+### Error Responses
+
+- `422`
+  - Phone is already verified.
+  - OTP has been sent too recently.
+  - Maximum resend limit reached.
+- `403`
+  - The account is an admin.
+
+## Change Password
+
+### Endpoint Overview
+
+- **Method:** `PATCH`
+- **Full path:** `/api/change-password`
+- **Purpose:** Change the password of the authenticated regular user.
+- **Success status:** `200 OK`
+- **Authentication:** Required
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`, `EnsureUserIsBorrower`
+
+### Request Headers
+
+- `Authorization: Bearer <user-token>`
+- `Accept: application/json`
+- `Content-Type: application/json`
+
+### Request Body
+
+**`current_password`**
+
+- Required; string; minimum 8 characters.
+
+**`new_password`**
+
+- Required; string; minimum 8 characters; must be confirmed.
+
+**`new_password_confirmation`**
+
+- Required; must equal `new_password`.
+
+```json
+{
+  "current_password": "SecurePass123",
+  "new_password": "NewSecure123",
+  "new_password_confirmation": "NewSecure123"
+}
+```
+
+### Successful Response
+
+```json
+{
+  "message": "Password changed successfully."
+}
+```
+
+### Error Responses
+
+- `422`
+  - Missing or invalid field.
+  - Current password is incorrect.
+- `403`
+  - Phone number is not verified or account is not a borrower.
+- `401`
+  - Missing or invalid Sanctum token.
 
 ## Device Tokens
 
@@ -581,7 +856,7 @@ Response fields:
 
 - **Role:** User or Admin
 - **Authentication:** Required
-- **Middleware:** `auth:sanctum`
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`
 
 #### Request Headers
 
@@ -645,7 +920,7 @@ Response fields:
 
 - **Role:** User or Admin
 - **Authentication:** Required
-- **Middleware:** `auth:sanctum`
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`
 
 #### Request Headers
 
@@ -660,7 +935,7 @@ Response fields:
 - Required: No
 - Default: `1`
 
-Fixed page size: `20`.
+Fixed page size: `10`.
 
 #### Successful Response
 
@@ -691,7 +966,7 @@ The endpoint returns a raw Laravel paginator. Each notification contains `id`, `
   "links": [],
   "next_page_url": null,
   "path": "http://localhost/api/notifications",
-  "per_page": 20,
+  "per_page": 10,
   "prev_page_url": null,
   "to": 1,
   "total": 1
@@ -720,7 +995,7 @@ The endpoint returns a raw Laravel paginator. Each notification contains `id`, `
 
 - **Role:** User or Admin
 - **Authentication:** Required
-- **Middleware:** `auth:sanctum`
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`
 
 #### Request Headers
 
@@ -752,7 +1027,7 @@ The endpoint returns a raw Laravel paginator. Each notification contains `id`, `
 
 - **Role:** User or Admin
 - **Authentication:** Required
-- **Middleware:** `auth:sanctum`
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`
 
 #### URL Parameters
 
@@ -784,7 +1059,7 @@ The endpoint returns a raw Laravel paginator. Each notification contains `id`, `
 
 - **Role:** User or Admin
 - **Authentication:** Required
-- **Middleware:** `auth:sanctum`
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`
 
 #### Successful Response
 
@@ -820,7 +1095,7 @@ The favorites routes are available only to authenticated borrowers under `auth:s
 
 - **Role:** User
 - **Authentication:** Required
-- **Middleware:** `auth:sanctum`, `EnsureUserIsBorrower`
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`, `EnsureUserIsBorrower`
 
 ### Request Headers
 
@@ -879,13 +1154,13 @@ The response is a Laravel API resource collection. Each book uses `BookResource`
 - **Method:** `POST`
 - **Full path:** `/api/books/{book}/favorite`
 - **Purpose:** Add one book to the authenticated user's favorites.
-- **Success status:** `201 Created`
+- **Success status:** `200 OK`
 
 ### Access Permissions
 
 - **Role:** User
 - **Authentication:** Required
-- **Middleware:** `auth:sanctum`, `EnsureUserIsBorrower`
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`, `EnsureUserIsBorrower`
 - **Ownership:** The favorite is added to the authenticated user.
 
 ### Request Headers
@@ -944,7 +1219,7 @@ None.
 
 - **Role:** User
 - **Authentication:** Required
-- **Middleware:** `auth:sanctum`, `EnsureUserIsBorrower`
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`, `EnsureUserIsBorrower`
 - **Ownership:** The favorite is removed from the authenticated user.
 
 ### Request Headers
@@ -998,14 +1273,14 @@ None.
 
 - **Method:** `GET`
 - **Full path:** `/api/books`
-- **Purpose:** List books in pages of 30.
+- **Purpose:** List books in pages of 10.
 - **Success status:** `200 OK`
 
 ### Access Permissions
 
 - **Role:** User or Admin
 - **Authentication:** Required
-- **Middleware:** `auth:sanctum`
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`
 - **Ownership:** Not applicable
 
 ### Request Headers
@@ -1031,12 +1306,10 @@ None.
 
 - Type: `string`
 - Required: No
-- Maximum length: `255`
-- Rules: `sometimes`, `string`, `max:255`
-- Purpose: Search titles by English or Arabic text.
+- Purpose: Search titles by English or Arabic substring; English matching is case-insensitive.
 - Behavior: When a non-empty search is supplied, the endpoint returns an unpaginated ordered array instead of the standard paginator.
 
-No category filtering, sorting, or `per_page` parameter is implemented.
+No category filtering or `per_page` parameter is implemented. The `page` parameter only affects the paginated, non-search response.
 
 ### Request Body
 
@@ -1056,6 +1329,8 @@ The response is a paginated `BookCollectionResource`.
       "title_ar": "كتاب تجريبي",
       "title_en": "A Sample Book",
       "author": "Alex Author",
+      "description_en": "A sample English description.",
+      "description_ar": "هذا وصف تجريبي باللغة العربية.",
       "rent_price": "12.50",
       "available_copies": 4,
       "image_url": "http://localhost/storage/books/sample.jpg",
@@ -1074,7 +1349,7 @@ The response is a paginated `BookCollectionResource`.
     "last_page": 1,
     "links": [],
     "path": "http://localhost/api/books",
-    "per_page": 30,
+    "per_page": 10,
     "to": 1,
     "total": 1
   }
@@ -1087,6 +1362,8 @@ Each item field:
 - `title_ar`: `string`
 - `title_en`: `string`
 - `author`: `string`
+- `description_en`: `string`
+- `description_ar`: `string`
 - `rent_price`: decimal value
 - `image_url`: public URL string or `null`
 - `available_copies`: `integer`
@@ -1112,9 +1389,9 @@ Pagination fields:
 
 ### Business Logic / Notes
 
-- The default query is `Book::paginate(30)` and is ordered by ascending `id`.
+- The default query is `Book::paginate(10)` and is ordered by ascending `id`.
 - A non-empty `search` query returns `Book::get()` results as an ordered array; it bypasses pagination.
-- The response does not contain descriptions or copy counts.
+- Each item includes descriptions and `available_copies`; `is_favorited` is a boolean for regular users and `null` for admins.
 
 ## Get a Book
 
@@ -1129,7 +1406,7 @@ Pagination fields:
 
 - **Role:** User or Admin
 - **Authentication:** Required
-- **Middleware:** `auth:sanctum`
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`
 - **Ownership:** Not applicable
 
 ### Request Headers
@@ -1170,6 +1447,8 @@ None.
   "rent_price": "12.50",
   "image_url": "http://localhost/storage/books/sample.jpg",
   "available_copies": 4,
+  "is_favorited": true,
+  "categories": [],
   "created_at": "2026-12-06T00:00:00.000000Z",
   "updated_at": "2026-12-06T00:00:00.000000Z"
 }
@@ -1187,6 +1466,8 @@ Response fields:
 - `rent_price`: decimal value
 - `image_url`: public URL string or `null`
 - `available_copies`: `integer`
+- `is_favorited`: `boolean|null`
+- `categories`: category array when the relation is loaded
 - `created_at`: date-time string
 - `updated_at`: date-time string
 
@@ -1213,7 +1494,7 @@ Response fields:
 
 - **Role:** Admin
 - **Authentication:** Required
-- **Middleware:** `auth:sanctum`, `EnsureUserIsAdmin`
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`, `EnsureUserIsAdmin`
 - **Ownership:** Not applicable
 
 ### Request Headers
@@ -1359,6 +1640,14 @@ image=<cover.jpg>
     "rent_price": "12.50",
     "image_url": null,
     "available_copies": 5,
+    "categories": [
+      {
+        "id": 1,
+        "name_ar": "برمجة",
+        "name_en": "Programming"
+      }
+    ],
+    "is_favorited": null,
     "created_at": "2026-12-06T00:00:00.000000Z",
     "updated_at": "2026-12-06T00:00:00.000000Z"
   }
@@ -1394,7 +1683,7 @@ With an uploaded image, `image_url` is the public URL.
 
 - **Role:** Admin
 - **Authentication:** Required
-- **Middleware:** `auth:sanctum`, `EnsureUserIsAdmin`
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`, `EnsureUserIsAdmin`
 - **Ownership:** Not applicable
 
 ### Request Headers
@@ -1527,6 +1816,14 @@ To replace the image, send all fields as multipart form fields and add `image=<f
     "rent_price": "14.00",
     "image_url": null,
     "available_copies": 6,
+    "categories": [
+      {
+        "id": 1,
+        "name_ar": "برمجة",
+        "name_en": "Programming"
+      }
+    ],
+    "is_favorited": null,
     "created_at": "2026-12-06T00:00:00.000000Z",
     "updated_at": "2026-12-06T00:00:00.000000Z"
   }
@@ -1563,7 +1860,7 @@ To replace the image, send all fields as multipart form fields and add `image=<f
 
 - **Role:** Admin
 - **Authentication:** Required
-- **Middleware:** `auth:sanctum`, `EnsureUserIsAdmin`
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`, `EnsureUserIsAdmin`
 - **Ownership:** Not applicable
 
 ### Request Headers
@@ -1620,14 +1917,14 @@ The controller's `"message": "Book deleted successfully."` is not returned as a 
 
 - **Method:** `GET`
 - **Full path:** `/api/categories`
-- **Purpose:** Return category names, optionally searching by English or Arabic name.
+- **Purpose:** Return categories, optionally filtering by category name and assigned book title.
 - **Success status:** `200 OK`
 
 ### Access Permissions
 
 - **Role:** User or Admin
 - **Authentication:** Required
-- **Middleware:** `auth:sanctum`
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`
 - **Ownership:** Not applicable
 
 ### Request Headers
@@ -1641,12 +1938,23 @@ None.
 
 ### Query Parameters
 
-**`search`**
+**`category`**
 
 - Type: `string`
 - Required: No
-- Purpose: Filter by a case-insensitive English name or Arabic name substring.
-- When non-empty, matching categories include their assigned books.
+- Purpose: Filter categories by an English or Arabic category-name substring.
+- English names are matched case-insensitively.
+- Arabic names are matched using the submitted substring.
+- Leading and trailing whitespace is trimmed.
+
+**`bookname`**
+
+- Type: `string`
+- Required: No
+- Purpose: Filter the books returned inside matching categories by an English or Arabic book-title substring.
+- English titles are matched case-insensitively.
+- Arabic titles are matched using the submitted substring.
+- `bookname` is applied only when `category` is also provided.
 
 ### Request Body
 
@@ -1673,7 +1981,7 @@ Each category field:
 - `id`: `integer`
 - `name_ar`: `string`
 - `name_en`: `string`
-- `books`: array of collection-book resources when `search` is non-empty
+- `books`: array of collection-book resources when `category` is non-empty
 
 ### Error Responses
 
@@ -1683,8 +1991,10 @@ Each category field:
 ### Business Logic / Notes
 
 - Categories are ordered by ascending `id`.
-- An empty or omitted `search` returns category resources without books.
-- A non-empty `search` returns matching categories with all their books.
+- An empty or omitted `category` and `bookname` returns category resources without books.
+- A non-empty `category` returns matching categories with their assigned books.
+- When both `category` and `bookname` are provided, only matching book titles are included in the matching categories.
+- If `category` matches but no book title matches, the category is returned with an empty `books` array.
 - Books included with search results are ordered by ascending book `id`.
 
 ## Search Categories
@@ -1693,14 +2003,14 @@ Each category field:
 
 - **Method:** `GET`
 - **Full path:** `/api/categories`
-- **Purpose:** Search categories by English or Arabic name and return matching categories with their books.
+- **Purpose:** Search categories by English or Arabic category name and optionally filter their books by title.
 - **Success status:** `200 OK`
 
 ### Access Permissions
 
 - **Role:** User or Admin
 - **Authentication:** Required
-- **Middleware:** `auth:sanctum`
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`
 - **Ownership:** Not applicable
 
 ### Request Headers
@@ -1714,7 +2024,7 @@ None.
 
 ### Query Parameters
 
-The optional `search` query parameter is described above.
+The optional `category` and `bookname` query parameters are described above.
 
 ### Request Body
 
@@ -1748,11 +2058,12 @@ An empty match set returns `{"data":[]}`.
 
 ### Business Logic / Notes
 
-- Leading and trailing whitespace is trimmed from `search`.
-- English matching is case-insensitive.
-- Arabic matching uses the submitted text as a substring.
+- Leading and trailing whitespace is trimmed from both parameters.
+- English category names and English book titles are matched case-insensitively.
+- Arabic category names and Arabic book titles use the submitted text as a substring.
 - Matching categories are ordered by ascending `id`.
-- All books assigned to matching categories are included, ordered by ascending book `id`.
+- Without `bookname`, all books assigned to matching categories are included.
+- With `bookname`, only matching book titles are included, ordered by ascending book `id`.
 
 ## List Categories with Books
 
@@ -1767,7 +2078,7 @@ An empty match set returns `{"data":[]}`.
 
 - **Role:** User or Admin
 - **Authentication:** Required
-- **Middleware:** `auth:sanctum`
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`
 - **Ownership:** Not applicable
 
 ### Request Headers
@@ -1839,7 +2150,7 @@ None.
 
 - **Role:** User or Admin
 - **Authentication:** Required
-- **Middleware:** `auth:sanctum`
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`
 - **Ownership:** Not applicable
 
 ### Request Headers
@@ -1863,15 +2174,6 @@ None.
 - Type: `integer`
 - Required: No
 - Default: `1`
-
-**`per_page`**
-
-- Type: `integer`
-- Required: No
-- Default: `10` in the controller; currently ignored by the service.
-- Minimum: `1`
-- Maximum: `50`
-- Rules: `sometimes`, `integer`, `min:1`, `max:50`
 
 ### Request Body
 
@@ -1918,13 +2220,11 @@ The response is a paginated `BookCollectionResource`.
 
 - `404 Not Found`
   - No category matches `{category}`.
-- `422 Unprocessable Content`
-  - `per_page` is not an integer or is outside `1..50`.
 
 ### Business Logic / Notes
 
 - Books are ordered by ascending book `id`.
-- The endpoint validates `per_page`, but the current service uses a fixed page size of 30.
+- The endpoint uses a fixed page size of 30. Other query parameters, including `per_page`, are ignored.
 - Each item uses `BookCollectionResource`.
 
 ---
@@ -1938,13 +2238,13 @@ The response is a paginated `BookCollectionResource`.
 - **Method:** `POST`
 - **Full path:** `/api/orders`
 - **Purpose:** Create a borrowing order for the authenticated user.
-- **Success status:** `201 Created`
+- **Success status:** `200 OK`
 
 ### Access Permissions
 
 - **Role:** User
 - **Authentication:** Required
-- **Middleware:** `auth:sanctum`, `EnsureUserIsBorrower`
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`, `EnsureUserIsBorrower`
 - **Ownership:** The order is always assigned to the authenticated user.
 
 ### Request Headers
@@ -2071,16 +2371,41 @@ None.
 
 ### Successful Response
 
-- **Status:** `201 Created`
+- **Status:** `200 OK`
 
-`OrderResource` returns only ID, status, and total price under `data`.
+The response is an `OrderResource` under `data`. It includes payment fields and the loaded `items` relation.
 
 ```json
 {
   "data": {
     "id": 21,
+    "user_id": 7,
+    "due_date": null,
+    "borrow_days": 14,
+    "approved_at": null,
+    "returned_at": null,
+    "created_at": "2026-12-06T00:00:00.000000Z",
+    "delivery_address": "Damascus, Syria",
     "status": "preparing",
-    "total_price": "27.50"
+    "total_price": "27.50",
+    "paid_amount": "0.00",
+    "remaining_amount": "27.50",
+    "payment_status": "unpaid",
+    "items": [
+      {
+        "id": 31,
+        "book_id": 1,
+        "quantity": 2,
+        "item_price": "12.50",
+        "book": {
+          "id": 1,
+          "title_en": "A Sample Book",
+          "title_ar": "كتاب تجريبي",
+          "author": "Alex Author",
+          "image_url": "books/sample.jpg"
+        }
+      }
+    ]
   }
 }
 ```
@@ -2090,8 +2415,12 @@ Response fields:
 - `data.id`: `integer`
 - `data.status`: `string`, initially `preparing`
 - `data.total_price`: decimal value
+- `data.paid_amount`: decimal value
+- `data.remaining_amount`: decimal string
+- `data.payment_status`: `unpaid`, `partially_paid`, or `paid`
+- `data.items`: array of `OrderItemResource`; each item includes `id`, `book_id`, `quantity`, `item_price`, and loaded `book`
 
-Items, address, duration, due date, timestamps, and user are not included.
+The resource includes due date, duration, approval/return timestamps, creation timestamp, and delivery address. It does not include user, update timestamp, or reminder timestamp.
 
 ### Error Responses
 
@@ -2118,8 +2447,9 @@ Possible error keys:
 - `total_price` is the sum of `rent_price * quantity`; borrow days do not change the price.
 - The line item's `item_price` stores the book's current rent price.
 - Available copies are checked but are not decremented at creation.
-- Wallet balance is checked but is not deducted at creation.
+- The user's wallet balance must cover the total at creation, but no amount is deducted until the admin `send` action.
 - The wallet is deducted and copies are decremented later by the admin `send` action.
+- At send time, `paid_amount` is set to the lesser of the wallet's available balance before deduction and the order total. The entire order total is still deducted; the service does not recheck that the balance covers it at send time.
 - Saving a custom address updates the user's `address` immediately inside the transaction.
 - After creation, a notification is stored for each admin; Firebase push delivery is attempted for admins with a registered device token. Push failures are logged without failing the order request.
 
@@ -2136,7 +2466,7 @@ Possible error keys:
 
 - **Role:** User
 - **Authentication:** Required
-- **Middleware:** `auth:sanctum`, `EnsureUserIsBorrower`
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`, `EnsureUserIsBorrower`
 - **Ownership:** Scoped implicitly to the authenticated user
 
 ### Request Headers
@@ -2169,9 +2499,16 @@ None.
 - Required: No
 - Purpose: Include orders created on or before this date; must be on or after `from` when both are supplied.
 
+**`status`**
+
+- Type: `string`
+- Required: No
+- Allowed values: `preparing`, `sent`, `received`, `returned`, `canceled`
+- Purpose: Filter by order status.
+
 Fixed page size:
 
-- `per_page`: `30`
+- `per_page`: `10`
 
 ### Request Body
 
@@ -2181,62 +2518,56 @@ None.
 
 - **Status:** `200 OK`
 
-Raw Laravel paginator.
+Paginated `OrderResource` collection. Pagination metadata is nested under `links` and `meta`; each order uses the shared `OrderResource` shape.
 
 ```json
 {
-  "current_page": 1,
   "data": [
     {
       "id": 21,
       "user_id": 7,
-      "status": "sent",
-      "total_price": "27.50",
-      "due_date": "2026-12-20",
+      "due_date": "2026-12-20T00:00:00.000000Z",
       "borrow_days": 14,
       "approved_at": "2026-12-06T01:00:00.000000Z",
       "returned_at": null,
-      "delivery_address": "Damascus, Syria",
       "created_at": "2026-12-06T00:00:00.000000Z",
-      "updated_at": "2026-12-06T01:00:00.000000Z",
-      "order_items": [
+      "delivery_address": "Damascus, Syria",
+      "status": "sent",
+      "total_price": "27.50",
+      "paid_amount": "20.00",
+      "remaining_amount": "7.50",
+      "payment_status": "partially_paid",
+      "items": [
         {
           "id": 31,
-          "order_id": 21,
           "book_id": 1,
           "quantity": 2,
           "item_price": "12.50",
-          "created_at": "2026-12-06T00:00:00.000000Z",
-          "updated_at": "2026-12-06T00:00:00.000000Z",
           "book": {
             "id": 1,
             "title_en": "A Sample Book",
-            "title_ar": "كتاب تجريبي",
-            "author": "Alex Author",
-            "description_en": "A sample English description.",
-            "description_ar": "هذا وصف تجريبي باللغة العربية.",
-            "image_url": "books/sample.jpg",
-            "total_copies": 5,
-            "available_copies": 3,
-            "rent_price": "12.50",
-            "created_at": "2026-12-06T00:00:00.000000Z",
-            "updated_at": "2026-12-06T01:00:00.000000Z"
+            "image_url": "books/sample.jpg"
           }
         }
       ]
     }
   ],
-  "first_page_url": "http://localhost/api/my-orders?page=1",
-  "from": 1,
-  "last_page": 1,
-  "last_page_url": "http://localhost/api/my-orders?page=1",
-  "links": [],
-  "next_page_url": null,
-  "path": "http://localhost/api/my-orders",
-  "per_page": 30,
-  "prev_page_url": null,
-  "to": 1,
-  "total": 1
+  "links": {
+    "first": "http://localhost/api/my-orders?page=1",
+    "last": "http://localhost/api/my-orders?page=1",
+    "prev": null,
+    "next": null
+  },
+  "meta": {
+    "current_page": 1,
+    "from": 1,
+    "last_page": 1,
+    "links": [],
+    "path": "http://localhost/api/my-orders",
+    "per_page": 10,
+    "to": 1,
+    "total": 1
+  }
 }
 ```
 
@@ -2250,6 +2581,7 @@ Raw Laravel paginator.
 
 - Results are scoped with `$user->orders()`.
 - Optional date filters apply to `created_at`; results are sorted by `latest()`.
+- The optional `status` filter uses the order status enum.
 - `book.image_url` is the raw storage path, not a generated public URL.
 - The `user` relation is not loaded.
 
@@ -2266,7 +2598,7 @@ Raw Laravel paginator.
 
 - **Role:** User or Admin
 - **Authentication:** Required
-- **Middleware:** `auth:sanctum`, `UserPolicy::viewUserOrders`
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`, `UserPolicy::viewUserOrders`
 - **Ownership:** Admin or the target user.
 
 ### Request Headers
@@ -2303,23 +2635,27 @@ None.
 
 - **Status:** `200 OK`
 
-Returns the same raw paginator shape and order/item/book fields as `GET /api/my-orders`. The `user` relation is not loaded.
+Returns a paginated `OrderResource` collection with `data`, `links`, and `meta`. The `user` relation is not included.
 
 ```json
 {
-  "current_page": 1,
   "data": [],
-  "first_page_url": "http://localhost/api/users/7/orders?page=1",
-  "from": null,
-  "last_page": 1,
-  "last_page_url": "http://localhost/api/users/7/orders?page=1",
-  "links": [],
-  "next_page_url": null,
-  "path": "http://localhost/api/users/7/orders",
-  "per_page": 30,
-  "prev_page_url": null,
-  "to": null,
-  "total": 0
+  "links": {
+    "first": "http://localhost/api/users/7/orders?page=1",
+    "last": "http://localhost/api/users/7/orders?page=1",
+    "prev": null,
+    "next": null
+  },
+  "meta": {
+    "current_page": 1,
+    "from": null,
+    "last_page": 1,
+    "links": [],
+    "path": "http://localhost/api/users/7/orders",
+    "per_page": 30,
+    "to": null,
+    "total": 0
+  }
 }
 ```
 
@@ -2335,7 +2671,7 @@ Returns the same raw paginator shape and order/item/book fields as `GET /api/my-
 
 - The route now has no `EnsureUserIsBorrower` middleware.
 - Both admins and regular users can pass this route.
-- Results are newest first and loaded with `orderItems.book`.
+- Results are newest first, use a fixed page size of 30, and include each order's loaded `items` with nested raw book data.
 
 ## Get an Order
 
@@ -2350,7 +2686,7 @@ Returns the same raw paginator shape and order/item/book fields as `GET /api/my-
 
 - **Role:** User or Admin
 - **Authentication:** Required
-- **Middleware:** `auth:sanctum`, `OrderPolicy::view`
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`, `OrderPolicy::view`
 - **Ownership:** Admin or order owner.
 
 ### Request Headers
@@ -2379,60 +2715,43 @@ None.
 
 - **Status:** `200 OK`
 
-Raw Order model with `user`, `order_items`, and nested `book` objects.
+Returns an `OrderResource` wrapped under `data`. Although the controller loads the user, the resource does not expose it.
 
 ```json
 {
-  "id": 21,
-  "user_id": 7,
-  "status": "sent",
-  "total_price": "27.50",
-  "due_date": "2026-12-20",
-  "borrow_days": 14,
-  "approved_at": "2026-12-06T01:00:00.000000Z",
-  "returned_at": null,
-  "delivery_address": "Damascus, Syria",
-  "created_at": "2026-12-06T00:00:00.000000Z",
-  "updated_at": "2026-12-06T01:00:00.000000Z",
-  "user": {
-    "id": 7,
-    "name": "Jane Smith",
-    "username": "jane_smith",
-    "phone": "0991234567",
-    "role": "user",
-    "address": "Damascus, Syria",
-    "language": "en",
-    "phone_verified_at": null,
+  "data": {
+    "id": 21,
+    "user_id": 7,
+    "due_date": "2026-12-20T00:00:00.000000Z",
+    "borrow_days": 14,
+    "approved_at": "2026-12-06T01:00:00.000000Z",
+    "returned_at": null,
     "created_at": "2026-12-06T00:00:00.000000Z",
-    "updated_at": "2026-12-06T00:00:00.000000Z"
-  },
-  "order_items": [
-    {
-      "id": 31,
-      "order_id": 21,
-      "book_id": 1,
-      "quantity": 2,
-      "item_price": "12.50",
-      "created_at": "2026-12-06T00:00:00.000000Z",
-      "updated_at": "2026-12-06T00:00:00.000000Z",
-      "book": {
-        "id": 1,
-        "title_en": "A Sample Book",
-        "title_ar": "كتاب تجريبي",
-        "author": "Alex Author",
-        "description_en": "A sample English description.",
-        "description_ar": "هذا وصف تجريبي باللغة العربية.",
-        "image_url": "books/sample.jpg",
-        "total_copies": 5,
-        "available_copies": 3,
-        "rent_price": "12.50",
-        "created_at": "2026-12-06T00:00:00.000000Z",
-        "updated_at": "2026-12-06T01:00:00.000000Z"
+    "delivery_address": "Damascus, Syria",
+    "status": "sent",
+    "total_price": "27.50",
+    "paid_amount": "20.00",
+    "remaining_amount": "7.50",
+    "payment_status": "partially_paid",
+    "items": [
+      {
+        "id": 31,
+        "book_id": 1,
+        "quantity": 2,
+        "item_price": "12.50",
+        "book": {
+          "id": 1,
+          "title_en": "A Sample Book",
+          "title_ar": "كتاب تجريبي",
+          "image_url": "books/sample.jpg"
+        }
       }
-    }
-  ]
+    ]
+  }
 }
 ```
+
+The order fields are described in [OrderResource Shape](#orderresource-shape).
 
 ### Error Responses
 
@@ -2444,7 +2763,7 @@ Raw Order model with `user`, `order_items`, and nested `book` objects.
 
 ### Business Logic / Notes
 
-- The route loads `user` and `orderItems.book`.
+- The route loads `user` and `orderItems.book`; only the order items and books are exposed by `OrderResource`.
 - Decimal and timestamp serialization may vary by database configuration.
 
 ## Cancel an Order
@@ -2460,7 +2779,7 @@ Raw Order model with `user`, `order_items`, and nested `book` objects.
 
 - **Role:** User or Admin
 - **Authentication:** Required
-- **Middleware:** `auth:sanctum`, `OrderPolicy::cancel`
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`, `OrderPolicy::cancel`
 - **Ownership:** Admin or order owner.
 
 ### Request Headers
@@ -2534,14 +2853,14 @@ The controller returns `OrderResource`; it is wrapped under `data`.
 
 - **Method:** `GET`
 - **Full path:** `/api/admin/orders`
-- **Purpose:** List orders newest first, optionally filtered by approval date.
+- **Purpose:** List orders newest first, optionally filtered by approval date and status.
 - **Success status:** `200 OK`
 
 ### Access Permissions
 
 - **Role:** Admin
 - **Authentication:** Required
-- **Middleware:** `auth:sanctum`, `EnsureUserIsAdmin`
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`, `EnsureUserIsAdmin`
 - **Ownership:** Global; no owner restriction
 
 ### Request Headers
@@ -2573,9 +2892,16 @@ None.
 - Required: No
 - Purpose: Include orders approved on or before this date; must be on or after `from` when both are supplied.
 
+**`status`**
+
+- Type: `string`
+- Required: No
+- Allowed values: `preparing`, `sent`, `received`, `returned`, `canceled`
+- Purpose: Filter by order status.
+
 Fixed page size:
 
-- `per_page`: `30`
+- `per_page`: `10`
 
 ### Request Body
 
@@ -2585,23 +2911,27 @@ None.
 
 - **Status:** `200 OK`
 
-Raw Laravel paginator. Each order includes `user` and `order_items`, and each item includes `book`. The nested fields are the same as `GET /api/orders/{order}`.
+Paginated `OrderResource` collection. Each item in `data` uses the shared order shape; the user relation is not exposed.
 
 ```json
 {
-  "current_page": 1,
   "data": [],
-  "first_page_url": "http://localhost/api/admin/orders?page=1",
-  "from": null,
-  "last_page": 1,
-  "last_page_url": "http://localhost/api/admin/orders?page=1",
-  "links": [],
-  "next_page_url": null,
-  "path": "http://localhost/api/admin/orders",
-  "per_page": 30,
-  "prev_page_url": null,
-  "to": null,
-  "total": 0
+  "links": {
+    "first": "http://localhost/api/admin/orders?page=1",
+    "last": "http://localhost/api/admin/orders?page=1",
+    "prev": null,
+    "next": null
+  },
+  "meta": {
+    "current_page": 1,
+    "from": null,
+    "last_page": 1,
+    "links": [],
+    "path": "http://localhost/api/admin/orders",
+    "per_page": 10,
+    "to": null,
+    "total": 0
+  }
 }
 ```
 
@@ -2613,9 +2943,9 @@ Raw Laravel paginator. Each order includes `user` and `order_items`, and each it
 
 ### Business Logic / Notes
 
-- Query uses `latest()` and loads `user` plus `orderItems.book`.
+- Query uses `latest()` and loads `user` plus `orderItems.book`; the resource exposes only `items` and nested book data.
 - Optional `from` and `to` filters apply to `approved_at`.
-- No status filtering or status modification occurs.
+- Optional `status` filters by the order status enum.
 
 ## Send an Order
 
@@ -2630,7 +2960,7 @@ Raw Laravel paginator. Each order includes `user` and `order_items`, and each it
 
 - **Role:** Admin
 - **Authentication:** Required
-- **Middleware:** `auth:sanctum`, `EnsureUserIsAdmin`
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`, `EnsureUserIsAdmin`
 - **Ownership:** Not applicable
 
 ### Request Headers
@@ -2706,6 +3036,7 @@ Example status error:
 - Only `preparing` orders can be sent.
 - The user's wallet is locked and must exist.
 - The wallet is decremented by `order.total_price`.
+- `paid_amount` is set to the lesser of the wallet's available balance before deduction and the order total. The full order total is still deducted.
 - Each line item's quantity is decremented from the corresponding book's `available_copies`.
 - `approved_at` is set to the current time.
 - `due_date` is set to the current time plus `borrow_days`.
@@ -2725,7 +3056,7 @@ Example status error:
 
 - **Role:** Admin
 - **Authentication:** Required
-- **Middleware:** `auth:sanctum`, `EnsureUserIsAdmin`
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`, `EnsureUserIsAdmin`
 - **Ownership:** Not applicable
 
 ### Request Headers
@@ -2805,7 +3136,7 @@ Example:
 
 - **Role:** Admin
 - **Authentication:** Required
-- **Middleware:** `auth:sanctum`, `EnsureUserIsAdmin`
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`, `EnsureUserIsAdmin`
 - **Ownership:** Not applicable
 
 ### Request Headers
@@ -2892,7 +3223,7 @@ Example status error:
 
 - **Role:** Admin
 - **Authentication:** Required
-- **Middleware:** `auth:sanctum`, `EnsureUserIsAdmin`
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`, `EnsureUserIsAdmin`
 - **Ownership:** Global list
 
 ### Request Headers
@@ -2937,8 +3268,9 @@ None.
       "id": 7,
       "name": "Jane Smith",
       "username": "jane_smith",
-      "phone": "0991234567",
+      "phone": "+963991234567",
       "address": "Damascus, Syria",
+      "phone_verified_at": "2026-12-06T00:00:00.000000Z",
       "balance": "125.50"
     }
   ],
@@ -2968,6 +3300,7 @@ Each user field:
 - `username`: `string`
 - `phone`: `string`
 - `address`: `string|null`
+- `phone_verified_at`: date-time string or `null`
 - `balance`: decimal value or `null`
 
 ### Error Responses
@@ -2995,7 +3328,7 @@ Each user field:
 
 - **Role:** Admin
 - **Authentication:** Required
-- **Middleware:** `auth:sanctum`, `EnsureUserIsAdmin`
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`, `EnsureUserIsAdmin`
 - **Ownership:** Not applicable
 
 ### Request Headers
@@ -3032,8 +3365,9 @@ The route returns `new UserResource`, which is wrapped under `data`.
     "id": 7,
     "name": "Jane Smith",
     "username": "jane_smith",
-    "phone": "0991234567",
+    "phone": "+963991234567",
     "address": "Damascus, Syria",
+    "phone_verified_at": "2026-12-06T00:00:00.000000Z",
     "balance": "125.50"
   }
 }
@@ -3046,6 +3380,7 @@ Response fields are:
 - `data.username`: `string`
 - `data.phone`: `string`
 - `data.address`: `string|null`
+- `data.phone_verified_at`: date-time string or `null`
 - `data.balance`: decimal value or `null`
 
 ### Error Responses
@@ -3073,7 +3408,7 @@ Response fields are:
 
 - **Role:** Admin
 - **Authentication:** Required
-- **Middleware:** `auth:sanctum`, `EnsureUserIsAdmin`
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`, `EnsureUserIsAdmin`
 - **Ownership:** Not applicable
 
 ### Request Headers
@@ -3171,6 +3506,9 @@ Example balance-limit error:
 
 - The wallet is locked and updated inside a database transaction.
 - The amount is incremented only after the maximum-balance check passes.
+- After crediting the wallet, the credited amount is applied to the user's oldest unpaid orders in `sent`, `received`, or `returned` status, ordered by approval time and then ID. Each order's `paid_amount` is increased up to its remaining amount.
+- This updates order payment tracking without deducting the allocation from the wallet again; the credited amount remains in the wallet balance.
+- If the credit exceeds the outstanding amounts on eligible orders, the excess remains in the wallet.
 - No endpoint or wallet-service implementation refunds a wallet on cancellation or return.
 
 ---
@@ -3190,7 +3528,7 @@ Example balance-limit error:
 
 - **Role:** Admin
 - **Authentication:** Required
-- **Middleware:** `auth:sanctum`, `EnsureUserIsAdmin`
+- **Middleware:** `auth:sanctum`, `EnsurePhoneIsVerified`, `EnsureUserIsAdmin`
 
 #### Request Headers
 
@@ -3339,6 +3677,8 @@ Endpoints that return raw Laravel paginators use:
 - `to`: `integer|null`
 - `total`: `integer`
 
+Paginated API resource collections instead return `data`, `links`, and `meta`; the resource fields are described in the corresponding endpoint section.
+
 ## Category Shape
 
 Category resources use:
@@ -3348,35 +3688,36 @@ Category resources use:
 - `name_en`: `string`
 - `books`: array when the category resource includes a loaded `books` relation
 
-## Raw Order Shape
+## OrderResource Shape
 
-When an order is returned directly or in a raw paginator:
+Single-order endpoints wrap this resource in `data`. Order list endpoints return an array of these resources under `data`, with pagination in `links` and `meta`.
 
 - `id`: `integer`
 - `user_id`: `integer`
-- `status`: `preparing`, `sent`, `received`, `returned`, or `canceled`
-- `total_price`: decimal value
-- `due_date`: date string or `null`
+- `due_date`: date-time string or `null`
 - `borrow_days`: `integer`
 - `approved_at`: date-time string or `null`
 - `returned_at`: date-time string or `null`
-- `delivery_address`: `string`
 - `created_at`: date-time string
-- `updated_at`: date-time string
-- `reminder_sent_at`: date-time string or `null`
-- `user`: User object when loaded
-- `order_items`: array when loaded
+- `delivery_address`: `string`
+- `status`: `preparing`, `sent`, `received`, `returned`, or `canceled`
+- `total_price`: decimal value
+- `paid_amount`: decimal value
+- `remaining_amount`: decimal string with two decimal places; never below zero
+- `payment_status`: `unpaid`, `partially_paid`, or `paid`
+- `items`: `OrderItemResource` array when the order items are loaded
 
-## Raw Order Item Shape
+The resource does not return `updated_at`, `reminder_sent_at`, or `user`, even when the user relation is loaded.
+
+## OrderItemResource Shape
 
 - `id`: `integer`
-- `order_id`: `integer`
 - `book_id`: `integer`
 - `quantity`: `integer`
 - `item_price`: decimal value
-- `created_at`: date-time string
-- `updated_at`: date-time string
 - `book`: raw Book object when loaded
+
+Order action response snippets show only selected fields for brevity; the full response contains the fields above, including `items` when loaded.
 
 ## Raw User Shape
 
@@ -3401,7 +3742,7 @@ When an order is returned directly or in a raw paginator:
 2. **Receive does not validate copies or wallet state.** It only requires status `sent`.
 3. **Return does not refund the wallet or enforce return timing.** It restores available copies and sets `returned_at`, but it does not check `due_date`.
 4. **No end-user endpoint is implemented to mark an order as received.** The receive route is admin-only.
-5. **Public registration and login responses are raw User models.** `/api/me` and user-list/detail endpoints use `UserResource`, so their shapes differ.
+5. **Admin login returns a raw User model, while public registration and regular-user login return `UserResource`.** `/api/me` and user-list/detail endpoints also use `UserResource`.
 6. **Decimal fields are not universally cast.** Number-versus-string output is database-driver dependent.
 7. **Delete does not delete a book.** It leaves the row and image, zeroes the copy counters, and the record remains publicly visible.
 8. **The update copy count can increase available copies past `total_copies` consistency rules.** Negative changes cannot go below zero, but positive changes add equally to both counters.

@@ -15,7 +15,7 @@ class UserResource extends JsonResource
             'username' => $this->username,
             'phone' => $this->phone,
             'address' => $this->address,
-
+            'phone_verified_at' => $this->phone_verified_at,
             'balance' => $this->whenLoaded(
                 'wallet',
                 fn () => $this->wallet?->balance

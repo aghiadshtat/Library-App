@@ -54,11 +54,6 @@ class S {
     return Localizations.of<S>(context, S);
   }
 
-  /// `Book Library`
-  String get appTitle {
-    return Intl.message('Book Library', name: 'appTitle', desc: '', args: []);
-  }
-
   /// `Library Admin`
   String get adminAppTitle {
     return Intl.message(
@@ -109,16 +104,6 @@ class S {
     );
   }
 
-  /// `The admin dashboard will be built in the next step.`
-  String get adminDashboardComingSoon {
-    return Intl.message(
-      'The admin dashboard will be built in the next step.',
-      name: 'adminDashboardComingSoon',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Books Catalog`
   String get booksTitle {
     return Intl.message(
@@ -134,16 +119,6 @@ class S {
     return Intl.message(
       'Catalog Management',
       name: 'catalogManagement',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Browse the books in the library.`
-  String get booksSubtitle {
-    return Intl.message(
-      'Browse the books in the library.',
-      name: 'booksSubtitle',
       desc: '',
       args: [],
     );
@@ -199,6 +174,161 @@ class S {
     );
   }
 
+  /// `User name`
+  String get userName {
+    return Intl.message('User name', name: 'userName', desc: '', args: []);
+  }
+
+  /// `Address`
+  String get address {
+    return Intl.message('Address', name: 'address', desc: '', args: []);
+  }
+
+  /// `Actions`
+  String get operations {
+    return Intl.message('Actions', name: 'operations', desc: '', args: []);
+  }
+
+  /// `Add funds`
+  String get addFunds {
+    return Intl.message('Add funds', name: 'addFunds', desc: '', args: []);
+  }
+
+  /// `Search users by name...`
+  String get searchUsers {
+    return Intl.message(
+      'Search users by name...',
+      name: 'searchUsers',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Loading users...`
+  String get loadingUsers {
+    return Intl.message(
+      'Loading users...',
+      name: 'loadingUsers',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not load users. Please try again.`
+  String get usersLoadFailed {
+    return Intl.message(
+      'Could not load users. Please try again.',
+      name: 'usersLoadFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `There are no users to show.`
+  String get noUsers {
+    return Intl.message(
+      'There are no users to show.',
+      name: 'noUsers',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No users match your search.`
+  String get noUsersMatchSearch {
+    return Intl.message(
+      'No users match your search.',
+      name: 'noUsersMatchSearch',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not specified`
+  String get undefinedAddress {
+    return Intl.message(
+      'Not specified',
+      name: 'undefinedAddress',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add funds to wallet`
+  String get walletFundTitle {
+    return Intl.message(
+      'Add funds to wallet',
+      name: 'walletFundTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Amount`
+  String get walletFundAmount {
+    return Intl.message('Amount', name: 'walletFundAmount', desc: '', args: []);
+  }
+
+  /// `Enter a positive amount with up to two decimal places.`
+  String get walletFundInvalidAmount {
+    return Intl.message(
+      'Enter a positive amount with up to two decimal places.',
+      name: 'walletFundInvalidAmount',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Wallet funded successfully.`
+  String get walletFundSuccess {
+    return Intl.message(
+      'Wallet funded successfully.',
+      name: 'walletFundSuccess',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not add funds. Check the amount and try again.`
+  String get walletFundFailed {
+    return Intl.message(
+      'Could not add funds. Check the amount and try again.',
+      name: 'walletFundFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Total users: {count}`
+  String totalUsers(Object count) {
+    return Intl.message(
+      'Total users: $count',
+      name: 'totalUsers',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `{count} users per page`
+  String usersOnPage(Object count) {
+    return Intl.message(
+      '$count users per page',
+      name: 'usersOnPage',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `SYP {amount}`
+  String formattedBalance(Object amount) {
+    return Intl.message(
+      'SYP $amount',
+      name: 'formattedBalance',
+      desc: '',
+      args: [amount],
+    );
+  }
+
   /// `Add New Book`
   String get addNewBook {
     return Intl.message('Add New Book', name: 'addNewBook', desc: '', args: []);
@@ -224,16 +354,6 @@ class S {
     return Intl.message(
       'Book title in Arabic',
       name: 'bookTitleAr',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Author name`
-  String get bookAuthorName {
-    return Intl.message(
-      'Author name',
-      name: 'bookAuthorName',
       desc: '',
       args: [],
     );
@@ -299,10 +419,10 @@ class S {
     );
   }
 
-  /// `Rental fee (per day)`
+  /// `Rental fee `
   String get rentPricePerDayLabel {
     return Intl.message(
-      'Rental fee (per day)',
+      'Rental fee ',
       name: 'rentPricePerDayLabel',
       desc: '',
       args: [],
@@ -319,40 +439,10 @@ class S {
     );
   }
 
-  /// `Category (English)`
-  String get categoryEnglish {
-    return Intl.message(
-      'Category (English)',
-      name: 'categoryEnglish',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Category (Arabic)`
-  String get categoryArabic {
-    return Intl.message(
-      'Category (Arabic)',
-      name: 'categoryArabic',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Choose a category`
-  String get selectCategory {
-    return Intl.message(
-      'Choose a category',
-      name: 'selectCategory',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Choose one category. It will be shared by both language labels.`
+  /// `Choose up to 3 categories. Selected categories appear below.`
   String get bookCategoriesHint {
     return Intl.message(
-      'Choose one category. It will be shared by both language labels.',
+      'Choose up to 3 categories. Selected categories appear below.',
       name: 'bookCategoriesHint',
       desc: '',
       args: [],
@@ -389,6 +479,41 @@ class S {
     );
   }
 
+  /// `Add`
+  String get addCategory {
+    return Intl.message('Add', name: 'addCategory', desc: '', args: []);
+  }
+
+  /// `Selected: {count} / 3`
+  String categoryDialogSelectedCount(int count) {
+    return Intl.message(
+      'Selected: $count / 3',
+      name: 'categoryDialogSelectedCount',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `{count}/3 selected`
+  String categoryFieldSelectedCount(int count) {
+    return Intl.message(
+      '$count/3 selected',
+      name: 'categoryFieldSelectedCount',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Done ({count})`
+  String doneSelectingCategories(int count) {
+    return Intl.message(
+      'Done ($count)',
+      name: 'doneSelectingCategories',
+      desc: '',
+      args: [count],
+    );
+  }
+
   /// `Could not load categories.`
   String get categoriesLoadFailed {
     return Intl.message(
@@ -399,10 +524,10 @@ class S {
     );
   }
 
-  /// `Choose one category.`
+  /// `Choose at least one category.`
   String get selectBookCategory {
     return Intl.message(
-      'Choose one category.',
+      'Choose at least one category.',
       name: 'selectBookCategory',
       desc: '',
       args: [],
@@ -454,16 +579,6 @@ class S {
     return Intl.message(
       'Enter a valid, non-negative rental fee.',
       name: 'invalidRentPrice',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Cover image (optional)`
-  String get coverImageOptional {
-    return Intl.message(
-      'Cover image (optional)',
-      name: 'coverImageOptional',
       desc: '',
       args: [],
     );
@@ -754,16 +869,6 @@ class S {
     return Intl.message('Sign out', name: 'logoutButton', desc: '', args: []);
   }
 
-  /// `Welcome, {name}`
-  String welcomeAdmin(Object name) {
-    return Intl.message(
-      'Welcome, $name',
-      name: 'welcomeAdmin',
-      desc: '',
-      args: [name],
-    );
-  }
-
   /// `العربية`
   String get switchToArabic {
     return Intl.message('العربية', name: 'switchToArabic', desc: '', args: []);
@@ -819,11 +924,6 @@ class S {
     );
   }
 
-  /// `View all`
-  String get viewAll {
-    return Intl.message('View all', name: 'viewAll', desc: '', args: []);
-  }
-
   /// `No books match your search.`
   String get noBooksMatchSearch {
     return Intl.message(
@@ -832,66 +932,6 @@ class S {
       desc: '',
       args: [],
     );
-  }
-
-  /// `Unavailable`
-  String get bookUnavailable {
-    return Intl.message(
-      'Unavailable',
-      name: 'bookUnavailable',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Add to favorites`
-  String get addToFavorites {
-    return Intl.message(
-      'Add to favorites',
-      name: 'addToFavorites',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Remove from favorites`
-  String get removeFromFavorites {
-    return Intl.message(
-      'Remove from favorites',
-      name: 'removeFromFavorites',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Add to cart`
-  String get addToCart {
-    return Intl.message('Add to cart', name: 'addToCart', desc: '', args: []);
-  }
-
-  /// `Open cart`
-  String get openCart {
-    return Intl.message('Open cart', name: 'openCart', desc: '', args: []);
-  }
-
-  /// `Home`
-  String get home {
-    return Intl.message('Home', name: 'home', desc: '', args: []);
-  }
-
-  /// `Orders`
-  String get orders {
-    return Intl.message('Orders', name: 'orders', desc: '', args: []);
-  }
-
-  /// `Favorites`
-  String get favorites {
-    return Intl.message('Favorites', name: 'favorites', desc: '', args: []);
-  }
-
-  /// `Profile`
-  String get profile {
-    return Intl.message('Profile', name: 'profile', desc: '', args: []);
   }
 
   /// `This page will be added in a later step.`
@@ -914,36 +954,6 @@ class S {
     );
   }
 
-  /// `All {category} books will be shown later.`
-  String categoryBooksAddedLater(Object category) {
-    return Intl.message(
-      'All $category books will be shown later.',
-      name: 'categoryBooksAddedLater',
-      desc: '',
-      args: [category],
-    );
-  }
-
-  /// `No more copies of this book are available.`
-  String get noMoreCopiesAvailable {
-    return Intl.message(
-      'No more copies of this book are available.',
-      name: 'noMoreCopiesAvailable',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Added "{bookTitle}" to your cart.`
-  String bookAddedToCart(Object bookTitle) {
-    return Intl.message(
-      'Added "$bookTitle" to your cart.',
-      name: 'bookAddedToCart',
-      desc: '',
-      args: [bookTitle],
-    );
-  }
-
   /// `Author: {author}`
   String bookAuthor(Object author) {
     return Intl.message(
@@ -951,26 +961,6 @@ class S {
       name: 'bookAuthor',
       desc: '',
       args: [author],
-    );
-  }
-
-  /// `Category: {category}`
-  String bookCategory(Object category) {
-    return Intl.message(
-      'Category: $category',
-      name: 'bookCategory',
-      desc: '',
-      args: [category],
-    );
-  }
-
-  /// `Rental fee: {fee}`
-  String bookRentalFee(Object fee) {
-    return Intl.message(
-      'Rental fee: $fee',
-      name: 'bookRentalFee',
-      desc: '',
-      args: [fee],
     );
   }
 
@@ -984,84 +974,9 @@ class S {
     );
   }
 
-  /// `Cart`
-  String get cart {
-    return Intl.message('Cart', name: 'cart', desc: '', args: []);
-  }
-
-  /// `Your cart is empty.`
-  String get cartEmpty {
-    return Intl.message(
-      'Your cart is empty.',
-      name: 'cartEmpty',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Remove from cart`
-  String get removeFromCart {
-    return Intl.message(
-      'Remove from cart',
-      name: 'removeFromCart',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Estimated total: {total}`
-  String estimatedTotal(Object total) {
-    return Intl.message(
-      'Estimated total: $total',
-      name: 'estimatedTotal',
-      desc: '',
-      args: [total],
-    );
-  }
-
-  /// `Fiction`
-  String get categoryFiction {
-    return Intl.message('Fiction', name: 'categoryFiction', desc: '', args: []);
-  }
-
-  /// `Science`
-  String get categoryScience {
-    return Intl.message('Science', name: 'categoryScience', desc: '', args: []);
-  }
-
-  /// `History`
-  String get categoryHistory {
-    return Intl.message('History', name: 'categoryHistory', desc: '', args: []);
-  }
-
-  /// `Literature`
-  String get categoryLiterature {
-    return Intl.message(
-      'Literature',
-      name: 'categoryLiterature',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Retry`
   String get retry {
     return Intl.message('Retry', name: 'retry', desc: '', args: []);
-  }
-
-  /// `Welcome back`
-  String get loginTitle {
-    return Intl.message('Welcome back', name: 'loginTitle', desc: '', args: []);
-  }
-
-  /// `Log in to continue to the library.`
-  String get loginSubtitle {
-    return Intl.message(
-      'Log in to continue to the library.',
-      name: 'loginSubtitle',
-      desc: '',
-      args: [],
-    );
   }
 
   /// `Phone number or username`
@@ -1104,66 +1019,6 @@ class S {
     return Intl.message('Log in', name: 'loginButton', desc: '', args: []);
   }
 
-  /// `Don't have an account?`
-  String get noAccount {
-    return Intl.message(
-      'Don\'t have an account?',
-      name: 'noAccount',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Create account`
-  String get createAccount {
-    return Intl.message(
-      'Create account',
-      name: 'createAccount',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Create your account`
-  String get registerTitle {
-    return Intl.message(
-      'Create your account',
-      name: 'registerTitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Enter your details to join the library.`
-  String get registerSubtitle {
-    return Intl.message(
-      'Enter your details to join the library.',
-      name: 'registerSubtitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Full name`
-  String get fullName {
-    return Intl.message('Full name', name: 'fullName', desc: '', args: []);
-  }
-
-  /// `Username`
-  String get username {
-    return Intl.message('Username', name: 'username', desc: '', args: []);
-  }
-
-  /// `A unique sign-in name: 3–30 lowercase English letters, numbers, or underscores.`
-  String get usernameHelp {
-    return Intl.message(
-      'A unique sign-in name: 3–30 lowercase English letters, numbers, or underscores.',
-      name: 'usernameHelp',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Phone number`
   String get phoneNumber {
     return Intl.message(
@@ -1174,81 +1029,11 @@ class S {
     );
   }
 
-  /// `Confirm password`
-  String get confirmPassword {
-    return Intl.message(
-      'Confirm password',
-      name: 'confirmPassword',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Already have an account?`
-  String get alreadyHaveAccount {
-    return Intl.message(
-      'Already have an account?',
-      name: 'alreadyHaveAccount',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Create account`
-  String get registerButton {
-    return Intl.message(
-      'Create account',
-      name: 'registerButton',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `This field is required.`
   String get requiredField {
     return Intl.message(
       'This field is required.',
       name: 'requiredField',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Use 3–30 lowercase English letters, numbers, or underscores.`
-  String get usernameInvalid {
-    return Intl.message(
-      'Use 3–30 lowercase English letters, numbers, or underscores.',
-      name: 'usernameInvalid',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Enter exactly 10 digits.`
-  String get phoneInvalid {
-    return Intl.message(
-      'Enter exactly 10 digits.',
-      name: 'phoneInvalid',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Password must be at least 8 characters.`
-  String get passwordTooShort {
-    return Intl.message(
-      'Password must be at least 8 characters.',
-      name: 'passwordTooShort',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Passwords do not match.`
-  String get passwordsDoNotMatch {
-    return Intl.message(
-      'Passwords do not match.',
-      name: 'passwordsDoNotMatch',
       desc: '',
       args: [],
     );
@@ -1269,16 +1054,6 @@ class S {
     return Intl.message(
       'Could not log in. Please try again.',
       name: 'loginFailed',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Could not create your account. Check your details and try again.`
-  String get registrationFailed {
-    return Intl.message(
-      'Could not create your account. Check your details and try again.',
-      name: 'registrationFailed',
       desc: '',
       args: [],
     );
@@ -1309,16 +1084,6 @@ class S {
     return Intl.message(
       'The server is temporarily unavailable. Please try again.',
       name: 'serverError',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Review and manage current book borrow requests.`
-  String get borrowRequestsSubtitle {
-    return Intl.message(
-      'Review and manage current book borrow requests.',
-      name: 'borrowRequestsSubtitle',
       desc: '',
       args: [],
     );
@@ -1391,16 +1156,6 @@ class S {
       name: 'borrowedCount',
       desc: '',
       args: [count],
-    );
-  }
-
-  /// `Loaded requests`
-  String get loadedRequests {
-    return Intl.message(
-      'Loaded requests',
-      name: 'loadedRequests',
-      desc: '',
-      args: [],
     );
   }
 
@@ -1484,11 +1239,116 @@ class S {
     );
   }
 
-  /// `Borrow duration`
-  String get borrowDuration {
+  /// `Paid`
+  String get paid {
+    return Intl.message('Paid', name: 'paid', desc: '', args: []);
+  }
+
+  /// `Unpaid`
+  String get unpaid {
+    return Intl.message('Unpaid', name: 'unpaid', desc: '', args: []);
+  }
+
+  /// `Partially paid`
+  String get partially_paid {
     return Intl.message(
-      'Borrow duration',
-      name: 'borrowDuration',
+      'Partially paid',
+      name: 'partially_paid',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Remaining amount`
+  String get remainingAmount {
+    return Intl.message(
+      'Remaining amount',
+      name: 'remainingAmount',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `duration`
+  String get borrowDuration {
+    return Intl.message('duration', name: 'borrowDuration', desc: '', args: []);
+  }
+
+  /// `Select user`
+  String get selectUser {
+    return Intl.message('Select user', name: 'selectUser', desc: '', args: []);
+  }
+
+  /// `Select a user to view their borrowing history.`
+  String get chooseUserPrompt {
+    return Intl.message(
+      'Select a user to view their borrowing history.',
+      name: 'chooseUserPrompt',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Borrowing history`
+  String get userBorrowHistory {
+    return Intl.message(
+      'Borrowing history',
+      name: 'userBorrowHistory',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This user has no borrow requests.`
+  String get noUserOrders {
+    return Intl.message(
+      'This user has no borrow requests.',
+      name: 'noUserOrders',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Request`
+  String get requestColumn {
+    return Intl.message('Request', name: 'requestColumn', desc: '', args: []);
+  }
+
+  /// `Borrow date`
+  String get borrowingDate {
+    return Intl.message(
+      'Borrow date',
+      name: 'borrowingDate',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Return date`
+  String get returnDate {
+    return Intl.message('Return date', name: 'returnDate', desc: '', args: []);
+  }
+
+  /// `Fees`
+  String get fees {
+    return Intl.message('Fees', name: 'fees', desc: '', args: []);
+  }
+
+  /// `Payment status`
+  String get paymentStatus {
+    return Intl.message(
+      'Payment status',
+      name: 'paymentStatus',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Request status`
+  String get requestStatus {
+    return Intl.message(
+      'Request status',
+      name: 'requestStatus',
       desc: '',
       args: [],
     );
@@ -1712,16 +1572,6 @@ class S {
   /// `Dismiss`
   String get dismiss {
     return Intl.message('Dismiss', name: 'dismiss', desc: '', args: []);
-  }
-
-  /// `Something went wrong. Please try again.`
-  String get unexpectedError {
-    return Intl.message(
-      'Something went wrong. Please try again.',
-      name: 'unexpectedError',
-      desc: '',
-      args: [],
-    );
   }
 }
 

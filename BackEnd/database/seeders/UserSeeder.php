@@ -14,7 +14,7 @@ class UserSeeder extends Seeder
             ['username' => 'aghiadshtat'],
             [
                 'name' => 'Aghiad Shtat',
-                'phone' => '0998564347',
+                'phone' => '+963998564347',
                 'role' => UserRole::Admin,
                 'phone_verified_at' => now(),
                 'password' => '123456789',
@@ -25,7 +25,7 @@ class UserSeeder extends Seeder
             ['username' => 'aaa'],
             [
                 'name' => 'aaa',
-                'phone' => '0998564348',
+                'phone' => '+963998564348',
                 'role' => UserRole::Admin,
                 'phone_verified_at' => now(),
                 'password' => '12121212',
@@ -36,7 +36,7 @@ class UserSeeder extends Seeder
             ['username' => 'ismailhaider'],
             [
                 'name' => 'ismail haider',
-                'phone' => '0999999999',
+                'phone' => '+963936703719',
                 'role' => UserRole::User,
                 'phone_verified_at' => now(),
                 'password' => '123456789',
@@ -47,7 +47,7 @@ class UserSeeder extends Seeder
             ['username' => 'sss'],
             [
                 'name' => 'sss',
-                'phone' => '0999999998',
+                'phone' => '+963999999999',
                 'role' => UserRole::User,
                 'phone_verified_at' => now(),
                 'password' => '12121212',

@@ -37,6 +37,16 @@ class AuthService {
     return AuthUser.fromJson(Map<String, dynamic>.from(body['user'] as Map));
   }
 
+  Future<void> registerDeviceToken(
+    String token, {
+    required String platform,
+  }) async {
+    await _apiClient.post(
+      '/device-tokens',
+      data: {'token': token, 'platform': platform},
+    );
+  }
+
   Future<void> logout({String? token}) async {
     final options = token == null
         ? null

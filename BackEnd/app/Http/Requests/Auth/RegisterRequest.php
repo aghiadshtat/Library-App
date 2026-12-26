@@ -34,8 +34,7 @@ class RegisterRequest extends FormRequest
             'phone' => [
                 'required',
                 'string',
-                'digits:10',
-                'regex:/^09/',
+                'regex:/^\+9639[0-9]{8}$/',
                 'unique:users,phone',
             ],
 
@@ -57,7 +56,7 @@ class RegisterRequest extends FormRequest
             'username.unique' => 'username is already taken.',
 
             'phone.required' => 'phone is required.',
-            'phone.digits' => 'phone must be 10 digits.',
+            'phone.digits' => 'phone must be 12 digits.',
             'phone.unique' => 'phone is already taken.',
 
             'password.required' => 'password is required.',

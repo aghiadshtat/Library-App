@@ -15,6 +15,7 @@ class AppColors {
   static const background = Color(0xFFF7F2EC);
   static const surface = Color(0xFFFFFFFF);
   static const cardBackground = Color(0xFFEFE5DA);
+  static const orderCardBackground = Color(0xFFFDFBF7);
 
   // Transparent colors
   static const primaryTransparent = Color(0x33795548);

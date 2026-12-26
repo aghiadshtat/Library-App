@@ -66,7 +66,7 @@ void main() {
     expect(() => OrderStatus.fromString('unknown'), throwsFormatException);
   });
 
-  test('loads date filters and filters statuses on the current page', () async {
+  test('loads date and status filters from the API', () async {
     final adapter = _OrdersAdapter()
       ..orders[1] = _orderJson(1, 'preparing')
       ..orders[2] = _orderJson(2, 'sent');
@@ -87,8 +87,15 @@ void main() {
     expect(provider.lastPage, 2);
     expect(provider.total, 2);
 
-    provider.setStatusFilter(OrderStatusFilter.sent);
-    expect(provider.filteredOrders.map((order) => order.id), [2]);
+    await provider.setStatusFilter(OrderStatusFilter.sent);
+
+    expect(adapter.requestedParameters.last, {
+      'page': 1,
+      'from': '2026-12-01',
+      'to': '2026-12-10',
+      'status': 'sent',
+    });
+    expect(provider.orders.map((order) => order.id), [2]);
   });
 
   test(
@@ -223,12 +230,21 @@ class _OrdersAdapter implements HttpClientAdapter {
       requestedParameters.add(
         Map<String, dynamic>.from(options.queryParameters),
       );
-      final pageOrders = orders.values.toList()
-        ..sort((first, second) => (first['id'] as int) - (second['id'] as int));
+      final pageOrders =
+          orders.values
+              .where(
+                (order) =>
+                    options.queryParameters['status'] == null ||
+                    order['status'] == options.queryParameters['status'],
+              )
+              .toList()
+            ..sort(
+              (first, second) => (first['id'] as int) - (second['id'] as int),
+            );
       return _jsonResponse({
         'current_page': 1,
         'data': pageOrders,
-        'last_page': 2,
+        'last_page': options.queryParameters['status'] == null ? 2 : 1,
         'total': pageOrders.length,
       });
     }

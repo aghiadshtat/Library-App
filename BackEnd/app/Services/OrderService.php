@@ -157,11 +157,12 @@ public function createOrder(User $user, array $data): Order
                 ];
             }
 
-            if ($wallet->balance < $order->total_price) {
-                throw ValidationException::withMessages([
-                    'wallet' => 'Insufficient wallet balance.',
-                ]);
-            }
+            $availableBalance = max((float) $wallet->balance, 0);
+
+            $paidAmount = min(
+                $availableBalance,
+                (float) $order->total_price
+            );
 
             $wallet->decrement('balance', $order->total_price);
 
@@ -176,6 +177,7 @@ public function createOrder(User $user, array $data): Order
                 'status' => OrderStatus::Sent,
                 'approved_at' => now(),
                 'due_date' => now()->addDays($order->borrow_days),
+                'paid_amount' => $paidAmount,
             ]);
 
             return $order->refresh()->load('orderItems.book');
@@ -257,7 +259,7 @@ public function createOrder(User $user, array $data): Order
     }
     public function cancelOrder(Order $order): Order
     {
-        return DB::transaction(function () use ($order) {
+        $order = DB::transaction(function () use ($order) {
 
             $order = Order::whereKey($order->id)
                 ->lockForUpdate()
@@ -275,6 +277,9 @@ public function createOrder(User $user, array $data): Order
 
             return $order->refresh()->load('orderItems.book');
         });
+
+        $this->notifyOrderStatusChangedSafely($order);
+        return $order;
     }
 
     public function getUserOrders(User $user, array $filters)
@@ -302,7 +307,7 @@ public function createOrder(User $user, array $data): Order
                 fn ($query, $status) => $query->where('status', $status)
             )
             ->latest()
-            ->paginate(30);
+            ->paginate(10);
     }
     public function getAllOrders(array $filters)
     {
@@ -332,7 +337,7 @@ public function createOrder(User $user, array $data): Order
                 $filters['status'] ?? null,
                 fn ($query, $status) => $query->where('status', $status)
             )
-            ->paginate(30);
+            ->paginate(10);
     }
 
     private function notifyOrderStatusChangedSafely(Order $order): void

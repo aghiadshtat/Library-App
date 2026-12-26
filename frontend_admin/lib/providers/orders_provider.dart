@@ -30,8 +30,24 @@ class OrdersProvider extends ChangeNotifier {
   BorrowingDashboardStatistics? _dashboardStatistics;
   bool _isLoadingDashboardStatistics = false;
   AppException? _dashboardStatisticsError;
+  List<Order> _userOrders = [];
+  int? _userOrdersUserId;
+  int _userOrdersCurrentPage = 1;
+  int _userOrdersLastPage = 1;
+  int _userOrdersTotal = 0;
+  bool _isLoadingUserOrders = false;
+  AppException? _userOrdersError;
+  int _userOrdersRequestGeneration = 0;
+  int? _failedUserOrdersPage;
 
   List<Order> get orders => List.unmodifiable(_orders);
+  List<Order> get userOrders => List.unmodifiable(_userOrders);
+  int? get userOrdersUserId => _userOrdersUserId;
+  int get userOrdersCurrentPage => _userOrdersCurrentPage;
+  int get userOrdersLastPage => _userOrdersLastPage;
+  int get userOrdersTotal => _userOrdersTotal;
+  bool get isLoadingUserOrders => _isLoadingUserOrders;
+  AppException? get userOrdersError => _userOrdersError;
   BorrowingDashboardStatistics? get dashboardStatistics => _dashboardStatistics;
   bool get isLoadingDashboardStatistics => _isLoadingDashboardStatistics;
   AppException? get dashboardStatisticsError => _dashboardStatisticsError;
@@ -48,18 +64,6 @@ class OrdersProvider extends ChangeNotifier {
   bool isUpdatingAction(int id, OrderStatus status) =>
       _updatingOrderActions[id] == status;
 
-  List<Order> get filteredOrders {
-    if (_statusFilter == OrderStatusFilter.all) {
-      return orders;
-    }
-    final status = OrderStatus.values.byName(_statusFilter.name);
-    return List.unmodifiable(_orders.where((order) => order.status == status));
-  }
-
-  int countForStatus(OrderStatus status) {
-    return _orders.where((order) => order.status == status).length;
-  }
-
   Future<void> loadOrders({int page = 1}) async {
     if (page < 1 || page > _lastPage) {
       return;
@@ -74,6 +78,9 @@ class OrdersProvider extends ChangeNotifier {
         page: page,
         from: _formatDate(_fromDate),
         to: _formatDate(_toDate),
+        status: _statusFilter == OrderStatusFilter.all
+            ? null
+            : _statusFilter.name,
       );
       if (generation != _requestGeneration) {
         return;
@@ -101,6 +108,69 @@ class OrdersProvider extends ChangeNotifier {
     }
   }
 
+  Future<void> loadUserOrders({required int userId, int page = 1}) async {
+    if (page < 1 ||
+        (_userOrdersUserId == userId && page > _userOrdersLastPage)) {
+      return;
+    }
+
+    final generation = ++_userOrdersRequestGeneration;
+    if (_userOrdersUserId != userId) {
+      _userOrders = [];
+      _userOrdersCurrentPage = 1;
+      _userOrdersLastPage = 1;
+      _userOrdersTotal = 0;
+    }
+    _userOrdersUserId = userId;
+    _userOrdersError = null;
+    _isLoadingUserOrders = true;
+    notifyListeners();
+
+    try {
+      final result = await _ordersService.getUserOrders(
+        userId: userId,
+        page: page,
+      );
+      if (generation != _userOrdersRequestGeneration) {
+        return;
+      }
+      _userOrders = result.orders;
+      _userOrdersCurrentPage = result.currentPage;
+      _userOrdersLastPage = result.lastPage;
+      _userOrdersTotal = result.total;
+      _failedUserOrdersPage = null;
+    } on AppException catch (error) {
+      if (generation == _userOrdersRequestGeneration) {
+        _userOrdersError = error;
+        _failedUserOrdersPage = page;
+      }
+    } catch (error) {
+      if (generation == _userOrdersRequestGeneration) {
+        _userOrdersError = AppException(
+          type: AppExceptionType.unknown,
+          message: error.toString(),
+        );
+        _failedUserOrdersPage = page;
+      }
+    } finally {
+      if (generation == _userOrdersRequestGeneration) {
+        _isLoadingUserOrders = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<void> retryUserOrders() {
+    final userId = _userOrdersUserId;
+    if (userId == null) {
+      return Future.value();
+    }
+    return loadUserOrders(
+      userId: userId,
+      page: _failedUserOrdersPage ?? _userOrdersCurrentPage,
+    );
+  }
+
   Future<void> setDateRange({DateTime? from, DateTime? to}) async {
     _fromDate = from;
     _toDate = to;
@@ -109,9 +179,12 @@ class OrdersProvider extends ChangeNotifier {
 
   Future<void> clearDateRange() => setDateRange();
 
-  void setStatusFilter(OrderStatusFilter filter) {
+  Future<void> setStatusFilter(OrderStatusFilter filter) async {
+    if (_statusFilter == filter) {
+      return;
+    }
     _statusFilter = filter;
-    notifyListeners();
+    await loadOrders(page: 1);
   }
 
   void clearUpdateError() {

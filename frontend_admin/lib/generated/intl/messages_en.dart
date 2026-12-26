@@ -22,56 +22,54 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m0(count) => "Available copies: ${count}";
 
-  static String m1(bookTitle) => "Added \"${bookTitle}\" to your cart.";
+  static String m1(author) => "Author: ${author}";
 
-  static String m2(author) => "Author: ${author}";
+  static String m2(count) => "${count} borrows";
 
-  static String m3(category) => "Category: ${category}";
+  static String m3(id) => "Are you sure you want to cancel order #${id}?";
 
-  static String m4(fee) => "Rental fee: ${fee}";
+  static String m4(count) => "Selected: ${count} / 3";
 
-  static String m5(count) => "${count} borrows";
+  static String m5(count) => "${count}/3 selected";
 
-  static String m6(id) => "Are you sure you want to cancel order #${id}?";
+  static String m6(count) => "${count} days";
 
-  static String m7(category) => "All ${category} books will be shown later.";
-
-  static String m8(count) => "${count} days";
-
-  static String m9(bookTitle) =>
+  static String m7(bookTitle) =>
       "Delete \"${bookTitle}\" by setting its copy counts to zero? Books with borrowed copies cannot be deleted.";
 
-  static String m10(total) => "Estimated total: ${total}";
+  static String m8(count) => "Done (${count})";
 
-  static String m11(id) => "Mark order #${id} as received?";
+  static String m9(amount) => "SYP ${amount}";
 
-  static String m12(id) =>
+  static String m10(id) => "Mark order #${id} as received?";
+
+  static String m11(id) =>
       "Mark order #${id} as returned and make its copies available again?";
 
-  static String m13(id) => "Order #${id}";
+  static String m12(id) => "Order #${id}";
 
-  static String m14(current, last) => "Page ${current} of ${last}";
+  static String m13(current, last) => "Page ${current} of ${last}";
 
-  static String m15(id) =>
+  static String m14(id) =>
       "Send order #${id}? The borrower\'s wallet will be charged and the copies will be reserved.";
 
-  static String m16(count) => "Total books: ${count}";
+  static String m15(count) => "Total books: ${count}";
 
-  static String m17(name) => "Welcome, ${name}";
+  static String m16(count) => "Total users: ${count}";
+
+  static String m17(count) => "${count} users per page";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
+    "addCategory": MessageLookupByLibrary.simpleMessage("Add"),
     "addEditBook": MessageLookupByLibrary.simpleMessage("Add / Edit Book"),
+    "addFunds": MessageLookupByLibrary.simpleMessage("Add funds"),
     "addNewBook": MessageLookupByLibrary.simpleMessage("Add New Book"),
-    "addToCart": MessageLookupByLibrary.simpleMessage("Add to cart"),
-    "addToFavorites": MessageLookupByLibrary.simpleMessage("Add to favorites"),
+    "address": MessageLookupByLibrary.simpleMessage("Address"),
     "adminAccessDenied": MessageLookupByLibrary.simpleMessage(
       "This account does not have administrator access.",
     ),
     "adminAppTitle": MessageLookupByLibrary.simpleMessage("Library Admin"),
-    "adminDashboardComingSoon": MessageLookupByLibrary.simpleMessage(
-      "The admin dashboard will be built in the next step.",
-    ),
     "adminLoginSubtitle": MessageLookupByLibrary.simpleMessage(
       "Sign in to manage the library dashboard.",
     ),
@@ -79,21 +77,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "Administrator sign in",
     ),
     "all": MessageLookupByLibrary.simpleMessage("All"),
-    "alreadyHaveAccount": MessageLookupByLibrary.simpleMessage(
-      "Already have an account?",
-    ),
-    "appTitle": MessageLookupByLibrary.simpleMessage("Book Library"),
     "availableCopies": m0,
-    "bookAddedToCart": m1,
-    "bookAuthor": m2,
-    "bookAuthorName": MessageLookupByLibrary.simpleMessage("Author name"),
+    "bookAuthor": m1,
     "bookAuthorNameEnglish": MessageLookupByLibrary.simpleMessage(
       "Author (English only)",
     ),
     "bookCategoriesHint": MessageLookupByLibrary.simpleMessage(
-      "Choose one category. It will be shared by both language labels.",
+      "Choose up to 3 categories. Selected categories appear below.",
     ),
-    "bookCategory": m3,
     "bookCategoryLabel": MessageLookupByLibrary.simpleMessage("Book category"),
     "bookCreateFailed": MessageLookupByLibrary.simpleMessage(
       "Could not add the book. Check the details and try again.",
@@ -119,12 +110,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "bookDetailsLoadFailed": MessageLookupByLibrary.simpleMessage(
       "Could not load this book. Please try again.",
     ),
-    "bookRentalFee": m4,
     "bookTitleAr": MessageLookupByLibrary.simpleMessage("Book title in Arabic"),
     "bookTitleEn": MessageLookupByLibrary.simpleMessage(
       "Book title in English",
     ),
-    "bookUnavailable": MessageLookupByLibrary.simpleMessage("Unavailable"),
     "bookUpdateFailed": MessageLookupByLibrary.simpleMessage(
       "Could not update the book. Check the details and try again.",
     ),
@@ -138,91 +127,74 @@ class MessageLookup extends MessageLookupByLibrary {
     "booksLoadFailed": MessageLookupByLibrary.simpleMessage(
       "Could not load books. Please try again.",
     ),
-    "booksSubtitle": MessageLookupByLibrary.simpleMessage(
-      "Browse the books in the library.",
-    ),
     "booksTitle": MessageLookupByLibrary.simpleMessage("Books Catalog"),
-    "borrowDuration": MessageLookupByLibrary.simpleMessage("Borrow duration"),
+    "borrowDuration": MessageLookupByLibrary.simpleMessage("duration"),
     "borrowRequests": MessageLookupByLibrary.simpleMessage("Borrow Requests"),
-    "borrowRequestsSubtitle": MessageLookupByLibrary.simpleMessage(
-      "Review and manage current book borrow requests.",
-    ),
     "borrowStatisticsLoadFailed": MessageLookupByLibrary.simpleMessage(
       "Could not load borrowing statistics.",
     ),
     "borrowedBooksThisMonth": MessageLookupByLibrary.simpleMessage(
       "Total books borrowed this month",
     ),
-    "borrowedCount": m5,
+    "borrowedCount": m2,
     "borrower": MessageLookupByLibrary.simpleMessage("Borrower"),
+    "borrowingDate": MessageLookupByLibrary.simpleMessage("Borrow date"),
     "cancel": MessageLookupByLibrary.simpleMessage("Cancel"),
     "cancelOrderAction": MessageLookupByLibrary.simpleMessage("Cancel order"),
-    "cancelOrderConfirmation": m6,
+    "cancelOrderConfirmation": m3,
     "cancelOrderTitle": MessageLookupByLibrary.simpleMessage(
       "Cancel this request?",
     ),
     "canceled": MessageLookupByLibrary.simpleMessage("Canceled"),
-    "cart": MessageLookupByLibrary.simpleMessage("Cart"),
-    "cartEmpty": MessageLookupByLibrary.simpleMessage("Your cart is empty."),
     "catalogManagement": MessageLookupByLibrary.simpleMessage(
       "Catalog Management",
     ),
     "categoriesLoadFailed": MessageLookupByLibrary.simpleMessage(
       "Could not load categories.",
     ),
-    "categoryArabic": MessageLookupByLibrary.simpleMessage("Category (Arabic)"),
-    "categoryBooksAddedLater": m7,
-    "categoryEnglish": MessageLookupByLibrary.simpleMessage(
-      "Category (English)",
-    ),
-    "categoryFiction": MessageLookupByLibrary.simpleMessage("Fiction"),
-    "categoryHistory": MessageLookupByLibrary.simpleMessage("History"),
-    "categoryLiterature": MessageLookupByLibrary.simpleMessage("Literature"),
-    "categoryScience": MessageLookupByLibrary.simpleMessage("Science"),
+    "categoryDialogSelectedCount": m4,
+    "categoryFieldSelectedCount": m5,
     "chooseCoverImage": MessageLookupByLibrary.simpleMessage(
       "Choose cover image",
     ),
+    "chooseUserPrompt": MessageLookupByLibrary.simpleMessage(
+      "Select a user to view their borrowing history.",
+    ),
     "clear": MessageLookupByLibrary.simpleMessage("Clear"),
     "clearSearch": MessageLookupByLibrary.simpleMessage("Clear search"),
-    "confirmPassword": MessageLookupByLibrary.simpleMessage("Confirm password"),
     "copiesChangeLabel": MessageLookupByLibrary.simpleMessage(
       "Copies change (+/-)",
     ),
     "copyReductionFailed": MessageLookupByLibrary.simpleMessage(
       "Cannot reduce copies below the number currently borrowed.",
     ),
-    "coverImageOptional": MessageLookupByLibrary.simpleMessage(
-      "Cover image (optional)",
-    ),
     "coverImageTitle": MessageLookupByLibrary.simpleMessage("Book cover image"),
     "coverImageUploadHint": MessageLookupByLibrary.simpleMessage(
       "Choose a cover image from your device",
     ),
-    "createAccount": MessageLookupByLibrary.simpleMessage("Create account"),
     "createBook": MessageLookupByLibrary.simpleMessage("Save book"),
     "creatingBook": MessageLookupByLibrary.simpleMessage("Saving book..."),
     "currentlyBorrowedBooks": MessageLookupByLibrary.simpleMessage(
       "Currently borrowed books",
     ),
-    "daysCount": m8,
+    "daysCount": m6,
     "decreaseCopies": MessageLookupByLibrary.simpleMessage(
       "Decrease number of copies",
     ),
     "deleteBookAction": MessageLookupByLibrary.simpleMessage("Delete"),
-    "deleteBookConfirmation": m9,
+    "deleteBookConfirmation": m7,
     "deleteBookTitle": MessageLookupByLibrary.simpleMessage("Delete book?"),
     "dismiss": MessageLookupByLibrary.simpleMessage("Dismiss"),
+    "doneSelectingCategories": m8,
     "dueDate": MessageLookupByLibrary.simpleMessage("Due date"),
     "editBook": MessageLookupByLibrary.simpleMessage("Edit Book"),
     "emptyBooks": MessageLookupByLibrary.simpleMessage(
       "There are no books to show.",
     ),
-    "estimatedTotal": m10,
-    "favorites": MessageLookupByLibrary.simpleMessage("Favorites"),
+    "fees": MessageLookupByLibrary.simpleMessage("Fees"),
+    "formattedBalance": m9,
     "fromDate": MessageLookupByLibrary.simpleMessage("From"),
-    "fullName": MessageLookupByLibrary.simpleMessage("Full name"),
     "hidePassword": MessageLookupByLibrary.simpleMessage("Hide password"),
-    "home": MessageLookupByLibrary.simpleMessage("Home"),
     "imageReadFailed": MessageLookupByLibrary.simpleMessage(
       "Could not read the selected image.",
     ),
@@ -244,7 +216,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "invalidRentPrice": MessageLookupByLibrary.simpleMessage(
       "Enter a valid, non-negative rental fee.",
     ),
-    "loadedRequests": MessageLookupByLibrary.simpleMessage("Loaded requests"),
     "loadingBooks": MessageLookupByLibrary.simpleMessage("Loading books..."),
     "loadingBorrowStatistics": MessageLookupByLibrary.simpleMessage(
       "Loading borrowing statistics...",
@@ -252,6 +223,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "loadingOrders": MessageLookupByLibrary.simpleMessage(
       "Loading borrow requests...",
     ),
+    "loadingUsers": MessageLookupByLibrary.simpleMessage("Loading users..."),
     "loginButton": MessageLookupByLibrary.simpleMessage("Log in"),
     "loginFailed": MessageLookupByLibrary.simpleMessage(
       "Could not log in. Please try again.",
@@ -259,18 +231,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "loginIdentifier": MessageLookupByLibrary.simpleMessage(
       "Phone number or username",
     ),
-    "loginSubtitle": MessageLookupByLibrary.simpleMessage(
-      "Log in to continue to the library.",
-    ),
-    "loginTitle": MessageLookupByLibrary.simpleMessage("Welcome back"),
     "logoutButton": MessageLookupByLibrary.simpleMessage("Sign out"),
     "markReceived": MessageLookupByLibrary.simpleMessage("Mark as received"),
-    "markReceivedConfirmation": m11,
+    "markReceivedConfirmation": m10,
     "markReceivedTitle": MessageLookupByLibrary.simpleMessage(
       "Confirm receipt?",
     ),
     "markReturned": MessageLookupByLibrary.simpleMessage("Mark as returned"),
-    "markReturnedConfirmation": m12,
+    "markReturnedConfirmation": m11,
     "markReturnedTitle": MessageLookupByLibrary.simpleMessage(
       "Confirm return?",
     ),
@@ -278,9 +246,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Could not connect. Check your connection and server address.",
     ),
     "nextPage": MessageLookupByLibrary.simpleMessage("Next page"),
-    "noAccount": MessageLookupByLibrary.simpleMessage(
-      "Don\'t have an account?",
-    ),
     "noBooksMatchSearch": MessageLookupByLibrary.simpleMessage(
       "No books match your search.",
     ),
@@ -293,18 +258,24 @@ class MessageLookup extends MessageLookupByLibrary {
     "noMatchingCategories": MessageLookupByLibrary.simpleMessage(
       "No matching categories.",
     ),
-    "noMoreCopiesAvailable": MessageLookupByLibrary.simpleMessage(
-      "No more copies of this book are available.",
-    ),
     "noOrdersToShow": MessageLookupByLibrary.simpleMessage(
       "There are no requests to show.",
+    ),
+    "noUserOrders": MessageLookupByLibrary.simpleMessage(
+      "This user has no borrow requests.",
+    ),
+    "noUsers": MessageLookupByLibrary.simpleMessage(
+      "There are no users to show.",
+    ),
+    "noUsersMatchSearch": MessageLookupByLibrary.simpleMessage(
+      "No users match your search.",
     ),
     "notAvailable": MessageLookupByLibrary.simpleMessage("Not available"),
     "notifications": MessageLookupByLibrary.simpleMessage("Notifications"),
     "notificationsAddedLater": MessageLookupByLibrary.simpleMessage(
       "Notifications will be added later.",
     ),
-    "openCart": MessageLookupByLibrary.simpleMessage("Open cart"),
+    "operations": MessageLookupByLibrary.simpleMessage("Actions"),
     "orderCanceled": MessageLookupByLibrary.simpleMessage(
       "Request canceled successfully.",
     ),
@@ -314,14 +285,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "orderMarkedReturned": MessageLookupByLibrary.simpleMessage(
       "Request marked as returned.",
     ),
-    "orderNumber": m13,
+    "orderNumber": m12,
     "orderSent": MessageLookupByLibrary.simpleMessage(
       "Request sent successfully.",
     ),
     "orderUpdateFailed": MessageLookupByLibrary.simpleMessage(
       "Could not update this request. Please try again.",
     ),
-    "orders": MessageLookupByLibrary.simpleMessage("Orders"),
     "ordersLoadFailed": MessageLookupByLibrary.simpleMessage(
       "Could not load borrow requests. Please try again.",
     ),
@@ -329,58 +299,42 @@ class MessageLookup extends MessageLookupByLibrary {
     "pageAddedLater": MessageLookupByLibrary.simpleMessage(
       "This page will be added in a later step.",
     ),
-    "pageIndicator": m14,
+    "pageIndicator": m13,
+    "paid": MessageLookupByLibrary.simpleMessage("Paid"),
+    "partially_paid": MessageLookupByLibrary.simpleMessage("Partially paid"),
     "password": MessageLookupByLibrary.simpleMessage("Password"),
-    "passwordTooShort": MessageLookupByLibrary.simpleMessage(
-      "Password must be at least 8 characters.",
-    ),
-    "passwordsDoNotMatch": MessageLookupByLibrary.simpleMessage(
-      "Passwords do not match.",
-    ),
-    "phoneInvalid": MessageLookupByLibrary.simpleMessage(
-      "Enter exactly 10 digits.",
-    ),
+    "paymentStatus": MessageLookupByLibrary.simpleMessage("Payment status"),
     "phoneNumber": MessageLookupByLibrary.simpleMessage("Phone number"),
     "preparing": MessageLookupByLibrary.simpleMessage("Preparing"),
     "previousPage": MessageLookupByLibrary.simpleMessage("Previous page"),
-    "profile": MessageLookupByLibrary.simpleMessage("Profile"),
     "received": MessageLookupByLibrary.simpleMessage("Received"),
-    "registerButton": MessageLookupByLibrary.simpleMessage("Create account"),
-    "registerSubtitle": MessageLookupByLibrary.simpleMessage(
-      "Enter your details to join the library.",
-    ),
-    "registerTitle": MessageLookupByLibrary.simpleMessage(
-      "Create your account",
-    ),
-    "registrationFailed": MessageLookupByLibrary.simpleMessage(
-      "Could not create your account. Check your details and try again.",
-    ),
+    "remainingAmount": MessageLookupByLibrary.simpleMessage("Remaining amount"),
     "removeCoverImage": MessageLookupByLibrary.simpleMessage(
       "Remove cover image",
     ),
-    "removeFromCart": MessageLookupByLibrary.simpleMessage("Remove from cart"),
-    "removeFromFavorites": MessageLookupByLibrary.simpleMessage(
-      "Remove from favorites",
-    ),
     "rentPriceLabel": MessageLookupByLibrary.simpleMessage("Rental fee"),
-    "rentPricePerDayLabel": MessageLookupByLibrary.simpleMessage(
-      "Rental fee (per day)",
-    ),
+    "rentPricePerDayLabel": MessageLookupByLibrary.simpleMessage("Rental fee "),
+    "requestColumn": MessageLookupByLibrary.simpleMessage("Request"),
+    "requestStatus": MessageLookupByLibrary.simpleMessage("Request status"),
     "requiredField": MessageLookupByLibrary.simpleMessage(
       "This field is required.",
     ),
     "retry": MessageLookupByLibrary.simpleMessage("Retry"),
+    "returnDate": MessageLookupByLibrary.simpleMessage("Return date"),
     "returned": MessageLookupByLibrary.simpleMessage("Returned"),
     "searchBooks": MessageLookupByLibrary.simpleMessage("Search books"),
     "searchCategories": MessageLookupByLibrary.simpleMessage(
       "Search categories",
     ),
-    "selectBookCategory": MessageLookupByLibrary.simpleMessage(
-      "Choose one category.",
+    "searchUsers": MessageLookupByLibrary.simpleMessage(
+      "Search users by name...",
     ),
-    "selectCategory": MessageLookupByLibrary.simpleMessage("Choose a category"),
+    "selectBookCategory": MessageLookupByLibrary.simpleMessage(
+      "Choose at least one category.",
+    ),
+    "selectUser": MessageLookupByLibrary.simpleMessage("Select user"),
     "send": MessageLookupByLibrary.simpleMessage("Send"),
-    "sendOrderConfirmation": m15,
+    "sendOrderConfirmation": m14,
     "sendOrderTitle": MessageLookupByLibrary.simpleMessage(
       "Send this request?",
     ),
@@ -402,29 +356,41 @@ class MessageLookup extends MessageLookupByLibrary {
       "Most borrowed books this month",
     ),
     "total": MessageLookupByLibrary.simpleMessage("Total"),
-    "totalBooks": m16,
+    "totalBooks": m15,
     "totalCopiesLabel": MessageLookupByLibrary.simpleMessage(
       "Number of copies",
     ),
-    "unexpectedError": MessageLookupByLibrary.simpleMessage(
-      "Something went wrong. Please try again.",
-    ),
+    "totalUsers": m16,
+    "undefinedAddress": MessageLookupByLibrary.simpleMessage("Not specified"),
     "unknownBook": MessageLookupByLibrary.simpleMessage("Unknown book"),
+    "unpaid": MessageLookupByLibrary.simpleMessage("Unpaid"),
     "updateBook": MessageLookupByLibrary.simpleMessage("Update book"),
     "updatingBook": MessageLookupByLibrary.simpleMessage("Updating book..."),
     "userActivityReport": MessageLookupByLibrary.simpleMessage(
       "User Activity Report",
     ),
-    "username": MessageLookupByLibrary.simpleMessage("Username"),
-    "usernameHelp": MessageLookupByLibrary.simpleMessage(
-      "A unique sign-in name: 3–30 lowercase English letters, numbers, or underscores.",
+    "userBorrowHistory": MessageLookupByLibrary.simpleMessage(
+      "Borrowing history",
     ),
-    "usernameInvalid": MessageLookupByLibrary.simpleMessage(
-      "Use 3–30 lowercase English letters, numbers, or underscores.",
-    ),
+    "userName": MessageLookupByLibrary.simpleMessage("User name"),
     "usersAndWallets": MessageLookupByLibrary.simpleMessage("Users & Wallets"),
-    "viewAll": MessageLookupByLibrary.simpleMessage("View all"),
+    "usersLoadFailed": MessageLookupByLibrary.simpleMessage(
+      "Could not load users. Please try again.",
+    ),
+    "usersOnPage": m17,
     "walletBalance": MessageLookupByLibrary.simpleMessage("Wallet balance"),
-    "welcomeAdmin": m17,
+    "walletFundAmount": MessageLookupByLibrary.simpleMessage("Amount"),
+    "walletFundFailed": MessageLookupByLibrary.simpleMessage(
+      "Could not add funds. Check the amount and try again.",
+    ),
+    "walletFundInvalidAmount": MessageLookupByLibrary.simpleMessage(
+      "Enter a positive amount with up to two decimal places.",
+    ),
+    "walletFundSuccess": MessageLookupByLibrary.simpleMessage(
+      "Wallet funded successfully.",
+    ),
+    "walletFundTitle": MessageLookupByLibrary.simpleMessage(
+      "Add funds to wallet",
+    ),
   };
 }

@@ -178,7 +178,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('History • تاريخ'), findsOneWidget);
+    expect(find.text('History'), findsOneWidget);
 
     await tester.enterText(find.byKey(const ValueKey('copies-input')), '2');
     await tester.ensureVisible(find.text('Update book'));
@@ -195,7 +195,7 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      final adapter = _BookFormAdapter();
+      final adapter = _BookFormAdapter()..includeExtraCategories = true;
       final provider = _createProvider(adapter);
       await tester.pumpWidget(
         ChangeNotifierProvider.value(
@@ -252,7 +252,36 @@ void main() {
       expect(find.text('History — تاريخ'), findsOneWidget);
       await tester.tap(find.text('History — تاريخ'));
       await tester.pumpAndSettle();
-      expect(find.text('History • تاريخ'), findsOneWidget);
+      expect(find.text('Selected: 1 / 3'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Clear search'));
+      await tester.enterText(searchField, 'programming');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Programming — برمجة'));
+      await tester.pumpAndSettle();
+      expect(find.text('Selected: 2 / 3'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Clear search'));
+      await tester.enterText(searchField, 'artificial');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Artificial Intelligence — ذكاء اصطناعي'));
+      await tester.pumpAndSettle();
+      expect(find.text('Selected: 3 / 3'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Clear search'));
+      await tester.enterText(searchField, 'machine learning');
+      await tester.pumpAndSettle();
+      final fourthCategory = find.ancestor(
+        of: find.text('Machine Learning — تعلم الآلة'),
+        matching: find.byType(CheckboxListTile),
+      );
+      expect(tester.widget<CheckboxListTile>(fourthCategory).onChanged, isNull);
+      await tester.tap(find.text('Done (3)'));
+      await tester.pumpAndSettle();
+      expect(find.text('History'), findsOneWidget);
+      expect(find.text('Programming'), findsOneWidget);
+      expect(find.text('Artificial Intelligence'), findsOneWidget);
+      expect(find.text('3/3 selected'), findsOneWidget);
 
       await tester.ensureVisible(find.byTooltip('Increase number of copies'));
       await tester.tap(find.byTooltip('Increase number of copies'));
@@ -278,12 +307,39 @@ void main() {
         '14',
       );
 
+      Future<void> enterField(String label, String value) async {
+        final field = find.ancestor(
+          of: find.text(label),
+          matching: find.byType(TextFormField),
+        );
+        expect(field, findsOneWidget);
+        await tester.ensureVisible(field);
+        await tester.enterText(field, value);
+      }
+
+      await enterField('Book title in English', 'Test book');
+      await enterField('Book title in Arabic', 'كتاب تجريبي');
+      await enterField('Author (English only)', 'Test author');
+      await enterField('Book description in English', 'Description');
+      await enterField('Book description in Arabic', 'وصف');
+      final rentPriceLabel = find.byWidgetPredicate(
+        (widget) => widget is Text && widget.data?.trim() == 'Rental fee',
+      );
+      final rentPriceField = find.ancestor(
+        of: rentPriceLabel,
+        matching: find.byType(TextFormField),
+      );
+      expect(rentPriceField, findsOneWidget);
+      await tester.ensureVisible(rentPriceField);
+      await tester.enterText(rentPriceField, '2.5');
+
       await tester.ensureVisible(find.text('Save book'));
       await tester.tap(find.text('Save book'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Choose one category.'), findsNothing);
-      expect(adapter.requestedMethods, ['GET']);
+      expect(find.text('Choose at least one category.'), findsNothing);
+      expect(adapter.requestedMethods, ['GET', 'POST']);
+      expect(adapter.postJson?['category_ids'], [3, 4, 5]);
     },
   );
 }
@@ -316,6 +372,7 @@ class _BookFormAdapter implements HttpClientAdapter {
   Map<String, dynamic>? postJson;
   Map<String, dynamic>? putJson;
   bool returnValidationError = false;
+  bool includeExtraCategories = false;
 
   @override
   Future<ResponseBody> fetch(
@@ -343,11 +400,25 @@ class _BookFormAdapter implements HttpClientAdapter {
           ],
         });
       }
-      return _jsonResponse({
-        'categories': [
-          {'id': 3, 'name_en': 'History', 'name_ar': 'تاريخ', 'books': []},
+      final categories = [
+        {'id': 3, 'name_en': 'History', 'name_ar': 'تاريخ', 'books': []},
+        if (includeExtraCategories) ...[
+          {'id': 4, 'name_en': 'Programming', 'name_ar': 'برمجة', 'books': []},
+          {
+            'id': 5,
+            'name_en': 'Artificial Intelligence',
+            'name_ar': 'ذكاء اصطناعي',
+            'books': [],
+          },
+          {
+            'id': 6,
+            'name_en': 'Machine Learning',
+            'name_ar': 'تعلم الآلة',
+            'books': [],
+          },
         ],
-      });
+      ];
+      return _jsonResponse({'data': categories});
     }
 
     final isUpdate = options.method == 'PUT';

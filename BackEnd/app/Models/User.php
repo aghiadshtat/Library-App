@@ -26,6 +26,7 @@ class User extends Authenticatable
         'address',
         'password',
         'role',
+        "phone_verified_at",
     ];
     /**
      * Get the attributes that should be cast.

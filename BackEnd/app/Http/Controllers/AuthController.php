@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Http\Requests\Auth\ResetPasswordRequest;
+use App\Http\Requests\Auth\ForgotPasswordRequest;
+use App\Http\Requests\Auth\ChangePasswordRequest;
 use App\Http\Resources\UserResource;
 use App\Services\AuthService;
 use Illuminate\Http\Request;
@@ -22,7 +25,7 @@ class AuthController extends Controller
 
         return response()->json([
             'message' => 'Registration successful.',
-            'user' => $result['user'],
+            'user' => new UserResource($result['user']),
             'token' => $result['token'],
             'token_type' => 'Bearer',
         ], 201);
@@ -35,8 +38,8 @@ class AuthController extends Controller
         );
 
         return response()->json([
-            'message' => 'Login successful.',
-            'user' => $result['user'],
+            'message' => $result['message'] ?? 'Login successful.',
+            'user' => new UserResource($result['user']),
             'token' => $result['token'],
             'token_type' => 'Bearer',
         ]);
@@ -71,6 +74,50 @@ class AuthController extends Controller
 
         return response()->json([
             'user' => new UserResource($user),
+        ]);
+    }
+
+    public function forgotPassword(ForgotPasswordRequest $request)
+    {
+        $this->authService->requestPasswordReset(
+            $request->validated()['phone']
+            );
+
+        return response()->json([
+            'message' => 'If the account exists, a verification code will be sent.',
+        ]);
+    }
+
+    public function resendPasswordResetOtp(ForgotPasswordRequest $request)
+    {
+        $this->authService->resendPasswordResetOtp(
+            $request->validated()['phone']
+            );
+
+        return response()->json([
+            'message' => 'If the account exists, a verification code will be sent.',
+        ]);
+    }
+
+    public function resetPassword(ResetPasswordRequest $request)
+    {
+        $this->authService->resetPassword(
+            $request->validated()
+        );
+
+        return response()->json([
+            'message' => 'Password reset successfully.',
+        ]);
+    }
+
+    public function changePassword(ChangePasswordRequest $request)
+    {
+        $this->authService->changePassword(
+            $request->user(), $request->validated()
+        );
+
+        return response()->json([
+            'message' => 'Password changed successfully.',
         ]);
     }
 }

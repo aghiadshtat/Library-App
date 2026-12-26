@@ -5,11 +5,20 @@ import 'local_notification_service.dart';
 
 class NotificationService {
   //  FirebaseMessaging get _messaging => FirebaseMessaging.instance;
- final FirebaseMessaging _messaging = FirebaseMessaging.instance;
+  final FirebaseMessaging _messaging = FirebaseMessaging.instance;
   String? _fcmToken;
 
   String? get fcmToken => _fcmToken;
   Stream<String> get onTokenRefresh => _messaging.onTokenRefresh;
+  String? get platform {
+    if (kIsWeb) return 'web';
+
+    return switch (defaultTargetPlatform) {
+      TargetPlatform.android => 'android',
+      TargetPlatform.iOS => 'ios',
+      _ => null,
+    };
+  }
 
   Future<String?> initialize() async {
     // if(kIsWasm) return null;

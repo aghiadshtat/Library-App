@@ -16,11 +16,19 @@ import 'services/api_client.dart';
 import 'services/auth_service.dart';
 import 'services/books_service.dart';
 import 'services/orders_service.dart';
+import 'services/notification_service.dart';
 import 'services/secure_storage_service.dart';
 import 'services/users_service.dart';
 import 'theme/app_theme.dart';
 
-void main() {
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
   runApp(const MyApp());
 }
 
@@ -32,6 +40,7 @@ class MyApp extends StatelessWidget {
     final secureStorage = SecureStorageService();
     final apiClient = ApiClient(secureStorage: secureStorage);
     final authService = AuthService(apiClient);
+    final notificationService = NotificationService();
     final booksService = BooksService(apiClient);
     final ordersService = OrdersService(apiClient);
     final usersService = UsersService(apiClient);
@@ -44,6 +53,7 @@ class MyApp extends StatelessWidget {
             final authProvider = AuthProvider(
               authService: authService,
               secureStorage: secureStorage,
+              notificationService: notificationService,
             );
             unawaited(authProvider.restoreSession());
             return authProvider;

@@ -111,11 +111,13 @@ class ApiService {
     await _dio.post('/logout');
   }
 
-  Future<void> registerDeviceToken(String token) async {
-    print(token);
+  Future<void> registerDeviceToken(
+    String token, {
+    required String platform,
+  }) async {
     await _dio.post(
       '/device-tokens',
-      data: {'token': token, 'platform': 'android'},
+      data: {'token': token, 'platform': platform},
     );
   }
 

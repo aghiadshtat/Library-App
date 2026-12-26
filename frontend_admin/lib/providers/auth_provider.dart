@@ -1,19 +1,28 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../models/app_exception.dart';
 import '../models/auth_user.dart';
 import '../services/auth_service.dart';
+import '../services/notification_service.dart';
 import '../services/secure_storage_service.dart';
 
 enum AuthStatus { initializing, idle, loading, authenticated, error }
 
 class AuthProvider extends ChangeNotifier {
-  AuthProvider({required this.authService, required this.secureStorage}) {
+  AuthProvider({
+    required this.authService,
+    required this.secureStorage,
+    this.notificationService,
+  }) {
     authService.setSessionExpiredHandler(_handleSessionExpired);
   }
 
   final AuthService authService;
   final SecureStorageService secureStorage;
+  final NotificationService? notificationService;
+  StreamSubscription<String>? _tokenRefreshSubscription;
 
   AuthStatus _status = AuthStatus.initializing;
   AuthUser? _user;
@@ -58,6 +67,7 @@ class AuthProvider extends ChangeNotifier {
 
       _user = user;
       _status = AuthStatus.authenticated;
+      await _registerCurrentDeviceToken();
     } on AppException catch (error) {
       if (error.type == AppExceptionType.unauthorized) {
         await secureStorage.clearToken();
@@ -106,6 +116,7 @@ class AuthProvider extends ChangeNotifier {
       _user = session.user;
       _status = AuthStatus.authenticated;
       _isInitialized = true;
+      await _registerCurrentDeviceToken();
       notifyListeners();
       return true;
     } on AppException catch (error) {
@@ -124,6 +135,8 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    await _tokenRefreshSubscription?.cancel();
+    _tokenRefreshSubscription = null;
     try {
       await authService.logout();
     } finally {
@@ -134,6 +147,42 @@ class AuthProvider extends ChangeNotifier {
       _isInitialized = true;
       notifyListeners();
     }
+  }
+
+  Future<void> _registerCurrentDeviceToken() async {
+    final service = notificationService;
+    final platform = service?.platform;
+    if (service == null || platform == null) return;
+
+    try {
+      final token = await service.initialize();
+      if (token == null) return;
+      await authService.registerDeviceToken(token, platform: platform);
+      _listenForTokenRefresh(service);
+    } catch (error, stackTrace) {
+      debugPrint('Device token registration error: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
+  }
+
+  void _listenForTokenRefresh(NotificationService service) {
+    if (_tokenRefreshSubscription != null) return;
+
+    _tokenRefreshSubscription = service.onTokenRefresh.listen(
+      (token) async {
+        final platform = service.platform;
+        if (platform == null) return;
+        try {
+          await authService.registerDeviceToken(token, platform: platform);
+        } catch (error, stackTrace) {
+          debugPrint('FCM token refresh error: $error');
+          debugPrintStack(stackTrace: stackTrace);
+        }
+      },
+      onError: (Object error) {
+        debugPrint('FCM token refresh stream error: $error');
+      },
+    );
   }
 
   Future<void> _handleSessionExpired() async {

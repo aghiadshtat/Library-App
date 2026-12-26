@@ -206,6 +206,9 @@
       "id": {}
     }
   },
+  "paid": "Paid",
+  "unpaid": "Unpaid",
+  "partially_paid": "Partially paid",
   "borrowDuration": "Borrow duration",
   "daysCount": "{count} days",
   "@daysCount": {

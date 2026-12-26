@@ -206,6 +206,9 @@
       "id": {}
     }
   },
+  "paid": "مدفوع",
+  "unpaid": "غير مدفوع",
+  "partially_paid": "مدفوع جزئياً",
   "borrowDuration": "مدة الاستعارة",
   "daysCount": "{count} أيام",
   "@daysCount": {

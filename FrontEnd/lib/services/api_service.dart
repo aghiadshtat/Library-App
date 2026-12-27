@@ -384,4 +384,29 @@ class ApiService {
         .map((book) => Book.fromJson(book as Map<String, dynamic>))
         .toList();
   }
+
+  Future<List<Book>> searchBooksInCategory({
+    required int categoryId,
+    required String categoryName,
+    required String bookName,
+  }) async {
+    final response = await _dio.get(
+      '/categories',
+      queryParameters: {'category': categoryName, 'bookname': bookName},
+    );
+
+    final categories = (response.data['data'] as List)
+        .map(
+          (category) => BookCategory.fromJson(category as Map<String, dynamic>),
+        )
+        .toList();
+
+    for (final category in categories) {
+      if (category.id == categoryId) {
+        return category.books;
+      }
+    }
+
+    return [];
+  }
 }

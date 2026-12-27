@@ -437,7 +437,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
 
-    _searchDebounce = Timer(const Duration(microseconds: 30), () {
+    _searchDebounce = Timer(const Duration(microseconds: 300), () {
       _searchBooks(query.trim());
     });
   }

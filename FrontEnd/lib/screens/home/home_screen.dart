@@ -288,17 +288,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _toggleCategory(BookCategory category) {
-    setState(() {
-      if (_selectedCategories.contains(category.id)) {
-        // الضغط على التصنيف المختار يعيد عرض جميع الكتب
-        _selectedCategories.clear();
-      } else {
-        // نلغي الاختيار السابق ونختار التصنيف الجديد
-        _selectedCategories
-          ..clear()
-          ..add(category.id);
-      }
-    });
+    context.push(
+      '${AppRoutes.categoryBooks(category.id)}'
+      '?name=${Uri.encodeQueryComponent(category.name)}',
+    );
   }
 
   Future<void> _toggleFavorite(Book book) async {
@@ -437,7 +430,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
 
-    _searchDebounce = Timer(const Duration(microseconds: 30), () {
+    _searchDebounce = Timer(const Duration(microseconds: 300), () {
       _searchBooks(query.trim());
     });
   }

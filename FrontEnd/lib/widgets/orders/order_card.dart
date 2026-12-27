@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -6,15 +7,52 @@ import '../../theme/app_colors.dart';
 import 'order_status_badge.dart';
 
 class OrderCard extends StatelessWidget {
-  const OrderCard({required this.order, required this.onTap, super.key});
+  const OrderCard({
+    required this.order,
+    required this.onTap,
+    super.key,
+  });
 
   final BorrowingOrder order;
   final VoidCallback onTap;
 
+  String get paymentLabel {
+    switch (order.paymentStatus.toLowerCase()) {
+      case 'paid':
+        return 'Paid';
+      case 'partially_paid':
+      case 'partial':
+        return 'Partially Paid';
+      case 'unpaid':
+        return 'Unpaid';
+      default:
+        return order.paymentStatus;
+    }
+  }
+
+  Color get paymentColor {
+    switch (order.paymentStatus.toLowerCase()) {
+      case 'paid':
+        return AppColors.success;
+      case 'partially_paid':
+      case 'partial':
+        return Colors.orange;
+      case 'unpaid':
+        return AppColors.error;
+      default:
+        return AppColors.textSecondary;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final date = order.createdAt;
-    final totalCopies = order.items.fold<int>(0, (total, item) => total + 1);
+
+    final totalCopies = order.items.fold<int>(
+      0,
+      (total, item) => total + item.quantity,
+    );
+
     final summary = totalCopies == 1 && order.items.isNotEmpty
         ? (order.items.first.bookTitle ?? 'Book details unavailable')
         : '$totalCopies books';
@@ -44,7 +82,9 @@ class OrderCard extends StatelessWidget {
                   OrderStatusBadge(status: order.status),
                 ],
               ),
+
               const SizedBox(height: 8),
+
               if (date != null)
                 Text(
                   'Ordered: ${DateFormat.yMMMd().format(date)}',
@@ -52,13 +92,16 @@ class OrderCard extends StatelessWidget {
                     color: AppColors.textSecondary,
                   ),
                 ),
+
               const SizedBox(height: 4),
+
               Text(
                 summary,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: AppColors.textPrimary),
               ),
+
               if (order.dueDate != null) ...[
                 const SizedBox(height: 4),
                 Text(
@@ -68,11 +111,68 @@ class OrderCard extends StatelessWidget {
                   ),
                 ),
               ],
-              const SizedBox(height: 8),
+
+              const SizedBox(height: 12),
+              const Divider(height: 1),
+              const SizedBox(height: 12),
+
+              Row(
+                children: [
+                  const Text(
+                    'Payment: ',
+                    style: TextStyle(color: AppColors.textSecondary),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: paymentColor.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      paymentLabel,
+                      style: TextStyle(
+                        color: paymentColor,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 10),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Total: ${order.totalPrice.toStringAsFixed(2)}',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: AppColors.primaryDark,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    'Paid: ${order.paidAmount.toStringAsFixed(2)}',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: AppColors.success,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 6),
+
               Text(
-                'Total: ${order.totalPrice.toStringAsFixed(2)}',
+                'Remaining: ${order.remainingAmount.toStringAsFixed(2)}',
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: AppColors.primaryDark,
+                  color: order.remainingAmount > 0
+                      ? AppColors.error
+                      : AppColors.success,
                   fontWeight: FontWeight.w700,
                 ),
               ),

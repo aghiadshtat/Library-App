@@ -44,6 +44,7 @@ class OrderResource extends JsonResource
             'items' => OrderItemResource::collection(
                 $this->whenLoaded('orderItems')
             ),
+            'user' => new UserResource($this->whenLoaded('user')),
         ];
     }
 }

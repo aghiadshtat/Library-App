@@ -22,14 +22,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Logout',style: TextStyle(color: AppColors.error),),
+        title: const Text('Logout', style: TextStyle(color: AppColors.error)),
         content: const Text(
           'Are you sure you want to log out of your account?',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel',style: TextStyle(color: AppColors.primary),),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: AppColors.primary),
+            ),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
@@ -71,7 +74,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = context.watch<AuthProvider>().user;
+    final auth = context.watch<AuthProvider>();
+    final user = auth.user;
 
     if (user == null) {
       return const Scaffold(
@@ -112,25 +116,42 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
       body: RefreshIndicator(
         onRefresh: () async {
-          await context.watch<AuthProvider>().restoreSession();
+          await context.read<AuthProvider>().restoreSession();
         },
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           child: Column(
             children: [
               const SizedBox(height: 12),
-        
+
+              if (auth.error != null) ...[
+                Text(
+                  auth.error!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: AppColors.error),
+                ),
+                TextButton(
+                  onPressed: auth.restoreSession,
+                  child: const Text('Try again'),
+                ),
+                const SizedBox(height: 12),
+              ],
+
               // Profile Header
               Row(
                 children: [
                   const CircleAvatar(
                     radius: 48,
                     backgroundColor: AppColors.cardBackground,
-                    child: Icon(Icons.person, size: 52, color: AppColors.primary),
+                    child: Icon(
+                      Icons.person,
+                      size: 52,
+                      color: AppColors.primary,
+                    ),
                   ),
-        
+
                   const SizedBox(width: 16),
-        
+
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -139,14 +160,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           displayName,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
-                          ),
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.textPrimary,
+                              ),
                         ),
-        
+
                         const SizedBox(height: 6),
-        
+
                         Text(
                           '@${user.username}',
                           style: const TextStyle(
@@ -159,9 +181,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ],
               ),
-        
+
               const SizedBox(height: 32),
-        
+
               // Account Information Card
               Container(
                 width: double.infinity,
@@ -182,33 +204,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         color: AppColors.textPrimary,
                       ),
                     ),
-        
+
                     const SizedBox(height: 20),
-        
+
                     _ProfileInfoTile(
                       icon: Icons.person_outline,
                       title: 'Full Name',
                       value: user.name,
                     ),
-        
+
                     const Divider(height: 28),
-        
+
                     _ProfileInfoTile(
                       icon: Icons.alternate_email,
                       title: 'Username',
                       value: user.username,
                     ),
-        
+
                     const Divider(height: 28),
-        
+
                     _ProfileInfoTile(
                       icon: Icons.phone_outlined,
                       title: 'Phone Number',
-                      value: user.phone.isNotEmpty ? user.phone : 'Not available',
+                      value: user.phone.isNotEmpty
+                          ? user.phone
+                          : 'Not available',
                     ),
-        
+
                     const Divider(height: 28),
-        
+
                     _ProfileInfoTile(
                       icon: Icons.location_on_outlined,
                       title: 'Address',
@@ -217,9 +241,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ],
                 ),
               ),
-        
+
               const SizedBox(height: 32),
-        
+
               // Logout Button
               SizedBox(
                 width: double.infinity,
@@ -252,7 +276,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
               ),
-        
+
               const SizedBox(height: 24),
             ],
           ),

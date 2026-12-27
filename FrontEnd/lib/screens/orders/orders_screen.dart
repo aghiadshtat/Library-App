@@ -41,9 +41,9 @@ class _OrdersScreenState extends State<OrdersScreen> {
     return RefreshIndicator(
       onRefresh: () async {
         await context.read<OrdersProvider>().loadOrders(
-              from: _createdAt,
-              to: _returnedAt,
-            );
+          from: _createdAt,
+          to: _returnedAt,
+        );
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
@@ -105,7 +105,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    if (provider.error != null && orders.isEmpty && orders.isEmpty) {
+    if (provider.error != null && orders.isEmpty) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),

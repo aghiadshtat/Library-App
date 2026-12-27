@@ -10,6 +10,7 @@ import '../screens/profile/profile_screen.dart';
 import '../screens/notifications/notifications_page.dart';
 import '../screens/favorites/favorites_screen.dart';
 import '../screens/splash_screen.dart';
+import '../screens/auth/verify_phone_screen.dart';
 import 'routes.dart';
 
 GoRouter createAppRouter(AuthProvider authProvider) {
@@ -17,25 +18,39 @@ GoRouter createAppRouter(AuthProvider authProvider) {
     initialLocation: AppRoutes.splash,
     refreshListenable: authProvider,
     redirect: (context, state) {
-      final location = state.matchedLocation;// the defult location of the page that the user is trying to access
+      final location = state.matchedLocation;
+
       final isAuthPage =
           location == AppRoutes.login || location == AppRoutes.register;
 
+      final isVerifyPage = location == AppRoutes.verifyPhone;
+
+      // 1. Wait until session restoration finishes.
       if (!authProvider.isInitialized) {
         return location == AppRoutes.splash ? null : AppRoutes.splash;
       }
-      if (authProvider.isAuthenticated) {
-        return isAuthPage || location == AppRoutes.splash
-            ? AppRoutes.home
-            : null;
-      }
-      if (isAuthPage) {
-        return null;
-      }
-      if(authProvider.isIdle){
+
+      // 2. User is not logged in.
+      if (!authProvider.isAuthenticated) {
+        if (isAuthPage) {
+          return null;
+        }
+
         return AppRoutes.login;
       }
-      return AppRoutes.login;
+
+      // 3. User is logged in but phone is not verified.
+      if (!authProvider.isPhoneVerified) {
+        return isVerifyPage ? null : AppRoutes.verifyPhone;
+      }
+
+      // 4. User is logged in and phone is verified.
+      if (isAuthPage || isVerifyPage || location == AppRoutes.splash) {
+        return AppRoutes.home;
+      }
+
+      // 5. Allow access to the requested page.
+      return null;
     },
     routes: [
       GoRoute(
@@ -67,16 +82,19 @@ GoRouter createAppRouter(AuthProvider authProvider) {
         builder: (context, state) => const NotificationsPage(),
       ),
       GoRoute(
-      path: AppRoutes.favorites,
-      builder: (context, state) => const FavoritesScreen(),
-    ),
+        path: AppRoutes.favorites,
+        builder: (context, state) => const FavoritesScreen(),
+      ),
       GoRoute(
         path: '/categories/:categoryId/books',
         builder: (context, state) => CategoryBooksScreen(
           categoryId: int.parse(state.pathParameters['categoryId']!),
-          categoryName:
-              state.uri.queryParameters['name'] ?? 'Category books',
+          categoryName: state.uri.queryParameters['name'] ?? 'Category books',
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.verifyPhone,
+        builder: (context, state) => const VerifyPhoneScreen(),
       ),
     ],
   );

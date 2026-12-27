@@ -8,6 +8,7 @@ import '../models/book.dart';
 import '../models/notifications_page.dart';
 
 class ApiService {
+  Future<void> Function()? onUnauthorized;
   ApiService({required SecureStorageService secureStorage})
     : _secureStorage = secureStorage,
       _dio = Dio(
@@ -26,11 +27,28 @@ class ApiService {
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
+          if (options.extra['skipAuth'] == true) {
+            handler.next(options);
+            return;
+          }
+
           final token = await _secureStorage.readToken();
+
           if (token != null && token.isNotEmpty) {
             options.headers['Authorization'] = 'Bearer $token';
           }
+
           handler.next(options);
+        },
+        onError: (error, handler) async {
+          final statusCode = error.response?.statusCode;
+          final skipAuth = error.requestOptions.extra['skipAuth'] == true;
+
+          if (statusCode == 401 && !skipAuth) {
+            await onUnauthorized?.call();
+          }
+
+          handler.next(error);
         },
       ),
     );
@@ -38,36 +56,66 @@ class ApiService {
 
   final Dio _dio;
   final SecureStorageService _secureStorage;
-
   String getErrorMessage(Object error) {
-    // if (error is DioException) {
-    //   final response = error.response?.data;
-    //   if (response is Map) {
-    //     final errors = response['errors'];
-    //     if (errors is Map) {
-    //       for (final value in errors.values) {
-    //         if (value is List && value.isNotEmpty) {
-    //           return value.first.toString();
-    //         }
-    //         if (value != null) {
-    //           return value.toString();
-    //         }
-    //       }
-    //     }
+    const serverError = 'A server error occurred. Please try again later.';
+    const unexpectedError =
+        'An internal error occurred. Please try again later.';
 
-    //     final message = response['message'] ?? response['error'];
-    //     if (message != null) {
-    //       return message.toString();
-    //     }
-    //   }
+    if (error is! DioException) {
+      return unexpectedError;
+    }
 
-    //   if (error.message != null && error.message!.isNotEmpty) {
-    //     return error.message!;
-    //   }
-    //   return 'Could not connect to the server.';
-    // }
-    return "there is internal problem in this app.";
-    // return error.toString();
+    final statusCode = error.response?.statusCode;
+    if (statusCode != null && statusCode >= 500) {
+      return serverError;
+    }
+
+    if (statusCode != null && statusCode >= 400) {
+      final response = error.response?.data;
+      if (response is Map) {
+        final errors = response['errors'];
+        if (errors is Map) {
+          for (final value in errors.values) {
+            final message = _firstErrorMessage(value);
+            if (message != null) return message;
+          }
+        }
+
+        final message = _firstErrorMessage(
+          response['message'] ?? response['error'],
+        );
+        if (message != null) return message;
+      }
+
+      return 'The request could not be completed (HTTP $statusCode).';
+    }
+
+    return switch (error.type) {
+      DioExceptionType.connectionTimeout ||
+      DioExceptionType.sendTimeout ||
+      DioExceptionType.receiveTimeout =>
+        'The request timed out. Check your connection and try again.',
+      DioExceptionType.connectionError =>
+        'Could not connect to the server. Check your internet connection.',
+      DioExceptionType.cancel => 'The request was cancelled.',
+      _ => unexpectedError,
+    };
+  }
+
+  String? _firstErrorMessage(Object? value) {
+    if (value is Iterable) {
+      for (final item in value) {
+        final message = _firstErrorMessage(item);
+        if (message != null) return message;
+      }
+      return null;
+    }
+
+    if (value is String && value.trim().isNotEmpty) {
+      return value.trim();
+    }
+
+    return null;
   }
 
   Future<AuthSession> login({
@@ -77,7 +125,9 @@ class ApiService {
     final response = await _dio.post(
       '/login',
       data: {'login': login, 'password': password},
+      options: Options(extra: {'skipAuth': true}),
     );
+
     return AuthSession.fromJson(response.data as Map<String, dynamic>);
   }
 
@@ -97,8 +147,91 @@ class ApiService {
         'password': password,
         'password_confirmation': passwordConfirmation,
       },
+      options: Options(extra: {'skipAuth': true}),
     );
+
     return AuthSession.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  // Extract the success message returned by Laravel.
+  String _getResponseMessage(Response response) {
+    final data = Map<String, dynamic>.from(response.data as Map);
+    return data['message'] as String;
+  }
+
+  // 1. Forgot Password
+  Future<String> forgotPassword({required String phone}) async {
+    final response = await _dio.post(
+      '/forgot-password',
+      data: {'phone': phone},
+      options: Options(extra: {'skipAuth': true}),
+    );
+
+    return _getResponseMessage(response);
+  }
+
+  // 2. Resend Password Reset OTP
+  Future<String> resendPasswordResetOtp({required String phone}) async {
+    final response = await _dio.post(
+      '/forgot-password/resend-otp',
+      data: {'phone': phone},
+      options: Options(extra: {'skipAuth': true}),
+    );
+
+    return _getResponseMessage(response);
+  }
+
+  // 3. Reset Password
+  Future<String> resetPassword({
+    required String phone,
+    required String otp,
+    required String password,
+    required String passwordConfirmation,
+  }) async {
+    final response = await _dio.post(
+      '/reset-password',
+      data: {
+        'phone': phone,
+        'otp': otp,
+        'password': password,
+        'password_confirmation': passwordConfirmation,
+      },
+      options: Options(extra: {'skipAuth': true}),
+    );
+
+    return _getResponseMessage(response);
+  }
+
+  // 4. Verify Phone
+  Future<String> verifyPhone({required String otp}) async {
+    final response = await _dio.post('/otp/verify', data: {'otp': otp});
+
+    return _getResponseMessage(response);
+  }
+
+  // 5. Resend Registration OTP
+  Future<String> resendRegistrationOtp() async {
+    final response = await _dio.post('/phone/resend-otp');
+
+    return _getResponseMessage(response);
+  }
+
+  // 6. Change Password
+  Future<String> changePassword({
+    required String currentPassword,
+    required String newPassword,
+    required String newPasswordConfirmation,
+  }) async {
+    final response = await _dio.patch(
+      '/change-password',
+      data: {
+        'current_password': currentPassword,
+        'new_password': newPassword,
+        'new_password_confirmation': newPasswordConfirmation,
+      },
+    );
+
+    return _getResponseMessage(response);
   }
 
   Future<AuthUser> getCurrentUser() async {

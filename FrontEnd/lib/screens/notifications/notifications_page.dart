@@ -44,6 +44,23 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
       body: provider.isLoading
           ? const Center(child: CircularProgressIndicator())
+          : provider.error != null
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(provider.error!, textAlign: TextAlign.center),
+                    const SizedBox(height: 16),
+                    FilledButton(
+                      onPressed: provider.loadNotifications,
+                      child: const Text('Try again'),
+                    ),
+                  ],
+                ),
+              ),
+            )
           : provider.notifications.isEmpty
           ? const Center(child: Text('No notifications yet'))
           : RefreshIndicator(

@@ -82,7 +82,7 @@ class OtpService
         try {
             $this->textBeeService->sendSms(
                 $user->phone,
-                "Your verification code is: {$otp}"
+                "code: {$otp}"
             );
         } catch (\Throwable $e) {
             $code->delete();

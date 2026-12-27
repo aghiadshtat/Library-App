@@ -34,7 +34,7 @@ class RegisterRequest extends FormRequest
             'phone' => [
                 'required',
                 'string',
-                'regex:/^\+9639[0-9]{8}$/',
+                'regex:/^09[0-9]{8}$/',
                 'unique:users,phone',
             ],
 

@@ -9,7 +9,9 @@ import '../providers/users_provider.dart';
 import '../theme/app_colors.dart';
 
 class UsersScreen extends StatelessWidget {
-  const UsersScreen({super.key});
+  const UsersScreen({super.key, this.onUserSelected});
+
+  final ValueChanged<AuthUser>? onUserSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +60,11 @@ class UsersScreen extends StatelessWidget {
                     )
                   else
                     Expanded(
-                      child: _UsersCard(provider: provider, compact: compact),
+                      child: _UsersCard(
+                        provider: provider,
+                        compact: compact,
+                        onUserSelected: onUserSelected,
+                      ),
                     ),
                 ],
               ),
@@ -117,10 +123,15 @@ class _UsersHeading extends StatelessWidget {
 }
 
 class _UsersCard extends StatelessWidget {
-  const _UsersCard({required this.provider, required this.compact});
+  const _UsersCard({
+    required this.provider,
+    required this.compact,
+    required this.onUserSelected,
+  });
 
   final UsersProvider provider;
   final bool compact;
+  final ValueChanged<AuthUser>? onUserSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -149,6 +160,7 @@ class _UsersCard extends StatelessWidget {
                     itemBuilder: (context, index) => _MobileUserRow(
                       user: provider.users[index],
                       provider: provider,
+                      onUserSelected: onUserSelected,
                     ),
                     separatorBuilder: (_, _) =>
                         const Divider(height: 1, color: AppColors.border),
@@ -172,6 +184,7 @@ class _UsersCard extends StatelessWidget {
                               user: provider.users[index],
                               index: index,
                               provider: provider,
+                              onUserSelected: onUserSelected,
                             ),
                           ),
                         ),
@@ -235,108 +248,131 @@ class _DesktopUserRow extends StatelessWidget {
     required this.user,
     required this.index,
     required this.provider,
+    required this.onUserSelected,
   });
 
   final AuthUser user;
   final int index;
   final UsersProvider provider;
+  final ValueChanged<AuthUser>? onUserSelected;
 
   @override
   Widget build(BuildContext context) {
     final localizations = S.of(context);
-    return Container(
+    return SizedBox(
       height: 60,
-      color: index.isEven ? AppColors.surface : AppColors.background,
-      padding: const EdgeInsets.symmetric(horizontal: 18),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 2,
-            child: Text(
-              user.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+      child: Material(
+        color: index.isEven ? AppColors.surface : AppColors.background,
+        child: InkWell(
+          onTap: onUserSelected == null ? null : () => onUserSelected!(user),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    user.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    user.phone,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    user.address ?? localizations.undefinedAddress,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: user.address == null
+                        ? const TextStyle(color: AppColors.textSecondary)
+                        : null,
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Text(_formatBalance(context, user.balance)),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: _AddFundsButton(
+                      user: user,
+                      busy: provider.fundingUserId != null,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          Expanded(
-            flex: 2,
-            child: Text(
-              user.phone,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          Expanded(
-            flex: 2,
-            child: Text(
-              user.address ?? localizations.undefinedAddress,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: user.address == null
-                  ? const TextStyle(color: AppColors.textSecondary)
-                  : null,
-            ),
-          ),
-          Expanded(flex: 2, child: Text(_formatBalance(context, user.balance))),
-          Expanded(
-            flex: 2,
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: _AddFundsButton(
-                user: user,
-                busy: provider.fundingUserId != null,
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 }
 
 class _MobileUserRow extends StatelessWidget {
-  const _MobileUserRow({required this.user, required this.provider});
+  const _MobileUserRow({
+    required this.user,
+    required this.provider,
+    required this.onUserSelected,
+  });
 
   final AuthUser user;
   final UsersProvider provider;
+  final ValueChanged<AuthUser>? onUserSelected;
 
   @override
   Widget build(BuildContext context) {
     final localizations = S.of(context);
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
+    return Material(
+      color: AppColors.surface,
+      child: InkWell(
+        onTap: onUserSelected == null ? null : () => onUserSelected!(user),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: Text(
-                  user.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      user.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  Text(_formatBalance(context, user.balance)),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(user.phone, textDirection: TextDirection.ltr),
+              const SizedBox(height: 4),
+              Text(
+                user.address ?? localizations.undefinedAddress,
+                style: const TextStyle(color: AppColors.textSecondary),
+              ),
+              const SizedBox(height: 10),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: _AddFundsButton(
+                  user: user,
+                  busy: provider.fundingUserId != null,
                 ),
               ),
-              Text(_formatBalance(context, user.balance)),
             ],
           ),
-          const SizedBox(height: 6),
-          Text(user.phone, textDirection: TextDirection.ltr),
-          const SizedBox(height: 4),
-          Text(
-            user.address ?? localizations.undefinedAddress,
-            style: const TextStyle(color: AppColors.textSecondary),
-          ),
-          const SizedBox(height: 10),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: _AddFundsButton(
-              user: user,
-              busy: provider.fundingUserId != null,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

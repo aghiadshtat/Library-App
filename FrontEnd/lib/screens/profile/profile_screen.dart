@@ -229,6 +229,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       value: user.phone.isNotEmpty
                           ? user.phone
                           : 'Not available',
+                      valueSuffix: user.isPhoneVerified
+                          ? const Tooltip(
+                              message: 'Phone number verified',
+                              child: Icon(
+                                Icons.verified_rounded,
+                                color: AppColors.success,
+                                size: 20,
+                              ),
+                            )
+                          : null,
                     ),
 
                     const Divider(height: 28),
@@ -293,11 +303,13 @@ class _ProfileInfoTile extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.value,
+    this.valueSuffix,
   });
 
   final IconData icon;
   final String title;
   final String value;
+  final Widget? valueSuffix;
 
   @override
   Widget build(BuildContext context) {
@@ -317,13 +329,23 @@ class _ProfileInfoTile extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
-                value,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                ),
+              Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      value,
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  if (valueSuffix != null) ...[
+                    const SizedBox(width: 6),
+                    valueSuffix!,
+                  ],
+                ],
               ),
             ],
           ),

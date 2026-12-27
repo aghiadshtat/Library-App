@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 
 import '../providers/auth_provider.dart';
+import '../screens/auth/forgot_password_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/register_screen.dart';
 import '../screens/categories/category_books_screen.dart';
@@ -11,6 +12,7 @@ import '../screens/notifications/notifications_page.dart';
 import '../screens/favorites/favorites_screen.dart';
 import '../screens/splash_screen.dart';
 import '../screens/auth/verify_phone_screen.dart';
+import '../screens/auth/reset_password_screen.dart';
 import 'routes.dart';
 
 GoRouter createAppRouter(AuthProvider authProvider) {
@@ -21,7 +23,10 @@ GoRouter createAppRouter(AuthProvider authProvider) {
       final location = state.matchedLocation;
 
       final isAuthPage =
-          location == AppRoutes.login || location == AppRoutes.register;
+          location == AppRoutes.login ||
+          location == AppRoutes.register ||
+          location == AppRoutes.forgotPassword ||
+          location == AppRoutes.resetPassword;
 
       final isVerifyPage = location == AppRoutes.verifyPhone;
 
@@ -95,6 +100,18 @@ GoRouter createAppRouter(AuthProvider authProvider) {
       GoRoute(
         path: AppRoutes.verifyPhone,
         builder: (context, state) => const VerifyPhoneScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.resetPassword,
+        builder: (context, state) {
+          final phone = state.extra as String;
+
+          return ResetPasswordScreen(phone: phone);
+        },
       ),
     ],
   );

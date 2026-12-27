@@ -28,7 +28,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final _searchController = TextEditingController();
-  // it is just one category selected but i don't make it integer because if i need in the future search more than one category 
+  // it is just one category selected but i don't make it integer because if i need in the future search more than one category
   final Set<int> _selectedCategories = {};
   final Set<int> _favoriteBookIds = {};
   // final Map<int, int> _cart = {};
@@ -76,10 +76,9 @@ class _HomeScreenState extends State<HomeScreen> {
     return booksById.values.toList();
   }
 
-
   Future<void> _loadWalletBalance() async {
     _isLoadingWallet = true;
-      final apiService = context.read<ApiService>();
+    final apiService = context.read<ApiService>();
     try {
       final AuthUser user = await apiService.getCurrentUser();
       if (!mounted) return;
@@ -136,7 +135,6 @@ class _HomeScreenState extends State<HomeScreen> {
       });
     }
   }
-
 
   Widget _buildCategoriesContent() {
     if (_isLoadingCategories) {
@@ -239,10 +237,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final cartProvider = context.watch<CartProvider>();
     return RefreshIndicator(
       onRefresh: () async {
-        await Future.wait([
-          _loadWalletBalance(),
-          _loadHomeCategories(),
-        ]);
+        _searchController.text = '';
+        await Future.wait([_loadWalletBalance(), _loadHomeCategories()]);
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
@@ -270,7 +266,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       onClear: () => setState(_selectedCategories.clear),
                       onCategoryToggled: _toggleCategory,
                     ),
-      
+
                   Expanded(
                     child: _hasSearched
                         ? _buildSearchContent()

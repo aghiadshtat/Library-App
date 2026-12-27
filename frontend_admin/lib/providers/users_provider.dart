@@ -41,11 +41,12 @@ class UsersProvider extends ChangeNotifier {
   int? get fundingUserId => _fundingUserId;
   bool get isLoading => _status == UsersStatus.loading;
 
-  Future<void> searchUsers(String search) async {
+   Future<void> searchUsers(String search, {bool forceRefresh = false}) async {
     final searchTerm = search.trim();
     if (_status == UsersStatus.loaded &&
         searchTerm == _searchQuery &&
-        _currentPage == 1) {
+        _currentPage == 1 &&
+        !forceRefresh) {
       return;
     }
     if (searchTerm != _searchQuery) {

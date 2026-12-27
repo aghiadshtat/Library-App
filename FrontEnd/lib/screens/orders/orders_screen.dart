@@ -38,54 +38,62 @@ class _OrdersScreenState extends State<OrdersScreen> {
     final orders = ordersProvider.orders;
     final hasDates = _createdAt != null || _returnedAt != null;
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text(
-          'My orders',
-          style: TextStyle(
-            color: AppColors.primary,
-            fontSize: 23,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(0, 0, 4, 0),
-            child: IconButton(
-              tooltip: 'Notifications',
-              onPressed: () => context.push(AppRoutes.notifications),
-              icon: const Icon(
-                Icons.notifications_none_rounded,
-                color: AppColors.primary,
-              ),
+    return RefreshIndicator(
+      onRefresh: () async {
+        await context.read<OrdersProvider>().loadOrders(
+          from: _createdAt,
+          to: _returnedAt,
+        );
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          title: const Text(
+            'My orders',
+            style: TextStyle(
+              color: AppColors.primary,
+              fontSize: 23,
+              fontWeight: FontWeight.bold,
             ),
           ),
-        ],
-        backgroundColor: AppColors.background,
-        foregroundColor: AppColors.textPrimary,
+          actions: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(0, 0, 4, 0),
+              child: IconButton(
+                tooltip: 'Notifications',
+                onPressed: () => context.push(AppRoutes.notifications),
+                icon: const Icon(
+                  Icons.notifications_none_rounded,
+                  color: AppColors.primary,
+                ),
+              ),
+            ),
+          ],
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.textPrimary,
+        ),
+        body: Column(
+          children: [
+            OrdersDateFilter(
+              createdAt: _createdAt,
+              returnedAt: _returnedAt,
+              hasDates: hasDates,
+              onCreatedAtPressed: () => _pickDate(selectingCreatedAt: true),
+              onReturnedAtPressed: () => _pickDate(selectingCreatedAt: false),
+              onApply: _applyDateFilter,
+              onClear: () {
+                setState(() {
+                  _createdAt = null;
+                  _returnedAt = null;
+                });
+                context.read<OrdersProvider>().loadOrders();
+              },
+            ),
+            Expanded(child: _buildOrdersList(ordersProvider, orders)),
+          ],
+        ),
+        bottomNavigationBar: const MainBottomNavigationBar(selectedIndex: 1),
       ),
-      body: Column(
-        children: [
-          OrdersDateFilter(
-            createdAt: _createdAt,
-            returnedAt: _returnedAt,
-            hasDates: hasDates,
-            onCreatedAtPressed: () => _pickDate(selectingCreatedAt: true),
-            onReturnedAtPressed: () => _pickDate(selectingCreatedAt: false),
-            onApply: _applyDateFilter,
-            onClear: () {
-              setState(() {
-                _createdAt = null;
-                _returnedAt = null;
-              });
-              context.read<OrdersProvider>().loadOrders();
-            },
-          ),
-          Expanded(child: _buildOrdersList(ordersProvider, orders)),
-        ],
-      ),
-      bottomNavigationBar: const MainBottomNavigationBar(selectedIndex: 1),
     );
   }
 
@@ -97,7 +105,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    if (provider.error != null && orders.isEmpty && orders.isEmpty) {
+    if (provider.error != null && orders.isEmpty) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),

@@ -13,12 +13,12 @@ This document describes every route currently registered in `BackEnd/routes/api.
   - [Register](#register)
   - [Login as a User](#login-as-a-user)
   - [Login as an Admin](#login-as-an-admin)
-  - [Forgot Password](#forgot-password)
-  - [Resend Password Reset OTP](#resend-password-reset-otp)
-  - [Reset Password](#reset-password)
-  - [Verify Phone](#verify-phone)
-  - [Resend Registration OTP](#resend-registration-otp)
-  - [Change Password](#change-password)
+  - [Forgot Password](#forgot-password)// to send otp to the phone whoes write it  
+  - [Resend Password Reset OTP](#resend-password-reset-otp)// when he in the forgot password 
+  - [Reset Password](#reset-password)// send otp to verfy it with password 
+  - [Verify Phone](#verify-phone)// for verfy on regster and login for phone number 
+  - [Resend Registration OTP](#resend-registration-otp)// for resend otp on regster 
+  - [Change Password](#change-password)// for when he loged in with token and with new password and new password 
   - [Logout](#logout)
   - [Get the Current User](#get-the-current-user)
 - [Device Tokens](#device-tokens)

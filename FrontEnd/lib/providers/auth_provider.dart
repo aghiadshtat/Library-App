@@ -7,7 +7,14 @@ import '../services/secure_storage_service.dart';
 
 import '../services/notification_service.dart';
 
-enum AuthStatus { initializing, idle, loading, authenticated, error }
+enum AuthStatus {
+  initializing,
+  idle,
+  loading,
+  authenticated,
+  unverified,
+  error,
+}
 
 class AuthProvider extends ChangeNotifier {
   AuthProvider({
@@ -16,11 +23,14 @@ class AuthProvider extends ChangeNotifier {
     required NotificationService notificationService,
   }) : _apiService = apiService,
        _secureStorage = secureStorage,
-       _notificationService = notificationService;
+       _notificationService = notificationService  {
+  _apiService.onUnauthorized = _handleUnauthorized;
+}
 
   final ApiService _apiService;
   final SecureStorageService _secureStorage;
   final NotificationService _notificationService;
+  // Subscription to listen for FCM token refresh events.
   StreamSubscription<String>? _tokenRefreshSubscription;
 
   AuthStatus _status = AuthStatus.initializing;
@@ -34,7 +44,24 @@ class AuthProvider extends ChangeNotifier {
   bool get isAuthenticated => _user != null;
   bool get isInitialized => _isInitialized;
   bool get isLoading => _status == AuthStatus.loading;
+  bool get isIdle => _status == AuthStatus.idle;
+  bool get isPhoneVerified => _user?.isPhoneVerified ?? false;
+  bool get canAccessApp => isAuthenticated && isPhoneVerified;
 
+
+Future<void> _handleUnauthorized() async {
+  await _tokenRefreshSubscription?.cancel();
+  _tokenRefreshSubscription = null;
+
+  await _secureStorage.clearToken();
+
+  _user = null;
+  _error = null;
+  _status = AuthStatus.idle;
+  _isInitialized = true;
+
+  notifyListeners();
+}
   Future<void> restoreSession() async {
     _status = AuthStatus.initializing;
     _error = null;
@@ -50,9 +77,16 @@ class AuthProvider extends ChangeNotifier {
       }
 
       _user = await _apiService.getCurrentUser();
-      _status = AuthStatus.authenticated;
+
+      _status = isPhoneVerified
+          ? AuthStatus.authenticated
+          : AuthStatus.unverified;
+
       _isInitialized = true;
-      await _registerDevice();
+
+      if (isPhoneVerified) {
+        await _registerDevice();
+      }
     } on DioException catch (error) {
       if (error.response?.statusCode == 401) {
         await _secureStorage.clearToken();
@@ -107,9 +141,16 @@ class AuthProvider extends ChangeNotifier {
       final session = await authenticate();
       await _secureStorage.saveToken(session.token);
       _user = session.user;
-      _status = AuthStatus.authenticated;
+
+      _status = isPhoneVerified
+          ? AuthStatus.authenticated
+          : AuthStatus.unverified;
+
       _isInitialized = true;
-      await _registerDevice();
+
+      if (isPhoneVerified) {
+        await _registerDevice();
+      }
       notifyListeners();
       return true;
     } catch (error) {
@@ -121,6 +162,52 @@ class AuthProvider extends ChangeNotifier {
     return false;
   }
 
+/////////
+
+Future<bool> verifyPhone({required String otp}) async {
+  _status = AuthStatus.loading;
+  _error = null;
+  notifyListeners();
+
+  try {
+    await _apiService.verifyPhone(otp: otp);
+
+    _user = await _apiService.getCurrentUser();
+
+    if (!isPhoneVerified) {
+      throw Exception('Phone verification was not confirmed.');
+    }
+
+    _status = AuthStatus.authenticated;
+    await _registerDevice();
+
+    notifyListeners();
+    return true;
+  } catch (error) {
+    _error = _apiService.getErrorMessage(error);
+    _status = AuthStatus.unverified;
+
+    notifyListeners();
+    return false;
+  }
+}
+
+Future<bool> resendRegistrationOtp() async {
+  try {
+    await _apiService.resendRegistrationOtp();
+    _error = null;
+    notifyListeners();
+    return true;
+  } catch (error) {
+    _error = _apiService.getErrorMessage(error);
+    notifyListeners();
+    return false;
+  }
+}
+
+
+
+/////////
   Future<void> logout() async {
     await _tokenRefreshSubscription?.cancel();
     _tokenRefreshSubscription = null;
@@ -167,7 +254,11 @@ class AuthProvider extends ChangeNotifier {
       return;
     }
     _error = null;
-    _status = _user == null ? AuthStatus.idle : AuthStatus.authenticated;
+    _status = _user == null
+        ? AuthStatus.idle
+        : isPhoneVerified
+        ? AuthStatus.authenticated
+        : AuthStatus.unverified;
     notifyListeners();
   }
 

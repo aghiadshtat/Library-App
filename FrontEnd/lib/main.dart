@@ -33,11 +33,12 @@ Future<void> main() async {
   final notificationService = NotificationService();
   final localNotificationService = LocalNotificationService();
 
+  CartProvider cartProvider = CartProvider();
     // تفعيل الإشعارات فقط على الموبايل وليس الويب
   // if (!kIsWeb) {
     await localNotificationService.initialize();
     notificationService.listenToForegroundMessages(localNotificationService);
-  // }
+
   final authProvider = AuthProvider(
     apiService: apiService,
     secureStorage: secureStorage,
@@ -51,7 +52,7 @@ Future<void> main() async {
 
         ChangeNotifierProvider.value(value: authProvider),
         ChangeNotifierProvider.value(value: ordersProvider),
-        ChangeNotifierProvider.value(value: CartProvider()),
+        ChangeNotifierProvider.value(value: cartProvider),
         ChangeNotifierProvider(
           create: (context) =>
               NotificationsProvider(apiService: context.read<ApiService>()),

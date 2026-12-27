@@ -106,7 +106,7 @@ class _DetailLine extends StatelessWidget {
       child: Text(
         label,
         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-          color: isEmphasized ? AppColors.primaryDark : AppColors.textSecondary,
+          color: isEmphasized ? AppColors.primaryDark : AppColors.secondary,
           fontWeight: isEmphasized ? FontWeight.w700 : null,
         ),
       ),

@@ -234,27 +234,32 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
 
     final cartProvider = context.watch<CartProvider>();
 
-    return GridView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-      itemCount: _favorites.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 14,
-        mainAxisSpacing: 14,
-        childAspectRatio: 0.70,
-      ),
-      itemBuilder: (context, index) {
-        final book = _favorites[index];
-
-        return BookCard(
-          book: book,
-          isFavorite: true,
-          quantityInCart: cartProvider.quantityOf(book.id),
-          onTap: () => _showBookDetails(book),
-          onFavoritePressed: () => _removeFavorite(book),
-          onAddToCart: () => _addToCart(book),
-        );
+    return RefreshIndicator(
+      onRefresh: () async {
+        await _loadFavorites();
       },
+      child: GridView.builder(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        itemCount: _favorites.length,
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          crossAxisSpacing: 14,
+          mainAxisSpacing: 14,
+          childAspectRatio: 0.70,
+        ),
+        itemBuilder: (context, index) {
+          final book = _favorites[index];
+
+          return BookCard(
+            book: book,
+            isFavorite: true,
+            quantityInCart: cartProvider.quantityOf(book.id),
+            onTap: () => _showBookDetails(book),
+            onFavoritePressed: () => _removeFavorite(book),
+            onAddToCart: () => _addToCart(book),
+          );
+        },
+      ),
     );
   }
 

@@ -194,6 +194,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "fees": MessageLookupByLibrary.simpleMessage("Fees"),
     "formattedBalance": m9,
     "fromDate": MessageLookupByLibrary.simpleMessage("From"),
+    "generalNotification": MessageLookupByLibrary.simpleMessage("Notification"),
     "hidePassword": MessageLookupByLibrary.simpleMessage("Hide password"),
     "imageReadFailed": MessageLookupByLibrary.simpleMessage(
       "Could not read the selected image.",
@@ -232,6 +233,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Phone number or username",
     ),
     "logoutButton": MessageLookupByLibrary.simpleMessage("Sign out"),
+    "markAllNotificationsRead": MessageLookupByLibrary.simpleMessage(
+      "Mark all as read",
+    ),
+    "markNotificationRead": MessageLookupByLibrary.simpleMessage(
+      "Mark as read",
+    ),
     "markReceived": MessageLookupByLibrary.simpleMessage("Mark as received"),
     "markReceivedConfirmation": m10,
     "markReceivedTitle": MessageLookupByLibrary.simpleMessage(
@@ -245,6 +252,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "networkError": MessageLookupByLibrary.simpleMessage(
       "Could not connect. Check your connection and server address.",
     ),
+    "newBorrowRequest": MessageLookupByLibrary.simpleMessage(
+      "New borrowing request",
+    ),
     "nextPage": MessageLookupByLibrary.simpleMessage("Next page"),
     "noBooksMatchSearch": MessageLookupByLibrary.simpleMessage(
       "No books match your search.",
@@ -257,6 +267,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "noMatchingCategories": MessageLookupByLibrary.simpleMessage(
       "No matching categories.",
+    ),
+    "noNotifications": MessageLookupByLibrary.simpleMessage(
+      "There are no notifications to show.",
     ),
     "noOrdersToShow": MessageLookupByLibrary.simpleMessage(
       "There are no requests to show.",
@@ -274,6 +287,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "notifications": MessageLookupByLibrary.simpleMessage("Notifications"),
     "notificationsAddedLater": MessageLookupByLibrary.simpleMessage(
       "Notifications will be added later.",
+    ),
+    "notificationsLoadFailed": MessageLookupByLibrary.simpleMessage(
+      "Could not load notifications. Please try again.",
+    ),
+    "notificationsMarkedRead": MessageLookupByLibrary.simpleMessage(
+      "Notifications marked as read.",
     ),
     "operations": MessageLookupByLibrary.simpleMessage("Actions"),
     "orderCanceled": MessageLookupByLibrary.simpleMessage(
@@ -307,6 +326,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "phoneNumber": MessageLookupByLibrary.simpleMessage("Phone number"),
     "preparing": MessageLookupByLibrary.simpleMessage("Preparing"),
     "previousPage": MessageLookupByLibrary.simpleMessage("Previous page"),
+    "readNotification": MessageLookupByLibrary.simpleMessage("Read"),
     "received": MessageLookupByLibrary.simpleMessage("Received"),
     "remainingAmount": MessageLookupByLibrary.simpleMessage("Remaining amount"),
     "removeCoverImage": MessageLookupByLibrary.simpleMessage(
@@ -364,6 +384,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "undefinedAddress": MessageLookupByLibrary.simpleMessage("Not specified"),
     "unknownBook": MessageLookupByLibrary.simpleMessage("Unknown book"),
     "unpaid": MessageLookupByLibrary.simpleMessage("Unpaid"),
+    "unreadNotification": MessageLookupByLibrary.simpleMessage("Unread"),
     "updateBook": MessageLookupByLibrary.simpleMessage("Update book"),
     "updatingBook": MessageLookupByLibrary.simpleMessage("Updating book..."),
     "userActivityReport": MessageLookupByLibrary.simpleMessage(

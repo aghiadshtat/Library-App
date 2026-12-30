@@ -2,7 +2,7 @@ class ApiConfig {
   static const baseUrl = String.fromEnvironment(
     'API_BASE_URL',
     // defaultValue: 'http://172.16.131.64:8000/api',
-    defaultValue: 'http://localhost:8000/api',
+    defaultValue: 'http://192.168.137.186:8000/api',
   );
 
   static String normalizeImageUrl(String url) {

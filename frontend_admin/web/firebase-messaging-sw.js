@@ -12,3 +12,7 @@ firebase.initializeApp({
 });
 
 const messaging = firebase.messaging();
+
+messaging.onBackgroundMessage(() => {
+  // Keep FCM events in-app only; the foreground Flutter app refreshes via onMessage.
+});

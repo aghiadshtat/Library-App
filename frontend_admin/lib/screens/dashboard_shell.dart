@@ -10,6 +10,7 @@ import '../models/auth_user.dart';
 import '../providers/auth_provider.dart';
 import '../providers/books_provider.dart';
 import '../providers/locale_provider.dart';
+import '../providers/notifications_provider.dart';
 import '../providers/users_provider.dart';
 import '../theme/app_colors.dart';
 import '../widgets/auth_error_message.dart';
@@ -20,6 +21,7 @@ import 'borrow_requests_screen.dart';
 import 'books_screen.dart';
 import 'users_screen.dart';
 import 'user_activity_report_screen.dart';
+import 'notifications_screen.dart';
 
 class DashboardShell extends StatefulWidget {
   const DashboardShell({super.key});
@@ -173,8 +175,6 @@ class _DashboardShellState extends State<DashboardShell> {
   }
 
   Widget _buildPage() {
-    final localizations = S.of(context);
-
     return switch (_selectedPage) {
       DashboardPage.booksCatalog => BooksCatalogScreen(
         onAddBook: () => _openBookForm(null),
@@ -191,10 +191,10 @@ class _DashboardShellState extends State<DashboardShell> {
         selectedUser: _selectedReportUser,
       ),
       DashboardPage.usersAndWallets => const UsersScreen(),
-      DashboardPage.notifications => DashboardPlaceholderScreen(
-        title: localizations.notifications,
-        message: localizations.notificationsAddedLater,
-        icon: Icons.notifications_outlined,
+      DashboardPage.notifications => NotificationsScreen(
+        onOpenBorrowRequests: () {
+          _selectPage(DashboardPage.borrowRequests);
+        },
       ),
     };
   }
@@ -217,6 +217,9 @@ class _DashboardShellState extends State<DashboardShell> {
             child: Column(
               children: [
                 DashboardTopBar(
+                  unreadNotificationsCount: context
+                      .watch<NotificationsProvider>()
+                      .unreadCount,
                   searchController: _searchController,
                   onSearchChanged: _onSearchChanged,
                   searchHint:

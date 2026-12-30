@@ -190,6 +190,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "fees": MessageLookupByLibrary.simpleMessage("الرسوم"),
     "formattedBalance": m9,
     "fromDate": MessageLookupByLibrary.simpleMessage("من"),
+    "generalNotification": MessageLookupByLibrary.simpleMessage("إشعار"),
     "hidePassword": MessageLookupByLibrary.simpleMessage("إخفاء كلمة المرور"),
     "imageReadFailed": MessageLookupByLibrary.simpleMessage(
       "تعذّرت قراءة الصورة المحددة.",
@@ -228,6 +229,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "رقم الهاتف أو اسم المستخدم",
     ),
     "logoutButton": MessageLookupByLibrary.simpleMessage("تسجيل الخروج"),
+    "markAllNotificationsRead": MessageLookupByLibrary.simpleMessage(
+      "تعليم الكل كمقروء",
+    ),
+    "markNotificationRead": MessageLookupByLibrary.simpleMessage(
+      "تعليم كمقروء",
+    ),
     "markReceived": MessageLookupByLibrary.simpleMessage("تأكيد الاستلام"),
     "markReceivedConfirmation": m10,
     "markReceivedTitle": MessageLookupByLibrary.simpleMessage(
@@ -238,6 +245,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "markReturnedTitle": MessageLookupByLibrary.simpleMessage("تأكيد الإرجاع؟"),
     "networkError": MessageLookupByLibrary.simpleMessage(
       "تعذّر الاتصال. تحقق من الاتصال وعنوان الخادم.",
+    ),
+    "newBorrowRequest": MessageLookupByLibrary.simpleMessage(
+      "طلب استعارة جديد",
     ),
     "nextPage": MessageLookupByLibrary.simpleMessage("الصفحة التالية"),
     "noBooksMatchSearch": MessageLookupByLibrary.simpleMessage(
@@ -251,6 +261,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "noMatchingCategories": MessageLookupByLibrary.simpleMessage(
       "لا توجد تصنيفات مطابقة.",
+    ),
+    "noNotifications": MessageLookupByLibrary.simpleMessage(
+      "لا توجد إشعارات لعرضها.",
     ),
     "noOrdersToShow": MessageLookupByLibrary.simpleMessage(
       "لا توجد طلبات لعرضها.",
@@ -266,6 +279,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "notifications": MessageLookupByLibrary.simpleMessage("الإشعارات"),
     "notificationsAddedLater": MessageLookupByLibrary.simpleMessage(
       "ستتم إضافة الإشعارات لاحقاً.",
+    ),
+    "notificationsLoadFailed": MessageLookupByLibrary.simpleMessage(
+      "تعذّر تحميل الإشعارات. حاول مرة أخرى.",
+    ),
+    "notificationsMarkedRead": MessageLookupByLibrary.simpleMessage(
+      "تم تعليم الإشعارات كمقروءة.",
     ),
     "operations": MessageLookupByLibrary.simpleMessage("العمليات"),
     "orderCanceled": MessageLookupByLibrary.simpleMessage(
@@ -297,6 +316,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "phoneNumber": MessageLookupByLibrary.simpleMessage("رقم الهاتف"),
     "preparing": MessageLookupByLibrary.simpleMessage("قيد التحضير"),
     "previousPage": MessageLookupByLibrary.simpleMessage("الصفحة السابقة"),
+    "readNotification": MessageLookupByLibrary.simpleMessage("مقروء"),
     "received": MessageLookupByLibrary.simpleMessage("مستلم"),
     "remainingAmount": MessageLookupByLibrary.simpleMessage("المبلغ المتبقي"),
     "removeCoverImage": MessageLookupByLibrary.simpleMessage(
@@ -348,6 +368,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "undefinedAddress": MessageLookupByLibrary.simpleMessage("غير محدد"),
     "unknownBook": MessageLookupByLibrary.simpleMessage("كتاب غير معروف"),
     "unpaid": MessageLookupByLibrary.simpleMessage("غير مدفوع"),
+    "unreadNotification": MessageLookupByLibrary.simpleMessage("غير مقروء"),
     "updateBook": MessageLookupByLibrary.simpleMessage("تحديث الكتاب"),
     "updatingBook": MessageLookupByLibrary.simpleMessage(
       "جارٍ تحديث الكتاب...",

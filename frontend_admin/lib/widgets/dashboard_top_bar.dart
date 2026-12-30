@@ -8,6 +8,7 @@ class DashboardTopBar extends StatelessWidget {
     required this.searchController,
     required this.onSearchChanged,
     required this.onNotificationsPressed,
+    required this.unreadNotificationsCount,
     this.searchHint,
     this.onSearchTap,
     this.searchReadOnly = false,
@@ -17,6 +18,7 @@ class DashboardTopBar extends StatelessWidget {
   final TextEditingController searchController;
   final ValueChanged<String> onSearchChanged;
   final VoidCallback onNotificationsPressed;
+  final int unreadNotificationsCount;
   final String? searchHint;
   final VoidCallback? onSearchTap;
   final bool searchReadOnly;
@@ -79,7 +81,15 @@ class DashboardTopBar extends StatelessWidget {
           IconButton(
             tooltip: localizations.notifications,
             onPressed: onNotificationsPressed,
-            icon: const Icon(Icons.notifications_none_outlined),
+            icon: Badge(
+              isLabelVisible: unreadNotificationsCount > 0,
+              label: Text(
+                unreadNotificationsCount > 99
+                    ? '99+'
+                    : '$unreadNotificationsCount',
+              ),
+              child: const Icon(Icons.notifications_none_outlined),
+            ),
             color: AppColors.primaryDark,
           ),
         ],

@@ -6,6 +6,7 @@ class NotificationService {
 
   final FirebaseMessaging _messaging;
 
+  Stream<RemoteMessage> get onMessage => FirebaseMessaging.onMessage;
   Stream<String> get onTokenRefresh => _messaging.onTokenRefresh;
 
   String? get platform {

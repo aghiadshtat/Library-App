@@ -909,6 +909,91 @@ class S {
     );
   }
 
+  /// `There are no notifications to show.`
+  String get noNotifications {
+    return Intl.message(
+      'There are no notifications to show.',
+      name: 'noNotifications',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not load notifications. Please try again.`
+  String get notificationsLoadFailed {
+    return Intl.message(
+      'Could not load notifications. Please try again.',
+      name: 'notificationsLoadFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Mark all as read`
+  String get markAllNotificationsRead {
+    return Intl.message(
+      'Mark all as read',
+      name: 'markAllNotificationsRead',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Mark as read`
+  String get markNotificationRead {
+    return Intl.message(
+      'Mark as read',
+      name: 'markNotificationRead',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Notifications marked as read.`
+  String get notificationsMarkedRead {
+    return Intl.message(
+      'Notifications marked as read.',
+      name: 'notificationsMarkedRead',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `New borrowing request`
+  String get newBorrowRequest {
+    return Intl.message(
+      'New borrowing request',
+      name: 'newBorrowRequest',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Notification`
+  String get generalNotification {
+    return Intl.message(
+      'Notification',
+      name: 'generalNotification',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Read`
+  String get readNotification {
+    return Intl.message('Read', name: 'readNotification', desc: '', args: []);
+  }
+
+  /// `Unread`
+  String get unreadNotification {
+    return Intl.message(
+      'Unread',
+      name: 'unreadNotification',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `All`
   String get all {
     return Intl.message('All', name: 'all', desc: '', args: []);

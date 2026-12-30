@@ -27,11 +27,7 @@ class SplashScreen extends StatelessWidget {
                       color: AppColors.error,
                     ),
                     const SizedBox(height: 16),
-                    
-                    Text(
-                      "some thing went wrong, please try again.$error",
-                      textAlign: TextAlign.center,
-                    ),
+                    Text(error, textAlign: TextAlign.center),
                     const SizedBox(height: 16),
                     FilledButton(
                       onPressed: auth.restoreSession,

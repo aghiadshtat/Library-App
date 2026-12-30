@@ -47,6 +47,10 @@ class _DashboardShellState extends State<DashboardShell> {
   void _selectPage(DashboardPage page) {
     _searchDebounce?.cancel();
     setState(() {
+      if (_selectedPage == DashboardPage.activityReport &&
+          page != DashboardPage.activityReport) {
+        _selectedReportUser = null;
+      }
       _selectedPage = page;
       if (page == DashboardPage.activityReport) {
         _searchController.clear();
@@ -58,8 +62,10 @@ class _DashboardShellState extends State<DashboardShell> {
     if (page == DashboardPage.booksCatalog) {
       context.read<BooksProvider>().searchBooks(_searchController.text);
     } else if (page == DashboardPage.usersAndWallets) {
-      context.read<UsersProvider>().searchUsers(_searchController.text);
-    }
+       context.read<UsersProvider>().searchUsers(
+        _searchController.text,
+        forceRefresh: true,
+      );  }
   }
 
   void _onSearchChanged(String value) {
@@ -84,6 +90,16 @@ class _DashboardShellState extends State<DashboardShell> {
       return;
     }
     setState(() => _selectedReportUser = user);
+  }
+
+  void _openUserActivity(AuthUser user) {
+    _searchDebounce?.cancel();
+    _searchController.clear();
+    setState(() {
+      _selectedReportUser = user;
+      _selectedPage = DashboardPage.activityReport;
+      _selectedBook = null;
+    });
   }
 
   void _openBookForm(Book? book) {
@@ -190,12 +206,13 @@ class _DashboardShellState extends State<DashboardShell> {
       DashboardPage.activityReport => UserActivityReportScreen(
         selectedUser: _selectedReportUser,
       ),
-      DashboardPage.usersAndWallets => const UsersScreen(),
+      DashboardPage.usersAndWallets => UsersScreen(
+        onUserSelected: _openUserActivity,
+      ),
       DashboardPage.notifications => NotificationsScreen(
         onOpenBorrowRequests: () {
           _selectPage(DashboardPage.borrowRequests);
         },
-      ),
     };
   }
 

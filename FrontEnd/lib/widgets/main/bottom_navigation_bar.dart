@@ -17,7 +17,7 @@ class MainBottomNavigationBar extends StatelessWidget {
           return IconThemeData(
             color: states.contains(WidgetState.selected)
                 ? AppColors.surface
-                : AppColors.textSecondary,
+                : AppColors.secondary,
           );
         }),
       ),

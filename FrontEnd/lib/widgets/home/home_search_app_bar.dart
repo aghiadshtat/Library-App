@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'dart:async';
 import '../../theme/app_colors.dart';
 
 class HomeSearchAppBar extends StatelessWidget implements PreferredSizeWidget {

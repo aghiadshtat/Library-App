@@ -8,6 +8,7 @@ class AuthUser {
     this.role,
     this.balance = 0.0,
     this.address,
+    this.phoneVerifiedAt,
   });
 
   final int id;
@@ -17,6 +18,9 @@ class AuthUser {
   final String? role;
   final double balance;
   final String? address;
+  final String? phoneVerifiedAt;
+
+  bool get isPhoneVerified => phoneVerifiedAt != null;
 
   factory AuthUser.fromJson(Map<String, dynamic> json) {
     final id = json['id'];
@@ -30,9 +34,11 @@ class AuthUser {
       role: json['role']?.toString(),
       balance: double.tryParse(rawBalance?.toString() ?? '') ?? 0.0,
       address: json['address'] as String?,
+      phoneVerifiedAt: json['phone_verified_at']?.toString(),
     );
   }
 }
+
 class AuthSession {
   const AuthSession({required this.user, required this.token});
 

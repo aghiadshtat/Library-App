@@ -1,3 +1,6 @@
+
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -30,7 +33,108 @@ class CategoryBooksScreen extends StatefulWidget {
 
 class _CategoryBooksScreenState extends State<CategoryBooksScreen> {
   late Future<List<Book>> _booksFuture;
+
   final Set<int> _favoriteBookIds = {};
+
+  // Search
+  final _searchController = TextEditingController();
+  Timer? _searchDebounce;
+
+  List<Book> _searchResults = [];
+  bool _isSearching = false;
+  bool _hasSearched = false;
+  String? _searchError;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBooks();
+  }
+
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _loadBooks() {
+    _booksFuture = context
+        .read<ApiService>()
+        .getBooksByCategory(widget.categoryId)
+        .then((books) {
+          _favoriteBookIds
+            ..clear()
+            ..addAll(
+              books.where((book) => book.isFavorited).map((book) => book.id),
+            );
+
+          return books;
+        });
+  }
+
+  // Search books inside the current category.
+  void _onSearchChanged(String query) {
+    _searchDebounce?.cancel();
+
+    final bookName = query.trim();
+
+    if (bookName.isEmpty) {
+      setState(() {
+        _hasSearched = false;
+        _isSearching = false;
+        _searchError = null;
+        _searchResults.clear();
+      });
+      return;
+    }
+
+    setState(() {
+      _hasSearched = true;
+      _isSearching = true;
+      _searchError = null;
+      _searchResults.clear();
+    });
+
+    _searchDebounce = Timer(
+      const Duration(milliseconds: 300),
+      () => _searchBooks(bookName),
+    );
+  }
+
+  Future<void> _searchBooks(String bookName) async {
+    final apiService = context.read<ApiService>();
+
+    try {
+      final books = await apiService.searchBooksInCategory(
+        categoryId: widget.categoryId,
+        categoryName: widget.categoryName,
+        bookName: bookName,
+      );
+
+      if (!mounted || _searchController.text.trim() != bookName) {
+        return;
+      }
+
+      setState(() {
+        _searchResults = books;
+        _isSearching = false;
+
+        _favoriteBookIds.addAll(
+          books.where((book) => book.isFavorited).map((book) => book.id),
+        );
+      });
+    } catch (error) {
+      if (!mounted || _searchController.text.trim() != bookName) {
+        return;
+      }
+
+      setState(() {
+        _isSearching = false;
+        _searchError = apiService.getErrorMessage(error);
+      });
+    }
+  }
 
   Future<void> _toggleFavorite(Book book) async {
     final apiService = context.read<ApiService>();
@@ -62,27 +166,6 @@ class _CategoryBooksScreenState extends State<CategoryBooksScreen> {
 
       _showMessage(apiService.getErrorMessage(error));
     }
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _loadBooks();
-  }
-
-  void _loadBooks() {
-    _booksFuture = context
-        .read<ApiService>()
-        .getBooksByCategory(widget.categoryId)
-        .then((books) {
-          _favoriteBookIds
-            ..clear()
-            ..addAll(
-              books.where((book) => book.isFavorited).map((book) => book.id),
-            );
-
-          return books;
-        });
   }
 
   void _addToCart(Book book) {
@@ -167,7 +250,139 @@ class _CategoryBooksScreenState extends State<CategoryBooksScreen> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Widget _buildBody() {
+  Widget _buildSearchBar() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: TextField(
+        controller: _searchController,
+        onChanged: _onSearchChanged,
+        decoration: InputDecoration(
+          hintText: 'Search books in this category...',
+          prefixIcon: const Icon(
+            Icons.search_rounded,
+            color: AppColors.primary,
+          ),
+          suffixIcon: _searchController.text.isNotEmpty
+              ? IconButton(
+                  onPressed: () {
+                    _searchController.clear();
+                    _onSearchChanged('');
+                  },
+                  icon: const Icon(Icons.close_rounded),
+                )
+              : null,
+          filled: true,
+          fillColor: AppColors.surface,
+          contentPadding: const EdgeInsets.symmetric(vertical: 14),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: AppColors.border),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: AppColors.border),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(
+              color: AppColors.primary,
+              width: 1.5,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBooksGrid(List<Book> books, {required String emptyMessage}) {
+    if (books.isEmpty) {
+      return Center(
+        child: Text(
+          emptyMessage,
+          style: const TextStyle(color: AppColors.textSecondary),
+        ),
+      );
+    }
+
+    final cartProvider = context.watch<CartProvider>();
+
+    return GridView.builder(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      itemCount: books.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 14,
+        mainAxisSpacing: 14,
+        childAspectRatio: 0.70,
+      ),
+      itemBuilder: (context, index) {
+        final book = books[index];
+
+        return BookCard(
+          book: book,
+          isFavorite: _favoriteBookIds.contains(book.id),
+          quantityInCart: cartProvider.quantityOf(book.id),
+          onTap: () => _showBookDetails(book),
+          onFavoritePressed: () {
+            _toggleFavorite(book);
+          },
+          onAddToCart: () => _addToCart(book),
+        );
+      },
+    );
+  }
+
+  Widget _buildError(String message, VoidCallback onRetry) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.wifi_off_rounded,
+              size: 48,
+              color: AppColors.textSecondary,
+            ),
+            const SizedBox(height: 12),
+            const Text('Could not load books.'),
+            const SizedBox(height: 8),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.textSecondary),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh, color: AppColors.primary),
+              label: const Text('Try again'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSearchContent() {
+    if (_isSearching) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (_searchError != null) {
+      return _buildError(
+        _searchError!,
+        () => _searchBooks(_searchController.text.trim()),
+      );
+    }
+
+    return _buildBooksGrid(
+      _searchResults,
+      emptyMessage: 'No matching books found.',
+    );
+  }
+
+  Widget _buildCategoryContent() {
     return FutureBuilder<List<Book>>(
       future: _booksFuture,
       builder: (context, snapshot) {
@@ -176,77 +391,32 @@ class _CategoryBooksScreenState extends State<CategoryBooksScreen> {
         }
 
         if (snapshot.hasError) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.wifi_off_rounded,
-                    size: 48,
-                    color: AppColors.textSecondary,
-                  ),
-                  const SizedBox(height: 12),
-                  const Text('Could not load books.'),
-                  const SizedBox(height: 8),
-                  Text(
-                    context.read<ApiService>().getErrorMessage(snapshot.error!),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: AppColors.textSecondary),
-                  ),
-                  const SizedBox(height: 16),
-                  ElevatedButton.icon(
-                    onPressed: () {
-                      setState(_loadBooks);
-                    },
-                    icon: const Icon(Icons.refresh, color: AppColors.primary),
-                    label: const Text('Try again'),
-                  ),
-                ],
-              ),
-            ),
+          return _buildError(
+            context.read<ApiService>().getErrorMessage(snapshot.error!),
+            () {
+              setState(_loadBooks);
+            },
           );
         }
 
-        final books = snapshot.data ?? [];
-
-        if (books.isEmpty) {
-          return const Center(
-            child: Text(
-              'No books in this category yet.',
-              style: TextStyle(color: AppColors.textSecondary),
-            ),
-          );
-        }
-
-        final cartProvider = context.watch<CartProvider>();
-
-        return GridView.builder(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-          itemCount: books.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            crossAxisSpacing: 14,
-            mainAxisSpacing: 14,
-            childAspectRatio: 0.70,
-          ),
-          itemBuilder: (context, index) {
-            final book = books[index];
-
-            return BookCard(
-              book: book,
-              isFavorite: _favoriteBookIds.contains(book.id),
-              quantityInCart: cartProvider.quantityOf(book.id),
-              onTap: () => _showBookDetails(book),
-              onFavoritePressed: () {
-                _toggleFavorite(book);
-              },
-              onAddToCart: () => _addToCart(book),
-            );
-          },
+        return _buildBooksGrid(
+          snapshot.data ?? [],
+          emptyMessage: 'No books in this category yet.',
         );
       },
+    );
+  }
+
+  Widget _buildBody() {
+    return Column(
+      children: [
+        _buildSearchBar(),
+        Expanded(
+          child: _hasSearched
+              ? _buildSearchContent()
+              : _buildCategoryContent(),
+        ),
+      ],
     );
   }
 

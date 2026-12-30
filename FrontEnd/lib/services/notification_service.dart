@@ -58,14 +58,10 @@ class NotificationService {
     }
   }
 
+// this is when the app is open and in the foreground, we will show a local notification to the user
   void listenToForegroundMessages(LocalNotificationService localNotifications) {
     FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
       debugPrint('FCM: Foreground message received');
-
-      // if (message.data['type'] != 'return_reminder') {
-      //   debugPrint('FCM: Ignored notification type');
-      //   return;
-      // }
 
       final notification = message.notification;
 

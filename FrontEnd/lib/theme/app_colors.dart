@@ -23,7 +23,7 @@ class AppColors {
 
   // Text
   static const textPrimary = Color(0xFF3E3028);
-  static const textSecondary = Color(0xFF8D7B70);
+  static const textSecondary = Color.fromARGB(127, 141, 123, 112);
 
   // Other
   static const border = Color(0xFFD7C8BA);
